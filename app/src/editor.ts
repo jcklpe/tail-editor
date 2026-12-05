@@ -390,6 +390,44 @@ export function insertParagraphAfter(id: string) {
   focusBlock({ id: fresh.id, pos: 'start' });
 }
 
+// Tab in a list item: it becomes the last child of the item above, in that item's nested list (created when missing). Returns false when there is no item above.
+export function indentItem(id: string, cursor: number): boolean {
+  const graph = state.graph;
+  const node = graph?.nodes[id];
+  if (!graph || node?.type !== 'listItem' || !node.parent) return false;
+  const { list } = siblingsOf(graph, id);
+  const above = graph.nodes[list[list.indexOf(id) - 1] ?? ''];
+  if (!above) return false;
+  const nested = graph.nodes[above.children?.[above.children.length - 1] ?? ''];
+  const ops: Op[] = [...takePending()];
+  let target = nested?.type === 'list' ? nested.id : '';
+  if (!target) {
+    target = newNodeId(graph, 'list', '');
+    const fresh: GraphNode = { id: target, type: 'list', children: [] };
+    if (graph.nodes[node.parent]?.ordered) fresh.ordered = true;
+    ops.push({ op: 'insert', node: fresh, parent: above.id, index: above.children?.length ?? 0 });
+  }
+  ops.push({ op: 'move', node: id, parent: target, index: graph.nodes[target]?.children?.length ?? 0 });
+  void send(ops);
+  focusBlock({ id, pos: cursor });
+  return true;
+}
+
+// Shift-Tab in a nested list item: it moves out to just after the item that contained it, and an emptied nested list is removed.
+export function outdentItem(id: string, cursor: number): boolean {
+  const graph = state.graph;
+  const node = graph?.nodes[id];
+  const list = node?.parent ? graph?.nodes[node.parent] : undefined;
+  const owner = list?.parent ? graph?.nodes[list.parent] : undefined;
+  if (!graph || !node || !list || owner?.type !== 'listItem') return false;
+  const outer = siblingsOf(graph, owner.id);
+  const ops: Op[] = [...takePending(), { op: 'move', node: id, parent: outer.parent, index: outer.list.indexOf(owner.id) + 1 }];
+  if ((list.children?.length ?? 0) <= 1) ops.push({ op: 'delete', node: list.id });
+  void send(ops);
+  focusBlock({ id, pos: cursor });
+  return true;
+}
+
 export function setTitle(title: string) {
   if (!state.graph || title === state.graph.doc.title) return;
   void commit([{ op: 'setDoc', fields: { title } }]);

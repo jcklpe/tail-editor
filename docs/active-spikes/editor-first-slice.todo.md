@@ -32,7 +32,6 @@ Everything planned for the slice is implemented and committed. The browser dev b
 ## To Do
 - [ ] Check the goal "the website's preview updates when the editor saves": point the editor at my-website's trial folder and watch `/dev/content-graph`. Not attempted; those trial files are not committed in my-website yet.
 - [ ] Text selection across blocks (select, delete or copy across paragraphs). Each block is its own editor today.
-- [ ] List indentation: Tab and Shift-Tab on list items.
 - [ ] New document from the sidebar.
 
 ## Ready for Human QA
@@ -72,3 +71,4 @@ Everything planned for the slice is implemented and committed. The browser dev b
 - Image editing: caption in the canvas, alt text and source in the inspector. 2026-12-04: an image block without a picture shows a URL field; the URL becomes a new asset (`setAsset`) referenced by the block. Captions are a small rich-text field under the image (`SpanField.vue`), shown when the image is selected or already has one. Checked in the browser: `/image`, URL, caption and alt text all saved to disk.
 - Added: Enter in the slash menu also reached the app's block shortcuts after the block had become an image, so it inserted a paragraph after the image. Block shortcuts now ignore keys a text block already handled.
 - Added: development builds expose the live editor state as `window.tailless` for debugging in the browser console.
+- List indentation: Tab and Shift-Tab on list items. 2026-12-04: Tab moves the item into a nested list under the item above (created when missing, same ordering); Shift-Tab moves it out to just after its parent item and removes an emptied nested list. The cursor stays where it was. Checked in the browser. Items below an outdented item stay in the nested list (Notion would carry them along).

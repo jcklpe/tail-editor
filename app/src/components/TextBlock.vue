@@ -12,7 +12,9 @@
     chooseBlockKind,
     convertBlock,
     focusNeighbour,
+    indentItem,
     mergeWithPrevious,
+    outdentItem,
     openLinkEditor,
     redo,
     select,
@@ -163,6 +165,9 @@
           'Mod-u': toggleMark(schema.marks.underline!),
           'Mod-e': toggleMark(schema.marks.code!),
           'Mod-k': editLink,
+          // In a list item Tab nests and Shift-Tab un-nests; elsewhere they keep their usual meaning.
+          Tab: (s) => props.node.type === 'listItem' && (indentItem(props.node.id, s.selection.from) || true),
+          'Shift-Tab': (s) => props.node.type === 'listItem' && (outdentItem(props.node.id, s.selection.from) || true),
           // Undo is document-wide, so it also covers splits, merges and moves; the block's own text history is not used.
           'Mod-z': () => (void undo(), true),
           'Shift-Mod-z': () => (void redo(), true),

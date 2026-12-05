@@ -1,0 +1,47 @@
+---
+attention: live
+tags: [editor, store, cli, tauri]
+---
+# Editor first slice
+The first working version of tailless: a content store with one validated write path, a CLI agents can use, and a desktop block editor that opens real content graphs, edits them and saves through the same path. Scope and requirements come from the [brief](../brief.md); this doc records how this spike interprets them.
+
+## Goals
+- Open a content graph file (the format converted from the author's WordPress site) and show its blocks as a tree you can select and reorder.
+- Edit text in paragraph, heading and list-item blocks, each hosting its own ProseMirror instance, and save through the store.
+- Notion-like typing basics: Enter splits a text block, Backspace at the start merges with the previous one.
+- Block settings in a sidebar (alignment and other `style` values) written as store operations.
+- Image blocks with left/right float alignment that wrap the following text in the canvas, as on the site.
+- Agents edit the same file through the CLI; the open editor picks up the change without losing the document.
+- The website's preview updates when the editor saves (my-website's `/dev/content-graph` reads the same JSON with hot reload).
+
+## Non-goals for this slice
+- Multiplayer or sync.
+- A media library or image upload; assets stay remote URLs from the source site.
+- Every node type editable. Non-text blocks render read-only previews; they can still be selected, moved, deleted and given settings.
+- Packaging and signed builds.
+- Replacing WordPress in my-website; that is the site's own decision.
+
+## Decisions
+User decisions (from the founding conversation):
+- A true block editor (Notion plus Gutenberg), not a rich-text editor with embeds. Image floats are a hard requirement.
+- Tauri with a Vue UI and a Rust backend. GPUI is out for now.
+- Structured JSON storage; files are fine. Agents must have full edit access.
+- Decoupled: the editor is its own client, not something hosted by the website's dev server.
+- Local only; multiplayer later.
+- Keep node types small and generic; every block addressable.
+
+Agent proposals adopted for this slice (revisit freely):
+- **Format:** the content-graph JSON from the WordPress trial (`content-graph/0.1`), documented in [content-graph.md](../content-graph.md). One file per document: `doc` (metadata and top-level child IDs), `nodes` (flat map by ID with `parent`/`children`), `assets`.
+- **Store crate (`crates/tailless-store`):** loads, validates and saves graphs, and applies a small set of operations (`setInline`, `setFields`, `insert`, `move`, `delete`). Every operation batch is validated as a whole before an atomic write (temp file plus rename). Revisions are content hashes; writes must name the revision they are based on.
+- **CLI (`tailless`):** `validate`, `outline`, `show`, `apply` (operation JSON from a file or stdin) and `revision`. This is the agent interface for now; an MCP server can wrap the same library later.
+- **App (`app/`):** Vite + Vue 3 frontend, Tauri 2 backend that depends on the store crate. Tauri commands: list documents in a folder, open a document, apply operations. A file watcher emits an event when a document changes on disk so the editor can reload.
+- **Text editing:** one ProseMirror `EditorView` per text block with a schema covering the graph's marks (strong, em, code, link, sup, sub, s, underline, highlight, kbd) and its inline nodes (footnote references, inline images). Spans convert to and from ProseMirror documents losslessly for those types.
+- **Saving:** the frontend applies operations optimistically, sends them to Rust after a short debounce, and adopts the returned revision. A conflict reloads the document from disk.
+
+## Open questions
+- How the editor and an agent should merge concurrent edits to the same block, beyond reloading on conflict.
+- Whether node IDs stay content-derived (readable, set at creation) or gain a separate stable key once text changes make the readable ID stale. Current rule: IDs never change after creation, even if text changes.
+- Where real content lives long-term: inside my-website, or its own content repo that sites read.
+
+## Related
+- my-website's content-graph trial (`apps/frontend/assets/content-graph-trial/` and `pages/dev/content-graph.vue`) produced the format and the 25 real graphs in `fixtures/`.

@@ -1,0 +1,21 @@
+[package]
+name = "tailless-editor"
+description = "The tailless desktop block editor."
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[lib]
+name = "tailless_editor"
+crate-type = ["rlib", "staticlib", "cdylib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tailless-store.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+notify = "8"

@@ -1,0 +1,117 @@
+/* Editor chrome plus a reading canvas close to the website's article column, so floats and widths behave as they will when published. */
+:root {
+  --ink: #0c112b;
+  --paper: #fefcf9;
+  --chrome: #f3efe5;
+  --line: rgb(12 17 43 / 14%);
+  --accent: #2657eb;
+  --danger: #b42318;
+  --measure: 42rem;
+  color: var(--ink);
+  background: var(--paper);
+  font: 16px/1.55 'IBM Plex Sans', system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #e8e9f0;
+    --paper: #12152a;
+    --chrome: #1b1f38;
+    --line: rgb(232 233 240 / 16%);
+    --accent: #7c9cff;
+  }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); }
+button, input, select, textarea { font: inherit; color: inherit; }
+
+.shell {
+  display: grid;
+  grid-template: 1fr auto / 240px minmax(0, 1fr) 280px;
+  height: 100vh;
+}
+
+.documents, .inspector {
+  overflow: auto;
+  padding: 12px;
+  background: var(--chrome);
+  font-size: 13px;
+}
+.documents { border-right: 1px solid var(--line); }
+.documents ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.documents li button {
+  display: flex; flex-direction: column; width: 100%; text-align: left;
+  padding: 6px 8px; border: 0; border-radius: 4px; background: none; cursor: pointer;
+}
+.documents li button:hover { background: var(--line); }
+.documents li button.is-open { background: var(--accent); color: white; }
+.documents small { opacity: 0.6; }
+.folder { width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); cursor: pointer; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.canvas { overflow: auto; padding: 48px 64px 160px; }
+.document { max-width: var(--measure); margin: 0 auto; }
+.document-title { font: italic 500 2.2rem/1.15 'IBM Plex Mono', ui-monospace, monospace; margin: 0 0 1.5rem; }
+.empty { opacity: 0.6; text-align: center; margin-top: 30vh; }
+
+/* Blocks. Wrappers must not create new formatting contexts (no overflow, flex or flow-root), or text would stop wrapping around floated images. */
+.block { position: relative; margin: 0 0 1rem; border-radius: 3px; }
+.block.is-selected { outline: 2px solid var(--accent); outline-offset: 4px; }
+.block.drop-before { box-shadow: 0 -3px 0 var(--accent); }
+.block.drop-after { box-shadow: 0 3px 0 var(--accent); }
+.handle {
+  position: absolute; left: -28px; top: 2px; width: 20px; text-align: center;
+  cursor: grab; opacity: 0; user-select: none; color: var(--ink);
+}
+.block:hover > .handle, .block.is-selected > .handle { opacity: 0.55; }
+.handle:hover { opacity: 1 !important; }
+
+.text-block { margin: 0; outline: none; white-space: pre-wrap; }
+.text-block:empty::before, .text-block:has(> br:only-child)::before { content: attr(data-placeholder); opacity: 0.35; pointer-events: none; }
+h1.text-block, h2.text-block, h3.text-block, h4.text-block { font: italic 500 1.5rem/1.25 'IBM Plex Mono', ui-monospace, monospace; margin-top: 1.5rem; }
+h3.text-block, h4.text-block { font-size: 1.2rem; }
+.text-block a { color: var(--accent); }
+.text-block code { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.9em; background: var(--line); padding: 0 0.2em; border-radius: 2px; }
+.text-block sup.fn { color: var(--accent); font-size: 0.7em; padding: 0 0.15em; }
+
+.list { margin: 0; padding-left: 1.4rem; }
+.list > .block { margin-bottom: 0.35rem; }
+
+.block--image { margin-inline: 0; }
+.block--image img, .media-text-image { display: block; max-width: 100%; height: auto; }
+.block--image figcaption { font-size: 0.85rem; opacity: 0.7; margin-top: 0.35rem; }
+/* Floats match the website: the image sits at one side and the blocks after it wrap around. */
+.block--image.align-left { float: left; width: 45%; margin: 0.3rem 1.5rem 1rem 0; }
+.block--image.align-right { float: right; width: 45%; margin: 0.3rem 0 1rem 1.5rem; }
+.block--image.align-center img { margin-inline: auto; }
+.block.align-wide { margin-inline: -3rem; }
+.block.align-full { margin-inline: -64px; }
+.document > .block--heading, .document > .block--gallery, .document > .block--columns, .document > .block--group { clear: both; }
+
+.gallery { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 8px; }
+.gallery > .block { margin: 0; float: none; width: auto; }
+.columns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1.5rem; }
+.block--group, .block--column { padding: 12px 14px 2px; border: 1px dashed var(--line); }
+.container-label { display: block; font: 11px/1.4 'IBM Plex Mono', ui-monospace, monospace; opacity: 0.5; margin: -4px 0 6px; }
+.quote, .pullquote { margin: 0; padding-left: 1rem; border-left: 3px solid var(--accent); }
+.code { display: block; width: 100%; padding: 12px; border: 0; border-radius: 4px; background: #0c112b; color: #e8e9f0; font: 13px/1.5 'IBM Plex Mono', ui-monospace, monospace; resize: vertical; }
+.preview, .missing { padding: 10px 12px; border: 1px solid var(--line); border-radius: 4px; font-size: 13px; opacity: 0.75; overflow-wrap: anywhere; }
+.block--video video { max-width: 100%; }
+.footnotes { font-size: 0.85rem; opacity: 0.8; }
+.inline-image { max-height: 1.4em; vertical-align: middle; }
+
+.inspector { border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+.inspector label { display: grid; gap: 4px; font-size: 12px; }
+.inspector input, .inspector select { padding: 5px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); }
+.inspector-label { margin: 0; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.6; }
+.node-id { padding: 0; border: 0; background: none; text-align: left; font: 13px/1.4 'IBM Plex Mono', ui-monospace, monospace; overflow-wrap: anywhere; cursor: copy; }
+.inspector-meta { margin: 0; opacity: 0.7; }
+.inspector-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.inspector-actions button { padding: 4px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); cursor: pointer; }
+.inspector-actions .danger { color: var(--danger); }
+.inspector pre { font-size: 11px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.inspector-empty { opacity: 0.6; }
+
+.status { grid-column: 1 / -1; display: flex; gap: 16px; padding: 4px 12px; font-size: 12px; border-top: 1px solid var(--line); background: var(--chrome); }
+.status-note { opacity: 0.7; }
+.status-error { color: var(--danger); }

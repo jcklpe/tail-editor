@@ -1,0 +1,75 @@
+# tailless
+A local-first block editor and content store for a headless, *tailless* CMS: the website that renders the content is decoupled from the store, and so is the authoring app. The store is structured data all the way down, every block an addressable node, so people and agents can both edit and recompose it.
+
+Content lives as one JSON file per document (the [content graph format](docs/content-graph.md)). Every change, from the editor or from an agent, goes through the same operations in `tailless-store`: validated as a batch, checked against the revision it was based on, and written atomically.
+
+The project's direction is in the [brief](docs/brief.md); current work is indexed in [TODO.md](TODO.md).
+
+## Layout
+- `crates/tailless-store`: the format, validation, operations, and the only code that writes content files.
+- `crates/tailless-cli`: the `tailless` command, for agents and scripts.
+- `app/`: the editor, Vue + ProseMirror in a Tauri 2 shell (`app/src-tauri`). It also runs in a browser for development.
+- `fixtures/`: 25 real documents converted from WordPress, used by the tests and as sample content.
+- `prototypes/wp-to-graph/`: the converter that produced the fixtures.
+- `project-workflows/`: the shared workflow skills, pinned as a submodule.
+
+## Setup
+Requires Rust (stable, edition 2024), Node 24.13 or newer with npm, and on macOS the Xcode command line tools. `clippy` is needed for the full validation (`rustup component add clippy`).
+
+```sh
+git clone --recurse-submodules <repository-url> tailless
+cd tailless
+# already cloned without submodules:
+git submodule update --init
+npm --prefix app install
+cargo build -p tailless-cli
+```
+
+## Run the editor
+The editor opens a folder of content graph files. Work on a copy of `fixtures/`, not the fixtures themselves.
+
+```sh
+cp -R fixtures /path/to/content
+# desktop app
+VITE_TAILLESS_CONTENT_DIR=/path/to/content npm --prefix app run desktop
+# or in a browser at http://127.0.0.1:1420 (uses the CLI behind a dev-only endpoint; build it first)
+VITE_TAILLESS_CONTENT_DIR=/path/to/content npm --prefix app run dev
+```
+
+The folder can also be picked from the editor's sidebar; the last folder and document are remembered.
+
+Keys: type in any text block; Enter splits, Backspace at the start merges into the previous block, arrows at a block's edge move between blocks. Esc selects the block you are in; with a block selected, arrows move the selection, Enter edits, Backspace deletes, Esc selects the parent. ⌘⇧↑/↓ moves the selected block. Drag the ⠿ handle to reorder. The right sidebar shows the node ID and its settings, including alignment (left and right float images).
+
+## Edit content from an agent or script
+```sh
+tailless validate path/to/doc.json
+tailless outline path/to/doc.json          # the block tree with IDs
+tailless show path/to/doc.json some-node    # one node and its subtree
+tailless revision path/to/doc.json
+echo '[{"op":"setInline","node":"some-node","inline":[{"text":"New text"}]}]' \
+  | tailless apply path/to/doc.json - --base <revision>
+```
+
+The binary is `target/debug/tailless` after the build above, or `cargo run -q -p tailless-cli -- <args>`. Operations and their rules are in [docs/content-graph.md](docs/content-graph.md). An open editor picks up the change from disk.
+
+## Validate
+```sh
+cargo test --workspace
+cargo clippy --workspace -- -D warnings
+npm --prefix app run check
+```
+
+## Contribute
+The project uses the [project-workflows](project-workflows/README.md) skills pinned in the submodule, configured by [docs/project-workflows.toml](docs/project-workflows.toml). Agents start from [AGENTS.md](AGENTS.md).
+
+To get a new checkout ready, paste this into your agent:
+
+```text
+Read this project's README and AGENTS. Help me get its declared Project Workflows source ready in my checkout (the project-workflows submodule), then read project-workflows/setup-project-workflows/SKILL.md and follow "Onboard a collaborator". Preserve the project's pin, configuration and other contributors' work. Start with direct file-based skill use. Finish by showing me how to start coordinate-project-contribution here.
+```
+
+To start a piece of work, paste this:
+
+```text
+Read project-workflows/coordinate-project-contribution/SKILL.md and ask me to describe the contribution I want to make, then help me start it. Read AGENTS.md, TODO.md and the relevant spikes; follow the humans' existing direction. Use run-project-spike for your own thread of work, preserve other agents' spikes, use commit-work for atomic checkpoints, and surface material blockers.
+```

@@ -65,18 +65,19 @@
   }
 
   // The span of a link around `pos`, for editing a link with the cursor inside it.
+  // The whole link around `pos`: neighbouring pieces with the same address count as one link, even when other marks (bold, say) split it.
   function linkAround(s: EditorState, pos: number): { from: number; to: number; href: string } | null {
     const link = schema.marks.link!;
-    let found: { from: number; to: number; href: string } | null = null;
+    const runs: { from: number; to: number; href: string }[] = [];
     s.doc.descendants((child, start) => {
       const mark = link.isInSet(child.marks);
+      const last = runs.at(-1);
       if (!mark) return;
       const end = start + child.nodeSize;
-      if (found && found.to === start && found.href === mark.attrs.href) found.to = end;
-      else if (start <= pos && pos <= end) found = { from: start, to: end, href: mark.attrs.href };
-      else if (found && found.to < start) return false;
+      if (last && last.to === start && last.href === mark.attrs.href) last.to = end;
+      else runs.push({ from: start, to: end, href: mark.attrs.href });
     });
-    return found;
+    return runs.find((run) => run.from <= pos && pos <= run.to) ?? null;
   }
 
   // ⌘K: link the selected text, or edit the link the cursor is in.

@@ -706,13 +706,109 @@ function textBlocksInOrder(): string[] {
   return out;
 }
 
+function withReorderedFootnotes(baseOps: Op[]): Op[] {
+  const graph = state.graph;
+  if (!graph) return baseOps;
+  const live = withPendingText(graph);
+  const simulated = baseOps.length ? applyLocal(live, baseOps) : live;
+  const extra = renumberFootnoteOps(simulated);
+  return extra.length ? [...baseOps, ...extra] : baseOps;
+}
+
+export function renumberFootnoteOps(graph: Graph): Op[] {
+  const footnoteNodes = Object.values(graph.nodes).filter((n) => n.type === 'footnotes');
+  if (!footnoteNodes.length) return [];
+
+  // Walk reading order (excluding footnote bodies) to number refs by first appearance.
+  const orderedRefIds: string[] = [];
+  const seenRefs = new Set<string>();
+  const scanNodes: string[] = [];
+  const visit = (id: string) => {
+    const node = graph.nodes[id];
+    if (!node || node.type === 'footnotes' || node.type === 'footnote') return;
+    scanNodes.push(id);
+    for (const field of ['inline', 'caption', 'citation'] as const) {
+      const spans = node[field] as Span[] | undefined;
+      if (!Array.isArray(spans)) continue;
+      for (const span of spans) {
+        if (span.type === 'footnoteRef' && !seenRefs.has(span.note)) {
+          seenRefs.add(span.note);
+          orderedRefIds.push(span.note);
+        }
+      }
+    }
+    node.children?.forEach(visit);
+  };
+  graph.doc.children.forEach(visit);
+
+  const ops: Op[] = [];
+  const allKnownIds: string[] = [...orderedRefIds];
+  for (const fnBlock of footnoteNodes) {
+    for (const childId of fnBlock.children ?? []) {
+      if (!seenRefs.has(childId) && !allKnownIds.includes(childId)) allKnownIds.push(childId);
+    }
+    for (const note of (fnBlock.notes as FootnoteItem[] | undefined) ?? []) {
+      if (!seenRefs.has(note.id) && !allKnownIds.includes(note.id)) allKnownIds.push(note.id);
+    }
+  }
+  const numberById = new Map<string, number>();
+  allKnownIds.forEach((id, i) => numberById.set(id, i + 1));
+
+  for (const id of scanNodes) {
+    const node = graph.nodes[id]!;
+    for (const field of ['inline', 'caption', 'citation'] as const) {
+      const spans = node[field] as Span[] | undefined;
+      if (!Array.isArray(spans) || !spans.some((s) => s.type === 'footnoteRef')) continue;
+      let changed = false;
+      const nextSpans = spans.map((span) => {
+        if (span.type !== 'footnoteRef') return span;
+        const expected = String(numberById.get(span.note) ?? 1);
+        if (span.label === expected) return span;
+        changed = true;
+        return { ...span, label: expected };
+      });
+      if (!changed) continue;
+      if (field === 'inline') {
+        pendingText.delete(id);
+        ops.push({ op: 'setInline', node: id, inline: nextSpans });
+      } else {
+        ops.push({ op: 'setFields', node: id, fields: { [field]: nextSpans } });
+      }
+    }
+  }
+
+  for (const fnBlock of footnoteNodes) {
+    if (fnBlock.children?.length) {
+      const targetOrder = allKnownIds.filter((id) => fnBlock.children!.includes(id));
+      const simulated = [...fnBlock.children];
+      targetOrder.forEach((id, targetIdx) => {
+        const curIdx = simulated.indexOf(id);
+        if (curIdx !== -1 && curIdx !== targetIdx) {
+          simulated.splice(curIdx, 1);
+          simulated.splice(targetIdx, 0, id);
+          ops.push({ op: 'move', node: id, parent: fnBlock.id, index: targetIdx });
+        }
+      });
+    } else if (Array.isArray(fnBlock.notes) && fnBlock.notes.length > 1) {
+      const existingNotes = fnBlock.notes as FootnoteItem[];
+      const byId = new Map(existingNotes.map((n) => [n.id, n]));
+      const nextNotes = allKnownIds.map((id) => byId.get(id)).filter((n): n is FootnoteItem => Boolean(n));
+      if (nextNotes.length === existingNotes.length && nextNotes.some((n, i) => n.id !== existingNotes[i]!.id)) {
+        ops.push({ op: 'setFields', node: fnBlock.id, fields: { notes: nextNotes } });
+      }
+    }
+  }
+
+  return ops;
+}
+
 export function moveBy(id: string, delta: -1 | 1) {
   const graph = state.graph;
   if (!graph) return;
   const { parent, list } = siblingsOf(graph, id);
   const index = list.indexOf(id) + delta;
   if (index < 0 || index >= list.length) return;
-  return commit([{ op: 'move', node: id, parent, index }]);
+  return commit(withReorderedFootnotes([{ op: 'move', node: id, parent, index }]));
 }
 
 // ⌘⇧↑/↓ on a range: the sibling just past the range moves to its other side, which shifts the whole range by one.
@@ -726,7 +822,7 @@ export function moveSelectionBy(delta: -1 | 1) {
   const last = list.indexOf(blocks.at(-1)!);
   const neighbour = list[delta === -1 ? first - 1 : last + 1];
   if (!neighbour) return;
-  return commit([{ op: 'move', node: neighbour, parent, index: delta === -1 ? last : first }]);
+  return commit(withReorderedFootnotes([{ op: 'move', node: neighbour, parent, index: delta === -1 ? last : first }]));
 }
 
 // Drag and drop: place `id` before or after `target`, in the target's parent.
@@ -735,7 +831,7 @@ export function moveNextTo(id: string, target: string, after: boolean) {
   if (!graph || id === target || isInside(graph, target, id)) return;
   const { parent, list } = siblingsOf(graph, target);
   const without = list.filter((sibling) => sibling !== id);
-  return commit([{ op: 'move', node: id, parent, index: without.indexOf(target) + (after ? 1 : 0) }]);
+  return commit(withReorderedFootnotes([{ op: 'move', node: id, parent, index: without.indexOf(target) + (after ? 1 : 0) }]));
 }
 
 function isInside(graph: Graph, id: string, ancestor: string): boolean {
@@ -751,7 +847,7 @@ export function deleteBlock(id: string) {
   const order = textBlocksInOrder();
   const neighbour = order[order.indexOf(id) - 1] ?? order[order.indexOf(id) + 1];
   dropPendingInside(graph, [id]);
-  void commit([{ op: 'delete', node: id }]);
+  void commit(withReorderedFootnotes([{ op: 'delete', node: id }]));
   select(neighbour && state.graph?.nodes[neighbour] ? neighbour : null);
 }
 
@@ -773,7 +869,7 @@ export function deleteSelection() {
   const { list } = siblingsOf(graph, blocks[0]!);
   const neighbour = list[list.indexOf(blocks.at(-1)!) + 1] ?? list[list.indexOf(blocks[0]!) - 1] ?? null;
   dropPendingInside(graph, blocks);
-  void commit(blocks.map((node) => ({ op: 'delete', node })));
+  void commit(withReorderedFootnotes(blocks.map((node) => ({ op: 'delete', node }))));
   select(neighbour);
 }
 
@@ -1438,7 +1534,7 @@ export function ensureFootnoteAndInsert(insertRef: (noteId: string, label: strin
           { op: 'insert', node: { id: fnId, type: 'footnote', children: [] }, parent: footnotesId, index: 0 },
           { op: 'insert', node: { id: pId, type: 'paragraph', inline: [] }, parent: fnId, index: 0 },
         ];
-    void commit(ops);
+    void commit(withReorderedFootnotes(ops));
     state.editingFootnote = { footnotesId, noteId: fnId };
     focusBlock({ id: pId, pos: 'start' });
     return;
@@ -1449,7 +1545,7 @@ export function ensureFootnoteAndInsert(insertRef: (noteId: string, label: strin
   const label = String(notes.length + 1);
   notes.push({ id: noteId, inline: [] });
   insertRef(noteId, label);
-  void commit([{ op: 'setFields', node: existing.id, fields: { notes } }]);
+  void commit(withReorderedFootnotes([{ op: 'setFields', node: existing.id, fields: { notes } }]));
   state.editingFootnote = { footnotesId: existing.id, noteId };
 }
 
@@ -1573,7 +1669,7 @@ export function removeFootnote(footnotesId: string, noteId: string) {
     ops.push({ op: 'setFields', node: footnotesId, fields: { notes } });
   }
   if (state.editingFootnote?.noteId === noteId) state.editingFootnote = null;
-  void commit(ops);
+  void commit(withReorderedFootnotes(ops));
 }
 
 export function selectAllTextInBlock(id: string) {

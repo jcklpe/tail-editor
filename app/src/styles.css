@@ -240,13 +240,13 @@ body.is-dragging-block, body.is-dragging-block * { user-select: none; cursor: gr
 .block.drop-after { box-shadow: 0 3px 0 var(--accent); }
 
 .block-gutter {
-  position: absolute; left: -106px; top: -4px; display: flex; gap: 4px; align-items: center;
-  opacity: 0; pointer-events: none; user-select: none; z-index: 20;
+  position: absolute; left: -106px; top: -4px; display: flex; gap: 4px; align-items: center; padding-right: 16px;
+  opacity: 0; pointer-events: auto; user-select: none; z-index: 20;
 }
-.block--listItem > .block-gutter { left: -124px; }
+.block--listItem > .block-gutter { left: -124px; padding-right: 34px; top: -6px; }
 .block.is-hovered > .block-gutter,
 .block.is-selected > .block-gutter,
-.block.is-gutter-hovered > .block-gutter { opacity: 1; pointer-events: auto; }
+.block.is-gutter-hovered > .block-gutter { opacity: 1; }
 .block.is-gutter-hovered > .block-gutter { z-index: 45; }
 .gutter-handle-stack { position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; }
 .block.is-gutter-hovered .gutter-handle-stack::before {
@@ -600,7 +600,9 @@ h6.text-block { font-size: 0.92rem; }
   background: rgb(12 17 43 / 35%);
 }
 .footnote-modal {
-  width: min(720px, 100%); max-height: 85vh; display: flex; flex-direction: column;
+  position: relative;
+  width: min(720px, 100%); max-width: calc(100vw - 48px); min-height: 280px; max-height: 88vh;
+  display: flex; flex-direction: column;
   background: var(--paper); border: 1px solid var(--line); border-radius: 8px;
   box-shadow: 5px 5px 0 rgb(12 17 43 / 24%);
 }
@@ -610,14 +612,21 @@ h6.text-block { font-size: 0.92rem; }
 }
 .footnote-modal-id { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; opacity: 0.6; }
 .footnote-modal-head-actions { display: flex; align-items: center; gap: 6px; }
-.footnote-modal-body { flex: 1; min-height: 160px; overflow: auto; padding: 20px 24px 20px 132px; }
-.footnote-legacy-box { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; }
+.footnote-modal-body { flex: 1; min-height: 180px; overflow: auto; padding: 20px 24px 20px 132px; display: flex; flex-direction: column; }
+.footnote-modal-blocks { flex: 1; min-height: 100%; }
+.footnote-legacy-box { flex: 1; min-height: 120px; border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; }
 .footnote-modal-foot {
-  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 10px 16px;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 10px 26px 10px 16px;
   border-top: 1px solid var(--line); background: var(--chrome); border-radius: 0 0 8px 8px;
 }
 .footnote-modal-add { display: flex; flex-wrap: wrap; gap: 6px; }
 .footnote-modal-foot button:not(.btn-ghost), .footnote-modal-head-actions button:not(.btn-ghost) { border: 1px solid var(--line); background: var(--paper); }
+.footnote-resize-grip {
+  position: absolute; right: 3px; bottom: 3px; width: 20px; height: 20px;
+  display: grid; place-items: center; cursor: nwse-resize; color: color-mix(in srgb, var(--ink) 55%, transparent);
+  user-select: none; border-radius: 0 0 6px 0;
+}
+.footnote-resize-grip:hover { color: var(--accent); }
 
 .document-title:focus { outline: none; }
 .document-title:empty::before { content: attr(data-placeholder); opacity: 0.35; }

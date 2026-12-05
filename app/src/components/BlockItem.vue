@@ -269,7 +269,7 @@
   }
 
   function onBlockLeave() {
-    if (state.hoveredBlock === props.id) state.hoveredBlock = null;
+    if (state.hoveredBlock === props.id && state.hoveredGutter !== props.id) state.hoveredBlock = null;
   }
 
   async function onPickFile(event: Event, target: { kind: 'node'; id: string } | { kind: 'gallery'; id: string }) {
@@ -628,7 +628,7 @@
 
     <div v-else class="preview">{{ node.type }}</div>
     <button
-      v-if="state.hoveredBlock === id && !isGalleryChild"
+      v-if="(state.hoveredBlock === id || state.hoveredGutter === id) && !isGalleryChild"
       class="block-delete btn-with-icon btn-ghost btn-mini"
       type="button"
       title="Delete block"

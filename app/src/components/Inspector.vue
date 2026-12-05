@@ -23,6 +23,7 @@
   } from '../editor';
   import { orderedTextRange } from '../selection';
   import DocSettings from './DocSettings.vue';
+  import Icon from './Icon.vue';
 
   const emit = defineEmits<{ close: [] }>();
 
@@ -100,7 +101,7 @@
         <button :class="{ 'is-active': tab === 'doc' }" @click="tab = 'doc'">Document</button>
       </div>
       <span v-else class="inspector-label">Inspector</span>
-      <button type="button" class="sidebar-hide-btn" title="Hide right sidebar" @click="emit('close')">»</button>
+      <button type="button" class="sidebar-hide-btn icon-btn" title="Hide right sidebar" @click="emit('close')"><Icon name="panel-right-close" :size="17" /></button>
     </div>
 
     <DocSettings v-if="tab === 'doc' && state.graph" />
@@ -114,13 +115,13 @@
       <p class="inspector-label">{{ state.range.length }} blocks selected</p>
       <p class="inspector-meta">Delete removes them, ⌘C and ⌘X copy and cut, ⇧↑/↓ change the selection, ⌘⇧↑/↓ move them.</p>
       <div v-if="canGroupBlocks(state.range)" class="inspector-actions">
-        <button @click="groupBlocks(state.range)">Group selection</button>
+        <button type="button" class="btn-with-icon" @click="groupBlocks(state.range)"><Icon name="group" />Group selection</button>
       </div>
     </template>
 
     <template v-else-if="node">
       <p class="inspector-label">Block</p>
-      <p class="inspector-meta">{{ node.type }}<template v-if="node.parent"> · <button type="button" @click="select(node.parent)">Select parent</button></template></p>
+      <p class="inspector-meta">{{ node.type }}<template v-if="node.parent"> · <button type="button" class="btn-with-icon inline-action-btn" @click="select(node.parent)"><Icon name="arrow-up" :size="14" />Select parent</button></template></p>
 
       <label v-if="targets.length">
         Turn into
@@ -138,9 +139,9 @@
       <div v-if="supportsWide" class="inspector-group">
         <span class="inspector-field-title">Width</span>
         <div class="segmented" role="group" aria-label="Block width">
-          <button type="button" :class="{ 'is-active': !align }" @click="setStyle(node.id, 'align', '')">Default</button>
-          <button type="button" :class="{ 'is-active': align === 'wide' }" @click="setStyle(node.id, 'align', 'wide')">Wide</button>
-          <button type="button" :class="{ 'is-active': align === 'full' }" @click="setStyle(node.id, 'align', 'full')">Full</button>
+          <button type="button" class="btn-with-icon" :class="{ 'is-active': !align }" @click="setStyle(node.id, 'align', '')"><Icon name="align-default" />Default</button>
+          <button type="button" class="btn-with-icon" :class="{ 'is-active': align === 'wide' }" @click="setStyle(node.id, 'align', 'wide')"><Icon name="align-wide" />Wide</button>
+          <button type="button" class="btn-with-icon" :class="{ 'is-active': align === 'full' }" @click="setStyle(node.id, 'align', 'full')"><Icon name="align-full" />Full</button>
         </div>
       </div>
 
@@ -169,7 +170,7 @@
             "
           />
         </label>
-        <button class="upload-btn" type="button" @click="fileInput?.click()">Upload local image…</button>
+        <button class="upload-btn btn-with-icon" type="button" @click="fileInput?.click()"><Icon name="upload" />Upload local image…</button>
         <input ref="fileInput" type="file" accept="image/*" hidden @change="onFileUpload" />
         <label v-if="asset">
           Alt text
@@ -223,7 +224,7 @@
             "
           />
         </label>
-        <button class="upload-btn" type="button" @click="fileInput?.click()">Upload local video…</button>
+        <button class="upload-btn btn-with-icon" type="button" @click="fileInput?.click()"><Icon name="upload" />Upload local video…</button>
         <input ref="fileInput" type="file" accept="video/*" hidden @change="onFileUpload" />
       </template>
 
@@ -242,8 +243,8 @@
         <div class="inspector-group">
           <span class="inspector-field-title">Gallery layout</span>
           <div class="segmented" role="group" aria-label="Gallery layout">
-            <button type="button" :class="{ 'is-active': galleryLayout === 'grid' }" @click="setGalleryLayout(node.id, 'grid')">Grid</button>
-            <button type="button" :class="{ 'is-active': galleryLayout === 'masonry' }" @click="setGalleryLayout(node.id, 'masonry')">Masonry</button>
+            <button type="button" class="btn-with-icon" :class="{ 'is-active': galleryLayout === 'grid' }" @click="setGalleryLayout(node.id, 'grid')"><Icon name="grid" />Grid</button>
+            <button type="button" class="btn-with-icon" :class="{ 'is-active': galleryLayout === 'masonry' }" @click="setGalleryLayout(node.id, 'masonry')"><Icon name="masonry" />Masonry</button>
           </div>
         </div>
         <label>
@@ -266,16 +267,16 @@
           Crop thumbnails
         </label>
         <div class="inspector-actions">
-          <button type="button" @click="addGalleryImage(node.id)">+ Add image</button>
-          <button type="button" @click="addGalleryVideo(node.id)">+ Add video</button>
-          <button type="button" @click="fileInput?.click()">+ Upload media…</button>
+          <button type="button" class="btn-with-icon" @click="addGalleryImage(node.id)"><Icon name="image" />Add image</button>
+          <button type="button" class="btn-with-icon" @click="addGalleryVideo(node.id)"><Icon name="video" />Add video</button>
+          <button type="button" class="btn-with-icon" @click="fileInput?.click()"><Icon name="upload" />Upload media…</button>
           <input ref="fileInput" type="file" accept="image/*,video/*" multiple hidden @change="onFileUpload" />
         </div>
       </template>
 
       <template v-if="node.type === 'columns'">
         <div class="inspector-actions">
-          <button type="button" @click="addColumn(node.id)">+ Add column</button>
+          <button type="button" class="btn-with-icon" @click="addColumn(node.id)"><Icon name="plus" />Add column</button>
         </div>
       </template>
 

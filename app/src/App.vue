@@ -23,6 +23,7 @@
     pasteOverTextSelection,
     pickFolder,
     redo,
+    refreshWorkspace,
     replaceTextSelection,
     restoreSession,
     select,
@@ -43,6 +44,7 @@
   import DocumentTitle from './components/DocumentTitle.vue';
   import FindBar from './components/FindBar.vue';
   import FormatToolbar from './components/FormatToolbar.vue';
+  import Icon from './components/Icon.vue';
   import Inspector from './components/Inspector.vue';
   import LinkEditor from './components/LinkEditor.vue';
   import OutlinePanel from './components/OutlinePanel.vue';
@@ -79,8 +81,37 @@
 
   const leftOpen = ref(loadBool('tailless.leftOpen', true));
   const rightOpen = ref(loadBool('tailless.rightOpen', true));
-  const leftWidth = ref(loadNum('tailless.leftWidth', 260, 180, 420));
-  const rightWidth = ref(loadNum('tailless.rightWidth', 300, 240, 480));
+  const leftWidth = ref(loadNum('tailless.leftWidth', 280, 220, 440));
+  const rightWidth = ref(loadNum('tailless.rightWidth', 320, 280, 500));
+
+  const selectionScopeHint = computed(() => {
+    const graph = state.graph;
+    if (!graph) return '';
+    if (state.textSelectionScope) {
+      return state.textSelectionScope.allSelected
+        ? 'Block text selected · ⌘A Select entire block · ⌘C Copy text'
+        : 'Inside block text · ⌘A Select block text · Esc Select block';
+    }
+    if (state.textRange) return 'Cross-block text selected · ⌘C Copy · Del Remove';
+    if (state.range.length) {
+      return `${state.range.length} blocks selected · ⌘C/⌘V Duplicate · Del Remove`;
+    }
+    if (state.selected) {
+      const node = graph.nodes[state.selected];
+      const parent = node?.parent ? graph.nodes[node.parent] : undefined;
+      if (parent?.type === 'gallery' || parent?.type === 'megaGallery') {
+        return 'Gallery item selected · ⌘A Select entire gallery · ⌘C Copy item';
+      }
+      if (parent) {
+        return `Nested ${node?.type} selected · ⌘A Select parent ${parent.type} · ⌘C Copy`;
+      }
+      if (node?.type === 'gallery' || node?.type === 'megaGallery') {
+        return 'Entire gallery selected · ⌘C/⌘V Duplicate · ⌘A All blocks';
+      }
+      return 'Entire block selected · ⌘C/⌘V Duplicate · ⌘A All blocks';
+    }
+    return 'Click a block + ⌘A / ⌘C / ⌘V to duplicate';
+  });
 
   function setLeftOpen(open: boolean) {
     leftOpen.value = open;
@@ -95,8 +126,8 @@
     const startWidth = side === 'left' ? leftWidth.value : rightWidth.value;
     const onMove = (moveEvent: MouseEvent) => {
       const dx = moveEvent.clientX - startX;
-      if (side === 'left') leftWidth.value = Math.max(180, Math.min(420, Math.round(startWidth + dx)));
-      else rightWidth.value = Math.max(240, Math.min(480, Math.round(startWidth - dx)));
+      if (side === 'left') leftWidth.value = Math.max(220, Math.min(440, Math.round(startWidth + dx)));
+      else rightWidth.value = Math.max(280, Math.min(500, Math.round(startWidth - dx)));
     };
     const onUp = () => {
       window.removeEventListener('mousemove', onMove);
@@ -241,7 +272,11 @@
     if (mod && event.key.toLowerCase() === 'a') {
       event.preventDefault();
       if (!state.range.length && state.selected) {
-        if (lastModABlockId !== state.selected) {
+        const selectedNode = graph.nodes[state.selected];
+        if (selectedNode?.parent) {
+          lastModABlockId = null;
+          select(selectedNode.parent);
+        } else if (lastModABlockId !== state.selected) {
           lastModABlockId = state.selected;
         } else {
           lastModABlockId = null;
@@ -424,12 +459,22 @@
     <div v-if="leftOpen" class="documents-shell">
       <nav class="documents">
         <div class="sidebar-top">
-          <button class="folder" :title="state.dir" @click="pickFolder">{{ state.dir ? state.dir.split('/').slice(-2).join('/') : 'Open folder…' }}</button>
-          <button type="button" class="sidebar-hide-btn" title="Hide left sidebar" @click="setLeftOpen(false)">«</button>
+          <button class="folder btn-with-icon" :title="state.dir" @click="pickFolder">
+            <Icon name="folder" />
+            <span>{{ state.dir ? state.dir.split('/').slice(-2).join('/') : 'Open folder…' }}</span>
+          </button>
+          <div class="sidebar-top-actions">
+            <button type="button" class="icon-btn" title="Refresh folder and open document" @click="refreshWorkspace()">
+              <Icon name="refresh" :size="16" />
+            </button>
+            <button type="button" class="sidebar-hide-btn icon-btn" title="Hide left sidebar" @click="setLeftOpen(false)">
+              <Icon name="panel-left-close" :size="17" />
+            </button>
+          </div>
         </div>
 
         <div class="sidebar-tabs">
-          <button :class="{ 'is-active': navTab === 'docs' }" @click="navTab = 'docs'">Docs ({{ state.docs.length }})</button>
+          <button :class="{ 'is-active': navTab === 'docs' }" @click="navTab = 'docs'">Content ({{ state.docs.length }})</button>
           <button :class="{ 'is-active': navTab === 'outline' }" @click="navTab = 'outline'">Page outline</button>
         </div>
 
@@ -449,17 +494,17 @@
             <li v-for="doc in filteredDocs" :key="doc.path" class="doc-row">
               <button class="doc-btn" :class="{ 'is-open': doc.path === state.path }" @click="openDocument(doc.path)">
                 <span>{{ doc.title || doc.slug }}</span>
-                <small>{{ doc.kind }}</small>
+                <small>{{ doc.kind === 'case-study' ? 'caseStudy' : doc.kind }}</small>
               </button>
               <span class="doc-row-actions">
-                <button type="button" title="Duplicate" @click.stop="duplicateDoc(doc.path)">⧉</button>
-                <button type="button" class="danger" title="Delete" @click.stop="confirmDelete(doc.path, doc.title)">×</button>
+                <button type="button" title="Duplicate" @click.stop="duplicateDoc(doc.path)"><Icon name="duplicate" :size="14" /></button>
+                <button type="button" class="danger" title="Delete" @click.stop="confirmDelete(doc.path, doc.title)"><Icon name="trash" :size="14" /></button>
               </span>
             </li>
           </ul>
 
           <div v-if="state.dir" class="new-doc-row">
-            <button class="new-document" @click="newDocument(newKind)">+ New {{ newKind }}</button>
+            <button class="new-document btn-with-icon" @click="newDocument(newKind)"><Icon name="plus" />New {{ newKind }}</button>
             <select v-model="newKind" class="new-doc-kind" title="Content type for new document">
               <option value="post">post</option>
               <option value="caseStudy">caseStudy</option>
@@ -474,8 +519,12 @@
     </div>
 
     <main class="canvas" @click="select(null)">
-      <button v-if="!leftOpen" type="button" class="sidebar-reveal sidebar-reveal--left" title="Show left sidebar" @click.stop="setLeftOpen(true)">»</button>
-      <button v-if="!rightOpen" type="button" class="sidebar-reveal sidebar-reveal--right" title="Show right sidebar" @click.stop="setRightOpen(true)">«</button>
+      <button v-if="!leftOpen" type="button" class="sidebar-reveal sidebar-reveal--left icon-btn" title="Show left sidebar" @click.stop="setLeftOpen(true)">
+        <Icon name="panel-left-open" :size="17" />
+      </button>
+      <button v-if="!rightOpen" type="button" class="sidebar-reveal sidebar-reveal--right icon-btn" title="Show right sidebar" @click.stop="setRightOpen(true)">
+        <Icon name="panel-right-open" :size="17" />
+      </button>
       <FindBar />
       <article v-if="state.graph" class="document">
         <DocumentTitle :key="state.path" />
@@ -509,7 +558,8 @@
     <footer class="status">
       <span>{{ state.saving ? 'Saving…' : state.revision ? `Saved · ${state.revision}` : '' }}</span>
       <span v-if="state.graph" class="status-note">{{ wordCount }} words</span>
-      <button v-if="state.graph" class="status-btn" type="button" @click="state.findOpen = !state.findOpen">Find (⌘F)</button>
+      <button v-if="state.graph" class="status-btn btn-with-icon" type="button" @click="state.findOpen = !state.findOpen"><Icon name="search" :size="14" />Find (⌘F)</button>
+      <span v-if="state.graph && selectionScopeHint" class="status-scope">{{ selectionScopeHint }}</span>
       <span v-if="state.status" class="status-note">{{ state.status }}</span>
       <span v-if="state.error" class="status-error">{{ state.error }}</span>
     </footer>

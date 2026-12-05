@@ -2,6 +2,7 @@
   // The ⌘K link field. Enter applies, an empty address removes the link, Escape cancels.
   import { nextTick, ref, watch } from 'vue';
   import { applyLink, state } from '../editor';
+  import Icon from './Icon.vue';
 
   const input = ref<HTMLInputElement | null>(null);
   const value = ref('');
@@ -31,7 +32,7 @@
 <template>
   <div v-if="state.link" class="link-editor" :style="{ left: `${state.link.x}px`, top: `${state.link.y + 6}px` }">
     <input ref="input" v-model="value" type="url" placeholder="Paste or type a link" spellcheck="false" @keydown.stop="onKeydown" />
-    <button title="Apply (Enter)" @click="applyLink(value.trim())">Link</button>
-    <button v-if="state.link.href" class="danger" title="Remove the link" @click="applyLink('')">Remove</button>
+    <button type="button" class="btn-with-icon" title="Apply (Enter)" @click="applyLink(value.trim())"><Icon name="link" />Link</button>
+    <button v-if="state.link.href" type="button" class="btn-with-icon danger" title="Remove the link" @click="applyLink('')"><Icon name="trash" />Remove</button>
   </div>
 </template>

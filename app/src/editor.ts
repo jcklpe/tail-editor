@@ -50,6 +50,7 @@ export const state = reactive({
   link: null as LinkState | null,
   toolbar: null as ToolbarState | null,
   blockMenu: null as BlockMenuState | null,
+  textSelectionScope: null as { id: string; allSelected: boolean } | null,
   findOpen: false,
   hoveredBlock: null as string | null,
   hoveredGutter: null as string | null,
@@ -102,6 +103,16 @@ export async function openFolder(dir: string) {
     remember('tailless.dir', dir);
   } catch (error) {
     state.error = `Could not list ${dir}: ${(error as Error).message}`;
+  }
+}
+
+export async function refreshWorkspace() {
+  if (!state.dir) return;
+  await openFolder(state.dir);
+  if (state.path && state.docs.some((doc) => doc.path === state.path) && !inFlight) {
+    await reloadFromDisk('Refreshed folder');
+  } else {
+    note('Refreshed folder');
   }
 }
 
@@ -330,6 +341,7 @@ export function select(id: string | null) {
   state.range = [];
   state.textRange = null;
   state.blockMenu = null;
+  if (!id || state.textSelectionScope?.id !== id) state.textSelectionScope = null;
 }
 
 export function focusBlock(target: FocusTarget) {
@@ -364,6 +376,7 @@ export function selectTextRange(anchor: TextEndpoint, head: TextEndpoint) {
   state.textRange = sel;
   state.selected = null;
   state.range = [];
+  state.textSelectionScope = null;
   state.slash = null;
   state.focus = null;
   if (document.activeElement instanceof HTMLElement && document.activeElement.closest('.document')) document.activeElement.blur();
@@ -441,6 +454,7 @@ export function selectRange(anchor: string, head: string) {
   state.range = range;
   state.selected = null;
   state.textRange = null;
+  state.textSelectionScope = null;
   state.slash = null;
   state.focus = null;
   if (document.activeElement instanceof HTMLElement && document.activeElement.closest('.document')) document.activeElement.blur();

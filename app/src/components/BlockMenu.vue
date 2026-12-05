@@ -3,6 +3,7 @@
   import { computed } from 'vue';
   import { convertibleTargets } from '../blocks';
   import { canGroupBlocks, groupBlocks, convertNodeToKind, deleteBlock, duplicateBlocks, moveBy, state } from '../editor';
+  import Icon from './Icon.vue';
 
   const node = computed(() => (state.blockMenu ? state.graph?.nodes[state.blockMenu.id] : undefined));
   const targets = computed(() => (node.value ? convertibleTargets(node.value) : []));
@@ -23,11 +24,11 @@
 <template>
   <div v-if="state.blockMenu && node" class="block-menu" :style="position" @mousedown.prevent @click.stop>
     <div class="block-menu-actions">
-      <button v-if="canGroupBlocks([node.id])" @click="groupBlocks([node.id]); close()">Group block</button>
-      <button @click="duplicateBlocks([node.id]); close()">Duplicate</button>
-      <button @click="moveBy(node.id, -1); close()">Move up</button>
-      <button @click="moveBy(node.id, 1); close()">Move down</button>
-      <button class="danger" @click="deleteBlock(node.id); close()">Delete</button>
+      <button v-if="canGroupBlocks([node.id])" type="button" class="btn-with-icon" @click="groupBlocks([node.id]); close()"><Icon name="group" />Group block</button>
+      <button type="button" class="btn-with-icon" @click="duplicateBlocks([node.id]); close()"><Icon name="duplicate" />Duplicate</button>
+      <button type="button" class="btn-with-icon" @click="moveBy(node.id, -1); close()"><Icon name="arrow-up" />Move up</button>
+      <button type="button" class="btn-with-icon" @click="moveBy(node.id, 1); close()"><Icon name="arrow-down" />Move down</button>
+      <button type="button" class="btn-with-icon danger" @click="deleteBlock(node.id); close()"><Icon name="trash" />Delete</button>
     </div>
     <template v-if="targets.length">
       <p class="block-menu-label">Turn into</p>

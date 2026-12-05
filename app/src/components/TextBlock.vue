@@ -156,6 +156,18 @@
   });
   const atEnd = (s: EditorState) => s.selection.empty && s.selection.to === s.doc.content.size;
 
+  function syncTextScope() {
+    if (!view || !view.hasFocus()) {
+      if (state.textSelectionScope?.id === props.node.id) state.textSelectionScope = null;
+      return;
+    }
+    const { from, to } = view.state.selection;
+    const prefixLen = typoraKey.getState(view.state)?.headingPrefixLen ?? 0;
+    const start = Math.min(prefixLen, view.state.doc.content.size);
+    const allSelected = to > start && from <= start && to >= view.state.doc.content.size;
+    state.textSelectionScope = { id: props.node.id, allSelected };
+  }
+
   function updateToolbar() {
     if (!view || !view.hasFocus() || view.state.selection.empty || state.textRange || state.range.length) {
       if (state.toolbar?.id === props.node.id) state.toolbar = null;
@@ -241,7 +253,10 @@
           'Shift-ArrowDown': (s, _d, v) => (v?.endOfTextblock('down') ? extendTextSelection(props.node.id, canonicalCursorPos(s, s.selection.anchor), 1) : false),
           // A second ⌘A, once all of this block's text is selected, selects the whole block itself so ⌘C/⌘V duplicates it cleanly.
           'Mod-a': (s) => {
-            if (s.selection.from === 0 && s.selection.to === s.doc.content.size) {
+            const prefixLen = typoraKey.getState(s)?.headingPrefixLen ?? 0;
+            const start = Math.min(prefixLen, s.doc.content.size);
+            if (s.selection.from <= start && s.selection.to >= s.doc.content.size) {
+              if (state.textSelectionScope?.id === props.node.id) state.textSelectionScope = null;
               view?.dom.blur();
               select(props.node.id);
               return true;
@@ -295,6 +310,7 @@
         if (tr.docChanged || tr.selectionSet) {
           updateSlash();
           updateToolbar();
+          syncTextScope();
         }
       },
       handlePaste(editor, event) {
@@ -344,11 +360,13 @@
           select(props.node.id);
           if (view) setLastCursor(props.node.id, canonicalCursorPos(view.state, view.state.selection.anchor));
           updateToolbar();
+          syncTextScope();
           return false;
         },
         blur: () => {
           if (slashHere()) state.slash = null;
           if (state.toolbar?.id === props.node.id) state.toolbar = null;
+          if (state.textSelectionScope?.id === props.node.id) state.textSelectionScope = null;
           return false;
         },
       },

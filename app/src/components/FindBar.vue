@@ -4,6 +4,7 @@
   import { commitOps, focusBlock, select, state } from '../editor';
   import { plainText, type Op, type Span } from '../graph';
   import { allNodesInOrder } from '../selection';
+  import Icon from './Icon.vue';
 
   const findInput = ref<HTMLInputElement | null>(null);
   const query = ref('');
@@ -78,10 +79,10 @@
   <div v-if="state.findOpen" class="find-bar" @keydown.esc.stop="state.findOpen = false">
     <input ref="findInput" v-model="query" placeholder="Find in document…" @keydown.enter.prevent="jump(1)" />
     <span class="find-count">{{ matches.length ? `${(active % matches.length) + 1}/${matches.length}` : '0' }}</span>
-    <button type="button" title="Previous" @click="jump(-1)">↑</button>
-    <button type="button" title="Next" @click="jump(1)">↓</button>
+    <button type="button" title="Previous" @click="jump(-1)"><Icon name="arrow-up" /></button>
+    <button type="button" title="Next" @click="jump(1)"><Icon name="arrow-down" /></button>
     <input v-model="replaceWith" placeholder="Replace with…" />
-    <button type="button" :disabled="!matches.length" @click="replaceAll">Replace all</button>
-    <button type="button" title="Close (Esc)" @click="state.findOpen = false">×</button>
+    <button type="button" class="btn-with-icon" :disabled="!matches.length" @click="replaceAll"><Icon name="replace" />Replace all</button>
+    <button type="button" title="Close (Esc)" @click="state.findOpen = false"><Icon name="close" /></button>
   </div>
 </template>

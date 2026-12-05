@@ -3,6 +3,7 @@
   import { computed, ref } from 'vue';
   import { commitOps, mediaSrc, renameCurrentSlug, setDocFields, state, updateAsset, uploadMediaFile } from '../editor';
   import { buildNowFields, readNowParagraphs } from '../now';
+  import Icon from './Icon.vue';
 
   interface LinkRow {
     label: string;
@@ -136,15 +137,14 @@
           @input="slugDraft = ($event.target as HTMLTextAreaElement).value"
           @keydown.enter.prevent="renameCurrentSlug(slugDraft || doc.slug); slugDraft = ''"
         />
-        <button type="button" @click="renameCurrentSlug(slugDraft || doc.slug); slugDraft = ''">Rename</button>
+        <button type="button" class="btn-with-icon" @click="renameCurrentSlug(slugDraft || doc.slug); slugDraft = ''"><Icon name="rename" />Rename</button>
       </div>
     </label>
 
     <label>
       Content type
-      <select :value="doc.kind" @change="setDocFields({ kind: ($event.target as HTMLSelectElement).value })">
+      <select :value="doc.kind === 'case-study' ? 'caseStudy' : doc.kind" @change="setDocFields({ kind: ($event.target as HTMLSelectElement).value })">
         <option value="post">post</option>
-        <option value="case-study">case-study</option>
         <option value="caseStudy">caseStudy</option>
         <option value="page">page</option>
         <option value="settings">settings</option>
@@ -174,8 +174,8 @@
       <p class="inspector-label">Featured Image</p>
       <img v-if="featuredAsset" class="doc-featured-preview" :src="mediaSrc(featuredAsset.src)" :alt="featuredAsset.alt ?? ''" />
       <div class="inline-row">
-        <button class="upload-btn" type="button" @click="featuredUpload?.click()">{{ featuredAsset ? 'Replace image…' : 'Upload featured image…' }}</button>
-        <button v-if="featuredAsset" class="upload-btn" type="button" @click="setDocFields({ featured: null })">Remove</button>
+        <button class="upload-btn btn-with-icon" type="button" @click="featuredUpload?.click()"><Icon name="upload" />{{ featuredAsset ? 'Replace image…' : 'Upload featured image…' }}</button>
+        <button v-if="featuredAsset" class="upload-btn btn-with-icon danger" type="button" @click="setDocFields({ featured: null })"><Icon name="trash" />Remove</button>
       </div>
       <input ref="featuredUpload" type="file" accept="image/*" hidden @change="onFeaturedFile" />
     </template>
@@ -213,9 +213,9 @@
           <div class="repeater-header">
             <span>Paragraph {{ idx + 1 }}</span>
             <span class="repeater-actions">
-              <button type="button" :disabled="idx === 0" @click="saveNow(moveRow(nowParagraphs, idx, -1))">↑</button>
-              <button type="button" :disabled="idx === nowParagraphs.length - 1" @click="saveNow(moveRow(nowParagraphs, idx, 1))">↓</button>
-              <button type="button" class="danger" @click="saveNow(nowParagraphs.filter((_, i) => i !== idx))">×</button>
+              <button type="button" title="Move paragraph up" :disabled="idx === 0" @click="saveNow(moveRow(nowParagraphs, idx, -1))"><Icon name="arrow-up" :size="14" /></button>
+              <button type="button" title="Move paragraph down" :disabled="idx === nowParagraphs.length - 1" @click="saveNow(moveRow(nowParagraphs, idx, 1))"><Icon name="arrow-down" :size="14" /></button>
+              <button type="button" class="danger" title="Remove paragraph" @click="saveNow(nowParagraphs.filter((_, i) => i !== idx))"><Icon name="trash" :size="14" /></button>
             </span>
           </div>
           <textarea
@@ -225,7 +225,7 @@
             @change="saveNow(nowParagraphs.map((p, i) => (i === idx ? ($event.target as HTMLTextAreaElement).value : p)))"
           />
         </div>
-        <button type="button" class="upload-btn" @click="saveNow([...nowParagraphs, ''])">+ Add now paragraph</button>
+        <button type="button" class="upload-btn btn-with-icon" @click="saveNow([...nowParagraphs, ''])"><Icon name="plus" />Add now paragraph</button>
       </template>
 
       <template v-if="doc.slug === 'home'">
@@ -234,7 +234,7 @@
           Hero portrait URL
           <input :value="heroAsset?.src ?? ''" placeholder="media/… or https://…" @change="setDocAssetUrl('heroPortrait', ($event.target as HTMLInputElement).value)" />
         </label>
-        <button class="upload-btn" type="button" @click="heroUpload?.click()">Upload hero portrait…</button>
+        <button class="upload-btn btn-with-icon" type="button" @click="heroUpload?.click()"><Icon name="upload" />Upload hero portrait…</button>
         <input ref="heroUpload" type="file" accept="image/*" hidden @change="onHeroFile" />
         <img v-if="heroAsset" class="doc-featured-preview" :src="mediaSrc(heroAsset.src)" :alt="heroAsset.alt ?? ''" />
         <label v-if="heroAsset">
@@ -273,9 +273,9 @@
           <div class="repeater-header">
             <span>Link {{ idx + 1 }}</span>
             <span class="repeater-actions">
-              <button type="button" :disabled="idx === 0" @click="saveLinks('quickLinks', moveRow(quickLinks, idx, -1))">↑</button>
-              <button type="button" :disabled="idx === quickLinks.length - 1" @click="saveLinks('quickLinks', moveRow(quickLinks, idx, 1))">↓</button>
-              <button type="button" class="danger" @click="saveLinks('quickLinks', quickLinks.filter((_, i) => i !== idx))">×</button>
+              <button type="button" title="Move link up" :disabled="idx === 0" @click="saveLinks('quickLinks', moveRow(quickLinks, idx, -1))"><Icon name="arrow-up" :size="14" /></button>
+              <button type="button" title="Move link down" :disabled="idx === quickLinks.length - 1" @click="saveLinks('quickLinks', moveRow(quickLinks, idx, 1))"><Icon name="arrow-down" :size="14" /></button>
+              <button type="button" class="danger" title="Remove link" @click="saveLinks('quickLinks', quickLinks.filter((_, i) => i !== idx))"><Icon name="trash" :size="14" /></button>
             </span>
           </div>
           <label>
@@ -295,16 +295,16 @@
             />
           </label>
         </div>
-        <button type="button" class="upload-btn" @click="saveLinks('quickLinks', [...quickLinks, { label: '', url: '' }])">+ Add quick link</button>
+        <button type="button" class="upload-btn btn-with-icon" @click="saveLinks('quickLinks', [...quickLinks, { label: '', url: '' }])"><Icon name="plus" />Add quick link</button>
 
         <p class="inspector-label">Employer Testimonials</p>
         <div v-for="(item, idx) in testimonials" :key="idx" class="repeater-card">
           <div class="repeater-header">
             <span>{{ item.name || `Testimonial ${idx + 1}` }}</span>
             <span class="repeater-actions">
-              <button type="button" :disabled="idx === 0" @click="saveTestimonials(moveRow(testimonials, idx, -1))">↑</button>
-              <button type="button" :disabled="idx === testimonials.length - 1" @click="saveTestimonials(moveRow(testimonials, idx, 1))">↓</button>
-              <button type="button" class="danger" @click="saveTestimonials(testimonials.filter((_, i) => i !== idx))">×</button>
+              <button type="button" title="Move up" :disabled="idx === 0" @click="saveTestimonials(moveRow(testimonials, idx, -1))"><Icon name="arrow-up" :size="14" /></button>
+              <button type="button" title="Move down" :disabled="idx === testimonials.length - 1" @click="saveTestimonials(moveRow(testimonials, idx, 1))"><Icon name="arrow-down" :size="14" /></button>
+              <button type="button" class="danger" title="Remove testimonial" @click="saveTestimonials(testimonials.filter((_, i) => i !== idx))"><Icon name="trash" :size="14" /></button>
             </span>
           </div>
           <label>
@@ -337,7 +337,7 @@
             />
           </label>
         </div>
-        <button type="button" class="upload-btn" @click="saveTestimonials([...testimonials, { quote: '', name: '', role: '', organization: '' }])">+ Add testimonial</button>
+        <button type="button" class="upload-btn btn-with-icon" @click="saveTestimonials([...testimonials, { quote: '', name: '', role: '', organization: '' }])"><Icon name="plus" />Add testimonial</button>
       </template>
     </template>
 
@@ -369,9 +369,9 @@
         <div class="repeater-header">
           <span>Link {{ idx + 1 }}</span>
           <span class="repeater-actions">
-            <button type="button" :disabled="idx === 0" @click="saveLinks('footerLinks', moveRow(footerLinks, idx, -1))">↑</button>
-            <button type="button" :disabled="idx === footerLinks.length - 1" @click="saveLinks('footerLinks', moveRow(footerLinks, idx, 1))">↓</button>
-            <button type="button" class="danger" @click="saveLinks('footerLinks', footerLinks.filter((_, i) => i !== idx))">×</button>
+            <button type="button" title="Move link up" :disabled="idx === 0" @click="saveLinks('footerLinks', moveRow(footerLinks, idx, -1))"><Icon name="arrow-up" :size="14" /></button>
+            <button type="button" title="Move link down" :disabled="idx === footerLinks.length - 1" @click="saveLinks('footerLinks', moveRow(footerLinks, idx, 1))"><Icon name="arrow-down" :size="14" /></button>
+            <button type="button" class="danger" title="Remove link" @click="saveLinks('footerLinks', footerLinks.filter((_, i) => i !== idx))"><Icon name="trash" :size="14" /></button>
           </span>
         </div>
         <label>
@@ -389,7 +389,7 @@
           />
         </label>
       </div>
-      <button type="button" class="upload-btn" @click="saveLinks('footerLinks', [...footerLinks, { label: '', url: '' }])">+ Add footer link</button>
+      <button type="button" class="upload-btn btn-with-icon" @click="saveLinks('footerLinks', [...footerLinks, { label: '', url: '' }])"><Icon name="plus" />Add footer link</button>
     </template>
   </div>
 </template>

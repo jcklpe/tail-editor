@@ -31,6 +31,7 @@
     uploadMediaFile,
     type FootnoteItem,
   } from '../editor';
+  import Icon from './Icon.vue';
   import SpanField from './SpanField.vue';
   import TextBlock from './TextBlock.vue';
 
@@ -169,15 +170,23 @@
   }
   onMounted(applyCodeFocus);
   watch(() => state.focus, applyCodeFocus, { flush: 'post' });
-  onBeforeUnmount(() => window.clearTimeout(codeTimer));
+  let gutterTimer: number | undefined;
+  onBeforeUnmount(() => {
+    window.clearTimeout(codeTimer);
+    window.clearTimeout(gutterTimer);
+  });
 
   function onGutterHover() {
+    window.clearTimeout(gutterTimer);
     state.hoveredGutter = props.id;
     state.hoveredBlock = props.id;
   }
 
   function onGutterLeave() {
-    if (state.hoveredGutter === props.id) state.hoveredGutter = null;
+    window.clearTimeout(gutterTimer);
+    gutterTimer = window.setTimeout(() => {
+      if (state.hoveredGutter === props.id) state.hoveredGutter = null;
+    }, 180);
   }
 
   function onBlockHover() {
@@ -255,15 +264,22 @@
       @mouseenter.stop="onGutterHover"
       @mouseleave.stop="onGutterLeave"
     >
-      <button class="insert-btn" type="button" title="Insert block below" @click.stop="onInsertClick">+</button>
-      <span class="gutter-handle-stack">
+      <button class="insert-btn icon-btn" type="button" title="Insert block below" @click.stop="onInsertClick">
+        <Icon name="plus" :size="15" />
+      </button>
+      <span
+        class="gutter-handle-stack"
+        @mouseenter.stop="onGutterHover"
+        @mouseleave.stop="onGutterLeave"
+      >
         <button
           v-if="state.hoveredGutter === id"
           class="gutter-move-btn gutter-move-up"
           type="button"
           title="Move block up"
+          @mouseenter.stop="onGutterHover"
           @click.stop="moveBy(id, -1)"
-        >↑</button>
+        ><Icon name="arrow-up" :size="15" /></button>
         <span
           class="handle"
           draggable="true"
@@ -271,14 +287,15 @@
           @dragstart.stop="onDragStart"
           @dragend="draggedHandle = false"
           @click.stop="onHandleClick"
-        >⠿</span>
+        ><Icon name="grip" :size="18" /></span>
         <button
           v-if="state.hoveredGutter === id"
           class="gutter-move-btn gutter-move-down"
           type="button"
           title="Move block down"
+          @mouseenter.stop="onGutterHover"
           @click.stop="moveBy(id, 1)"
-        >↓</button>
+        ><Icon name="arrow-down" :size="15" /></button>
       </span>
     </span>
 
@@ -306,9 +323,10 @@
           draggable="false"
         />
         <span v-if="resizePreviewPx !== null" class="image-resize-badge">{{ resizePreviewPx }}px</span>
-        <button
+        <div
           v-if="state.selected === id && !isGalleryChild"
-          type="button"
+          role="slider"
+          aria-label="Resize image width"
           class="image-resize-handle"
           :class="align === 'right' ? 'is-left' : 'is-right'"
           title="Drag edge to resize image width"
@@ -323,7 +341,7 @@
         @click.stop
       >
         <input name="src" type="url" placeholder="Paste an image URL and press Enter" :autofocus="state.selected === id" />
-        <button type="button" @click="imageUpload?.click()">Upload…</button>
+        <button type="button" class="btn-with-icon" @click="imageUpload?.click()"><Icon name="upload" />Upload…</button>
         <input ref="imageUpload" type="file" accept="image/*" hidden @change="onPickFile($event, { kind: 'node', id })" />
       </form>
       <figcaption v-if="asset && (hasCaption || state.selected === id)">
@@ -340,7 +358,7 @@
         @click.stop
       >
         <input name="src" type="url" placeholder="Paste a video URL and press Enter" :autofocus="state.selected === id" />
-        <button type="button" @click="videoUpload?.click()">Upload…</button>
+        <button type="button" class="btn-with-icon" @click="videoUpload?.click()"><Icon name="upload" />Upload…</button>
         <input ref="videoUpload" type="file" accept="video/*" hidden @change="onPickFile($event, { kind: 'node', id })" />
       </form>
       <figcaption v-if="asset && (hasCaption || state.selected === id)">
@@ -358,9 +376,9 @@
           <div v-for="entry in col" :key="entry.child" class="gallery-item">
             <BlockItem :id="entry.child" />
             <div class="gallery-item-actions" @click.stop>
-              <button v-if="entry.index > 0" type="button" title="Move earlier" @click="moveBy(entry.child, -1)">←</button>
-              <button v-if="entry.index < children.length - 1" type="button" title="Move later" @click="moveBy(entry.child, 1)">→</button>
-              <button type="button" class="danger" title="Remove from gallery" @click="removeGalleryItem(id, entry.child)">×</button>
+              <button v-if="entry.index > 0" type="button" title="Move earlier" @click="moveBy(entry.child, -1)"><Icon name="arrow-left" :size="14" /></button>
+              <button v-if="entry.index < children.length - 1" type="button" title="Move later" @click="moveBy(entry.child, 1)"><Icon name="arrow-right" :size="14" /></button>
+              <button type="button" class="danger" title="Remove from gallery" @click="removeGalleryItem(id, entry.child)"><Icon name="trash" :size="14" /></button>
             </div>
           </div>
         </div>
@@ -374,16 +392,16 @@
         <div v-for="(child, idx) in children" :key="child" class="gallery-item">
           <BlockItem :id="child" />
           <div class="gallery-item-actions" @click.stop>
-            <button v-if="idx > 0" type="button" title="Move earlier" @click="moveBy(child, -1)">←</button>
-            <button v-if="idx < children.length - 1" type="button" title="Move later" @click="moveBy(child, 1)">→</button>
-            <button type="button" class="danger" title="Remove from gallery" @click="removeGalleryItem(id, child)">×</button>
+            <button v-if="idx > 0" type="button" title="Move earlier" @click="moveBy(child, -1)"><Icon name="arrow-left" :size="14" /></button>
+            <button v-if="idx < children.length - 1" type="button" title="Move later" @click="moveBy(child, 1)"><Icon name="arrow-right" :size="14" /></button>
+            <button type="button" class="danger" title="Remove from gallery" @click="removeGalleryItem(id, child)"><Icon name="trash" :size="14" /></button>
           </div>
         </div>
       </div>
       <div v-if="state.selected === id || !children.length" class="container-actions" @click.stop>
-        <button type="button" @click="addGalleryImage(id)">+ Add image</button>
-        <button type="button" @click="addGalleryVideo(id)">+ Add video</button>
-        <button type="button" @click="galleryUpload?.click()">+ Upload media…</button>
+        <button type="button" class="btn-with-icon" @click="addGalleryImage(id)"><Icon name="image" />Add image</button>
+        <button type="button" class="btn-with-icon" @click="addGalleryVideo(id)"><Icon name="video" />Add video</button>
+        <button type="button" class="btn-with-icon" @click="galleryUpload?.click()"><Icon name="upload" />Upload media…</button>
         <input ref="galleryUpload" type="file" accept="image/*,video/*" multiple hidden @change="onPickFile($event, { kind: 'gallery', id })" />
       </div>
       <div v-if="hasCaption || state.selected === id" class="gallery-caption">
@@ -396,7 +414,7 @@
         <BlockItem v-for="child in children" :id="child" :key="child" />
       </div>
       <div v-if="state.selected === id" class="container-actions" @click.stop>
-        <button type="button" @click="addColumn(id)">+ Add column</button>
+        <button type="button" class="btn-with-icon" @click="addColumn(id)"><Icon name="plus" />Add column</button>
       </div>
     </template>
 
@@ -411,20 +429,20 @@
             @click.stop
           >
             <input name="src" type="url" placeholder="Image URL" />
-            <button type="button" @click="mediaTextUpload?.click()">Upload…</button>
+            <button type="button" class="btn-with-icon" @click="mediaTextUpload?.click()"><Icon name="upload" />Upload…</button>
             <input ref="mediaTextUpload" type="file" accept="image/*" hidden @change="onPickFile($event, { kind: 'node', id })" />
           </form>
         </div>
         <div class="media-text-body">
           <BlockItem v-for="child in children" :id="child" :key="child" />
-          <button v-if="!children.length || state.selected === id" class="inline-add" type="button" @click.stop="addChildParagraph(id)">+ Paragraph</button>
+          <button v-if="!children.length || state.selected === id" class="inline-add btn-with-icon" type="button" @click.stop="addChildParagraph(id)"><Icon name="paragraph" />Paragraph</button>
         </div>
       </div>
     </template>
 
     <blockquote v-else-if="node.type === 'quote'" class="quote">
       <BlockItem v-for="child in children" :id="child" :key="child" />
-      <button v-if="!children.length || state.selected === id" class="inline-add" type="button" @click.stop="addChildParagraph(id)">+ Paragraph</button>
+      <button v-if="!children.length || state.selected === id" class="inline-add btn-with-icon" type="button" @click.stop="addChildParagraph(id)"><Icon name="paragraph" />Paragraph</button>
       <cite v-if="hasCitation || state.selected === id" class="citation">
         <SpanField :node-id="id" field="citation" placeholder="Add citation" />
       </cite>
@@ -441,7 +459,7 @@
       <button v-if="node.type === 'column'" type="button" class="entry-label" @click.stop="select(id)">Column</button>
       <span v-if="isSolution" class="field-label">Solution</span>
       <BlockItem v-for="child in children" :id="child" :key="child" />
-      <button v-if="!children.length || state.selected === id" class="inline-add" type="button" @click.stop="addChildParagraph(id)">+ Paragraph</button>
+      <button v-if="!children.length || state.selected === id" class="inline-add btn-with-icon" type="button" @click.stop="addChildParagraph(id)"><Icon name="paragraph" />Paragraph</button>
     </template>
 
     <div v-else-if="node.type === 'code'" class="code-wrap">
@@ -489,19 +507,19 @@
       <ol class="footnotes">
         <li v-for="note in notes" :key="note.id" :data-note-id="note.id" class="footnote-row">
           <SpanField :node-id="id" field="notes" :value="note.inline" placeholder="Write footnote text…" @save="updateFootnote(id, note.id, $event)" />
-          <button class="footnote-del" type="button" title="Delete footnote" @click.stop="removeFootnote(id, note.id)">×</button>
+          <button class="footnote-del" type="button" title="Delete footnote" @click.stop="removeFootnote(id, note.id)"><Icon name="trash" :size="14" /></button>
         </li>
       </ol>
-      <button v-if="state.selected === id || !notes.length" class="inline-add" type="button" @click.stop="addFootnote(id)">+ Add footnote</button>
+      <button v-if="state.selected === id || !notes.length" class="inline-add btn-with-icon" type="button" @click.stop="addFootnote(id)"><Icon name="plus" />Add footnote</button>
     </div>
 
     <div v-else class="preview">{{ node.type }}</div>
     <button
       v-if="state.hoveredBlock === id && !isGalleryChild"
-      class="block-delete"
+      class="block-delete btn-with-icon"
       type="button"
       title="Delete block"
       @click.stop="deleteBlock(id)"
-    >Delete</button>
+    ><Icon name="trash" :size="14" />Delete</button>
   </component>
 </template>

@@ -2,6 +2,7 @@
   // Floating formatting toolbar shown above a non-empty text selection inside a text block.
   import { computed, ref } from 'vue';
   import { runToolbarAction, state, uploadMediaFile } from '../editor';
+  import Icon from './Icon.vue';
 
   const fileInput = ref<HTMLInputElement | null>(null);
   const position = computed(() => {
@@ -44,9 +45,9 @@
       {{ btn.label }}
     </button>
     <span class="toolbar-sep" />
-    <button :class="{ 'is-active': state.toolbar.hasLink }" title="Link (⌘K)" @click="runToolbarAction({ kind: 'link' })">Link</button>
-    <button title="Insert footnote" @click="runToolbarAction({ kind: 'footnote' })">fn</button>
-    <button title="Insert inline image" @click="fileInput?.click()">Img</button>
+    <button type="button" class="btn-with-icon" :class="{ 'is-active': state.toolbar.hasLink }" title="Link (⌘K)" @click="runToolbarAction({ kind: 'link' })"><Icon name="link" />Link</button>
+    <button type="button" class="btn-with-icon" title="Insert footnote" @click="runToolbarAction({ kind: 'footnote' })"><Icon name="footnote" />fn</button>
+    <button type="button" class="btn-with-icon" title="Insert inline image" @click="fileInput?.click()"><Icon name="image" />Img</button>
     <input ref="fileInput" type="file" accept="image/*" hidden @change="onFile" />
   </div>
 </template>

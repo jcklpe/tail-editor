@@ -17,10 +17,12 @@
     crossSelectionRangeFor,
     ensureFootnoteAndInsert,
     extendTextSelection,
+    findFootnotesNodeId,
     focusNeighbour,
     indentItem,
     mediaSrc,
     mergeWithPrevious,
+    openFootnoteModal,
     openLinkEditor,
     outdentItem,
     pasteFragment,
@@ -340,6 +342,15 @@
         return true;
       },
       handleTextInput(editor, from, to, text) {
+        // Typing `[*]` inserts a note marker at the cursor and opens the margin-note modal immediately.
+        if (text === ']' && from >= 2 && textOf(editor.state, from - 2, from) === '[*') {
+          const insertAt = from - 2;
+          ensureFootnoteAndInsert((note, label) => {
+            const refNode = schema.nodes.footnoteRef!.create({ note, label });
+            editor.dispatch(editor.state.tr.replaceWith(insertAt, to, refNode));
+          });
+          return true;
+        }
         const before = from === 0 ? '' : textOf(editor.state, from - 1, from);
         if (text === '/' && (from === 0 || /\s/.test(before))) {
           const box = editor.coordsAtPos(from);
@@ -356,6 +367,32 @@
         return false;
       },
       handleDOMEvents: {
+        mousedown: (_editorView, event) => {
+          const targetEl = event.target instanceof Element ? event.target : (event.target as Node | null)?.parentElement;
+          const fnEl = targetEl?.closest<HTMLElement>('sup.fn[data-note]');
+          const noteId = fnEl?.dataset.note;
+          const footnotesId = noteId ? findFootnotesNodeId() : undefined;
+          if (noteId && footnotesId) {
+            event.preventDefault();
+            event.stopPropagation();
+            openFootnoteModal(footnotesId, noteId);
+            return true;
+          }
+          return false;
+        },
+        click: (_editorView, event) => {
+          const targetEl = event.target instanceof Element ? event.target : (event.target as Node | null)?.parentElement;
+          const fnEl = targetEl?.closest<HTMLElement>('sup.fn[data-note]');
+          const noteId = fnEl?.dataset.note;
+          const footnotesId = noteId ? findFootnotesNodeId() : undefined;
+          if (noteId && footnotesId) {
+            event.preventDefault();
+            event.stopPropagation();
+            openFootnoteModal(footnotesId, noteId);
+            return true;
+          }
+          return false;
+        },
         focus: () => {
           select(props.node.id);
           if (view) setLastCursor(props.node.id, canonicalCursorPos(view.state, view.state.selection.anchor));
@@ -388,7 +425,6 @@
           if (!view) return;
           const refNode = schema.nodes.footnoteRef!.create({ note, label });
           view.dispatch(view.state.tr.insert(pos, refNode));
-          view.focus();
         });
       } else if (action.kind === 'inlineImage' && action.assetId) {
         const pos = view.state.selection.to;

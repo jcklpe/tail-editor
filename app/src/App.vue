@@ -18,6 +18,7 @@
     focusBlock,
     getEditorView,
     getLastCursor,
+    insertNoteAtCursor,
     insertParagraphAfter,
     moveSelectionBy,
     newDocument,
@@ -53,6 +54,7 @@
   import Inspector from './components/Inspector.vue';
   import LinkEditor from './components/LinkEditor.vue';
   import OutlinePanel from './components/OutlinePanel.vue';
+  import SelectField from './components/SelectField.vue';
   import SlashMenu from './components/SlashMenu.vue';
 
   const navTab = ref<'docs' | 'outline'>('docs');
@@ -111,6 +113,7 @@
         : {
             label: 'Inside block text',
             commands: [
+              { label: 'Insert note [*]', title: 'Insert footnote or margin note at cursor (or type [*])', action: () => insertNoteAtCursor(id) },
               { label: '⌘A Select block text', title: 'Select all text inside this block', action: () => selectAllTextInBlock(id) },
               { label: 'Esc Select block', title: 'Exit text editing and select entire block', action: () => exitTextToBlock(id) },
             ],
@@ -409,7 +412,7 @@
   function onMouseDown(event: MouseEvent) {
     const target = event.target as Element;
     if (state.blockMenu && !target.closest('.block-menu, .handle')) state.blockMenu = null;
-    if (event.button !== 0 || target.closest('.handle, .insert-btn, .gutter-move-btn, .block-delete, .block-menu, .format-toolbar, .sidebar-resizer, .sidebar-reveal, .sidebar-hide-btn, .bottom-composer, .modal-backdrop, .date-popover, .container-header, input, textarea, select, button')) return;
+    if (event.button !== 0 || target.closest('.handle, .insert-btn, .gutter-move-btn, .block-delete, .block-menu, .format-toolbar, .sidebar-resizer, .sidebar-reveal, .sidebar-hide-btn, .bottom-composer, .modal-backdrop, .date-popover, .select-field, .container-header, sup.fn, input, textarea, select, button')) return;
     const textId = textBlockAt(target);
     const id = blockAt(target);
     const cursor = getLastCursor();
@@ -512,6 +515,7 @@
   >
     <div v-if="leftOpen" class="documents-shell">
       <nav class="documents">
+        <span class="sidebar-field-label">Content path</span>
         <div class="sidebar-top">
           <button
             class="folder btn-with-icon"
@@ -539,13 +543,18 @@
         <template v-if="navTab === 'docs'">
           <div v-if="state.dir" class="doc-filters">
             <input v-model="search" class="doc-search" placeholder="Filter documents…" />
-            <select v-model="kindFilter" class="doc-kind-filter" aria-label="Content type filter">
-              <option value="all">All types</option>
-              <option value="post">post</option>
-              <option value="caseStudy">caseStudy</option>
-              <option value="page">page</option>
-              <option value="settings">settings</option>
-            </select>
+            <SelectField
+              v-model="kindFilter"
+              aria-label="Content type filter"
+              button-class="doc-kind-filter"
+              :options="[
+                { value: 'all', label: 'All types' },
+                { value: 'post', label: 'post' },
+                { value: 'caseStudy', label: 'caseStudy' },
+                { value: 'page', label: 'page' },
+                { value: 'settings', label: 'settings' },
+              ]"
+            />
           </div>
 
           <ul>
@@ -563,11 +572,17 @@
 
           <div v-if="state.dir" class="new-doc-row">
             <button class="new-document btn-with-icon" @click="newDocument(newKind)"><Icon name="plus" />New {{ newKind }}</button>
-            <select v-model="newKind" class="new-doc-kind" title="Content type for new document">
-              <option value="post">post</option>
-              <option value="caseStudy">caseStudy</option>
-              <option value="page">page</option>
-            </select>
+            <SelectField
+              v-model="newKind"
+              aria-label="Content type for new document"
+              title="Content type for new document"
+              button-class="new-doc-kind"
+              :options="[
+                { value: 'post', label: 'post' },
+                { value: 'caseStudy', label: 'caseStudy' },
+                { value: 'page', label: 'page' },
+              ]"
+            />
           </div>
         </template>
 

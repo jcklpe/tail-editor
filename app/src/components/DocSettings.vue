@@ -5,6 +5,7 @@
   import { buildNowFields, readNowParagraphs } from '../now';
   import DateField from './DateField.vue';
   import Icon from './Icon.vue';
+  import SelectField from './SelectField.vue';
 
   interface LinkRow {
     label: string;
@@ -142,15 +143,20 @@
       </div>
     </label>
 
-    <label>
-      Content type
-      <select :value="doc.kind === 'case-study' ? 'caseStudy' : doc.kind" @change="setDocFields({ kind: ($event.target as HTMLSelectElement).value })">
-        <option value="post">post</option>
-        <option value="caseStudy">caseStudy</option>
-        <option value="page">page</option>
-        <option value="settings">settings</option>
-      </select>
-    </label>
+    <div class="inspector-field">
+      <span class="inspector-field-title">Content type</span>
+      <SelectField
+        aria-label="Content type"
+        :model-value="doc.kind === 'case-study' ? 'caseStudy' : doc.kind"
+        :options="[
+          { value: 'post', label: 'post' },
+          { value: 'caseStudy', label: 'caseStudy' },
+          { value: 'page', label: 'page' },
+          { value: 'settings', label: 'settings' },
+        ]"
+        @update:model-value="setDocFields({ kind: $event })"
+      />
+    </div>
 
     <template v-if="doc.kind !== 'settings'">
       <div class="inspector-field">
@@ -252,21 +258,23 @@
             @change="setDocFields({ sideProjectsHeading: ($event.target as HTMLInputElement).value || null, homepageSideProjectsHeading: null })"
           />
         </label>
-        <label>
-          Testimonials texture
-          <select
-            :value="testimonialsTexture"
-            @change="setDocFields({ testimonialsTexture: ($event.target as HTMLSelectElement).value, homepageTestimonialsTexture: null })"
-          >
-            <option value="none">none</option>
-            <option value="dots">dots</option>
-            <option value="paper_grid">paper_grid</option>
-            <option value="paper_grid_ink">paper_grid_ink</option>
-            <option value="paper_grid_signal_dots">paper_grid_signal_dots</option>
-            <option value="blueprint">blueprint</option>
-            <option value="scanline">scanline</option>
-          </select>
-        </label>
+        <div class="inspector-field">
+          <span class="inspector-field-title">Testimonials texture</span>
+          <SelectField
+            aria-label="Testimonials texture"
+            :model-value="testimonialsTexture"
+            :options="[
+              { value: 'none', label: 'none' },
+              { value: 'dots', label: 'dots' },
+              { value: 'paper_grid', label: 'paper_grid' },
+              { value: 'paper_grid_ink', label: 'paper_grid_ink' },
+              { value: 'paper_grid_signal_dots', label: 'paper_grid_signal_dots' },
+              { value: 'blueprint', label: 'blueprint' },
+              { value: 'scanline', label: 'scanline' },
+            ]"
+            @update:model-value="setDocFields({ testimonialsTexture: $event, homepageTestimonialsTexture: null })"
+          />
+        </div>
 
         <p class="inspector-label">Quick Links</p>
         <div v-for="(link, idx) in quickLinks" :key="idx" class="repeater-card">

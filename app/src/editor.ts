@@ -1173,6 +1173,17 @@ export function runToolbarAction(action: ToolbarAction) {
   if (id) toolbarHandlers.get(id)?.(action);
 }
 
+export function insertNoteAtCursor(blockId?: string) {
+  const id = blockId ?? state.textSelectionScope?.id ?? state.selected;
+  if (id) toolbarHandlers.get(id)?.({ kind: 'footnote' });
+}
+
+export function findFootnotesNodeId(): string | undefined {
+  const graph = state.graph;
+  if (!graph) return undefined;
+  return Object.values(graph.nodes).find((n) => n.type === 'footnotes')?.id;
+}
+
 // Group a contiguous selection in one store transaction so its order and node references survive.
 export function canGroupBlocks(ids: string[]) {
   const graph = state.graph;
@@ -1404,30 +1415,42 @@ export function ensureFootnoteAndInsert(insertRef: (noteId: string, label: strin
   const graph = state.graph;
   if (!graph) return;
   const existing = Object.values(graph.nodes).find((n) => n.type === 'footnotes');
-  if (existing?.children?.length && !(existing.notes as FootnoteItem[] | undefined)?.length) {
+  const legacyList = (existing?.notes as FootnoteItem[] | undefined) ?? [];
+  const usesRichChildren = !existing || !legacyList.length;
+
+  if (usesRichChildren) {
     const taken = new Set<string>();
     const fnId = newNodeId(graph, 'footnote', 'fn', taken);
     const pId = newNodeId(graph, 'paragraph', '', taken);
-    const label = String(existing.children.length + 1);
-    void commit([
-      { op: 'insert', node: { id: fnId, type: 'footnote', children: [] }, parent: existing.id, index: existing.children.length },
-      { op: 'insert', node: { id: pId, type: 'paragraph', inline: [] }, parent: fnId, index: 0 },
-    ]);
+    const label = String((existing?.children?.length ?? 0) + 1);
+    const footnotesId = existing?.id ?? newNodeId(graph, 'footnotes', '', taken);
+
+    // Insert footnoteRef into ProseMirror first so commit bundles pendingText + the new footnote atomically.
     insertRef(fnId, label);
-    state.editingFootnote = { footnotesId: existing.id, noteId: fnId };
+
+    const ops: Op[] = existing
+      ? [
+          { op: 'insert', node: { id: fnId, type: 'footnote', children: [] }, parent: footnotesId, index: existing.children?.length ?? 0 },
+          { op: 'insert', node: { id: pId, type: 'paragraph', inline: [] }, parent: fnId, index: 0 },
+        ]
+      : [
+          { op: 'insert', node: { id: footnotesId, type: 'footnotes', children: [] }, parent: null, index: graph.doc.children.length },
+          { op: 'insert', node: { id: fnId, type: 'footnote', children: [] }, parent: footnotesId, index: 0 },
+          { op: 'insert', node: { id: pId, type: 'paragraph', inline: [] }, parent: fnId, index: 0 },
+        ];
+    void commit(ops);
+    state.editingFootnote = { footnotesId, noteId: fnId };
+    focusBlock({ id: pId, pos: 'start' });
     return;
   }
-  const notes = ([...((existing?.notes as FootnoteItem[] | undefined) ?? [])] as FootnoteItem[]);
+
+  const notes = [...legacyList];
   const noteId = `fn-${Math.random().toString(36).slice(2, 8)}`;
   const label = String(notes.length + 1);
   notes.push({ id: noteId, inline: [] });
-  if (existing) {
-    void commit([{ op: 'setFields', node: existing.id, fields: { notes } }]);
-  } else {
-    const fnId = newNodeId(graph, 'footnotes', '');
-    void commit([{ op: 'insert', node: { id: fnId, type: 'footnotes', notes }, parent: null, index: graph.doc.children.length }]);
-  }
   insertRef(noteId, label);
+  void commit([{ op: 'setFields', node: existing.id, fields: { notes } }]);
+  state.editingFootnote = { footnotesId: existing.id, noteId };
 }
 
 export function addFootnote(footnotesId: string) {

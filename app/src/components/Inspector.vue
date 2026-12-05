@@ -2,6 +2,7 @@
   // Settings for the selected block (plus Document metadata tab). Every control writes a store operation.
   import { computed, ref, watch } from 'vue';
   import { convertibleTargets, type BlockKind } from '../blocks';
+  import { TEXT_TYPES } from '../graph';
   import {
     GROUP_ROLE_PRESETS,
     addBlockToContainer,
@@ -12,6 +13,7 @@
     addGalleryImage,
     addGalleryVideo,
     convertNodeToKind,
+    insertNoteAtCursor,
     openFootnoteModal,
     select,
     setEmbedUrl,
@@ -29,6 +31,7 @@
   import { orderedTextRange } from '../selection';
   import DocSettings from './DocSettings.vue';
   import Icon from './Icon.vue';
+  import SelectField from './SelectField.vue';
 
   const emit = defineEmits<{ close: [] }>();
 
@@ -128,13 +131,21 @@
       <p class="inspector-label">Block</p>
       <p class="inspector-meta">{{ node.type }}<template v-if="node.parent"> · <button type="button" class="btn-with-icon inline-action-btn" @click="select(node.parent)"><Icon name="arrow-up" :size="14" />Select parent</button></template></p>
 
-      <label v-if="targets.length">
-        Turn into
-        <select value="" @change="($event.target as HTMLSelectElement).value && convertNodeToKind(node.id, ($event.target as HTMLSelectElement).value as BlockKind)">
-          <option value="">Keep {{ node.type }}</option>
-          <option v-for="t in targets" :key="t.kind" :value="t.kind">{{ t.label }}</option>
-        </select>
-      </label>
+      <div v-if="targets.length" class="inspector-field">
+        <span class="inspector-field-title">Turn into</span>
+        <SelectField
+          aria-label="Turn into"
+          model-value=""
+          :options="[{ value: '', label: `Keep ${node.type}` }, ...targets.map((t) => ({ value: t.kind, label: t.label }))]"
+          @update:model-value="$event && convertNodeToKind(node.id, $event as BlockKind)"
+        />
+      </div>
+
+      <div v-if="TEXT_TYPES.has(node.type)" class="inspector-actions">
+        <button type="button" class="btn-with-icon" @mousedown.prevent @click="insertNoteAtCursor(node.id)">
+          <Icon name="footnote" />Insert note [*]
+        </button>
+      </div>
 
       <label v-if="node.type === 'heading'">
         Anchor ID
@@ -150,14 +161,19 @@
         </div>
       </div>
 
-      <label v-if="node.type === 'image' && !isGalleryChild">
-        Image float
-        <select :value="align === 'left' || align === 'right' ? align : ''" @change="setStyle(node.id, 'align', ($event.target as HTMLSelectElement).value)">
-          <option value="">In reading order</option>
-          <option value="left">Left</option>
-          <option value="right">Right</option>
-        </select>
-      </label>
+      <div v-if="node.type === 'image' && !isGalleryChild" class="inspector-field">
+        <span class="inspector-field-title">Image float</span>
+        <SelectField
+          aria-label="Image float"
+          :model-value="align === 'left' || align === 'right' ? align : ''"
+          :options="[
+            { value: '', label: 'In reading order' },
+            { value: 'left', label: 'Left' },
+            { value: 'right', label: 'Right' },
+          ]"
+          @update:model-value="setStyle(node.id, 'align', $event)"
+        />
+      </div>
 
       <template v-if="node.type === 'image' || node.type === 'mediaText'">
         <label>
@@ -300,12 +316,15 @@
       </label>
 
       <template v-if="node.type === 'group'">
-        <label>
-          Semantic role
-          <select :value="String(style.role ?? '')" @change="setStyle(node.id, 'role', ($event.target as HTMLSelectElement).value)">
-            <option v-for="preset in GROUP_ROLE_PRESETS" :key="preset.value" :value="preset.value">{{ preset.label }}</option>
-          </select>
-        </label>
+        <div class="inspector-field">
+          <span class="inspector-field-title">Semantic role</span>
+          <SelectField
+            aria-label="Semantic role"
+            :model-value="String(style.role ?? '')"
+            :options="GROUP_ROLE_PRESETS.map((p) => ({ value: p.value, label: p.label }))"
+            @update:model-value="setStyle(node.id, 'role', $event)"
+          />
+        </div>
         <label>
           Class names
           <input

@@ -2,7 +2,7 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
-use crate::graph::{Graph, Node};
+use crate::graph::{Doc, Graph, Node, LEAF_TYPES};
 use crate::validate::validate;
 use crate::StoreError;
 
@@ -14,9 +14,16 @@ pub enum Op {
     Insert { node: Node, parent: Option<String>, index: usize },
     Move { node: String, parent: Option<String>, index: usize },
     Delete { node: String },
+    SetType {
+        node: String,
+        #[serde(rename = "type")]
+        kind: String,
+    },
+    SetDoc { fields: Map<String, Value> },
 }
 
 const RESERVED_FIELDS: &[&str] = &["id", "type", "parent", "children"];
+const RESERVED_DOC_FIELDS: &[&str] = &["schema", "id", "children"];
 
 // Applies operations in order and returns the new graph. Nothing is changed if any operation or the final validation fails.
 pub fn apply(graph: &Graph, ops: &[Op]) -> Result<Graph, StoreError> {
@@ -88,6 +95,34 @@ fn apply_one(graph: &mut Graph, op: &Op) -> Result<(), String> {
             for id in graph.subtree(node) {
                 graph.nodes.shift_remove(&id);
             }
+        }
+        Op::SetType { node, kind } => {
+            let target = graph.nodes.get_mut(node).ok_or_else(|| format!("no node {node:?}"))?;
+            let has_children = target.children.as_ref().is_some_and(|c| !c.is_empty());
+            if has_children && LEAF_TYPES.contains(&kind.as_str()) {
+                return Err(format!("{node:?} has children, so it cannot become a {kind:?}"));
+            }
+            target.kind = kind.clone();
+            if LEAF_TYPES.contains(&kind.as_str()) {
+                target.children = None;
+            }
+        }
+        Op::SetDoc { fields } => {
+            let mut doc = match serde_json::to_value(&graph.doc) {
+                Ok(Value::Object(map)) => map,
+                _ => return Err("document metadata is not an object".into()),
+            };
+            for (key, value) in fields {
+                if RESERVED_DOC_FIELDS.contains(&key.as_str()) {
+                    return Err(format!("{key:?} cannot be set with setDoc"));
+                }
+                if value.is_null() {
+                    doc.remove(key);
+                } else {
+                    doc.insert(key.clone(), value.clone());
+                }
+            }
+            graph.doc = serde_json::from_value::<Doc>(Value::Object(doc)).map_err(|error| error.to_string())?;
         }
     }
     Ok(())

@@ -41,7 +41,9 @@ export type Op =
   | { op: 'setFields'; node: string; fields: Record<string, unknown> }
   | { op: 'insert'; node: GraphNode; parent: string | null; index: number }
   | { op: 'move'; node: string; parent: string | null; index: number }
-  | { op: 'delete'; node: string };
+  | { op: 'delete'; node: string }
+  | { op: 'setType'; node: string; type: string }
+  | { op: 'setDoc'; fields: Record<string, unknown> };
 
 // Block types whose text is edited inline with ProseMirror.
 export const TEXT_TYPES = new Set(['paragraph', 'heading', 'listItem']);

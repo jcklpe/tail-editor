@@ -14,6 +14,8 @@ The first working version of tailless: a content store with one validated write 
 - Agents edit the same file through the CLI; the open editor picks up the change without losing the document.
 - The website's preview updates when the editor saves (my-website's `/dev/content-graph` reads the same JSON with hot reload).
 
+- Second pass, after the first version ran: close the most visible gaps against Notion and Gutenberg (inserting and converting blocks, undo across blocks, links, title, image captions, list nesting, new documents), still within one validated write path.
+
 ## Non-goals for this slice
 - Multiplayer or sync.
 - A media library or image upload; assets stay remote URLs from the source site.
@@ -32,7 +34,7 @@ User decisions (from the founding conversation):
 
 Agent proposals adopted for this slice (revisit freely):
 - **Format:** the content-graph JSON from the WordPress trial (`content-graph/0.1`), documented in [content-graph.md](../content-graph.md). One file per document: `doc` (metadata and top-level child IDs), `nodes` (flat map by ID with `parent`/`children`), `assets`.
-- **Store crate (`crates/tailless-store`):** loads, validates and saves graphs, and applies a small set of operations (`setInline`, `setFields`, `insert`, `move`, `delete`). Every operation batch is validated as a whole before an atomic write (temp file plus rename). Revisions are content hashes; writes must name the revision they are based on.
+- **Store crate (`crates/tailless-store`):** loads, validates and saves graphs, and applies a small set of operations (`setInline`, `setFields`, `insert`, `move`, `delete`, plus `setType` and `setDoc` added in the second pass). Every operation batch is validated as a whole before an atomic write (temp file plus rename). Revisions are content hashes; writes must name the revision they are based on.
 - **CLI (`tailless`):** `validate`, `outline`, `show`, `apply` (operation JSON from a file or stdin) and `revision`. This is the agent interface for now; an MCP server can wrap the same library later.
 - **App (`app/`):** Vite + Vue 3 frontend, Tauri 2 backend that depends on the store crate. Tauri commands: list documents in a folder, open a document, apply operations. A file watcher emits an event when a document changes on disk so the editor can reload.
 - **Text editing:** one ProseMirror `EditorView` per text block with a schema covering the graph's marks (strong, em, code, link, sup, sub, s, underline, highlight, kbd) and its inline nodes (footnote references, inline images). Spans convert to and from ProseMirror documents losslessly for those types.

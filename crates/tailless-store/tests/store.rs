@@ -81,3 +81,31 @@ fn writes_are_guarded_by_revision() {
     assert!(matches!(save(&path, &loaded.graph, &loaded.revision), Err(StoreError::Conflict { .. })));
     assert_eq!(load(&path).unwrap().revision, saved.revision);
 }
+
+#[test]
+fn set_type_keeps_the_node_and_respects_children() {
+    let graph = uscis();
+    let ops: Vec<Op> = serde_json::from_value(json!([
+        { "op": "setType", "node": "heading-starting-small", "type": "paragraph" },
+        { "op": "setFields", "node": "heading-starting-small", "fields": { "level": null } },
+    ]))
+    .unwrap();
+    let next = apply(&graph, &ops).unwrap();
+    assert_eq!(next.nodes["heading-starting-small"].kind, "paragraph");
+    assert_eq!(next.nodes["heading-starting-small"].fields.get("inline"), graph.nodes["heading-starting-small"].fields.get("inline"));
+    let container = graph.nodes.values().find(|n| n.children.as_ref().is_some_and(|c| !c.is_empty())).unwrap();
+    let refused = apply(&graph, &[Op::SetType { node: container.id.clone(), kind: "paragraph".into() }]);
+    assert!(matches!(refused, Err(StoreError::Op { .. })));
+}
+
+#[test]
+fn set_doc_changes_metadata_but_not_identity() {
+    let graph = uscis();
+    let ops: Vec<Op> = serde_json::from_value(json!([{ "op": "setDoc", "fields": { "title": "New title", "excerpt": null } }])).unwrap();
+    let next = apply(&graph, &ops).unwrap();
+    assert_eq!(next.doc.title, "New title");
+    assert!(!next.doc.meta.contains_key("excerpt"));
+    assert_eq!(next.doc.children, graph.doc.children);
+    let refused = apply(&graph, &serde_json::from_value::<Vec<Op>>(json!([{ "op": "setDoc", "fields": { "id": "other" } }])).unwrap());
+    assert!(matches!(refused, Err(StoreError::Op { .. })));
+}

@@ -67,5 +67,7 @@ All changes go through operations applied by the store. A batch of operations is
 | `insert` | `node` (a full node, without `parent`), `parent` (or `null` for top level), `index` | Adds a new leaf node at a position. |
 | `move` | `node`, `parent`, `index` | Moves a node (with its subtree) to a new position. |
 | `delete` | `node` | Removes a node and its subtree. |
+| `setType` | `node`, `type` | Changes a node's type in place, keeping its ID, fields and position. A node with children cannot become a leaf type. Pair it with `setFields` for fields the new type needs, such as a heading's `level`. |
+| `setDoc` | `fields` | Merges fields into the document's metadata (`title`, `slug`, `kind`, `excerpt` and so on); a `null` value removes the field. `schema`, `id` and `children` cannot be set this way. |
 
 Every write names the revision it was based on (a hash of the file contents). If the file changed since then, the write fails with a conflict and the caller reloads.

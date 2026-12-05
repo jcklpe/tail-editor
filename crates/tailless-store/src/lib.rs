@@ -83,14 +83,7 @@ pub fn save(path: &Path, graph: &Graph, base_revision: &str) -> Result<String, S
 
 // Creates a new document file in `dir`, named after the title, holding one empty paragraph to start typing in. Never overwrites: a taken name gets a numeric suffix.
 pub fn create(dir: &Path, kind: &str, title: &str) -> Result<(PathBuf, Loaded), StoreError> {
-    let slug = slugify(title);
-    let slug = if slug.is_empty() { "untitled".to_string() } else { slug };
-    let mut name = slug.clone();
-    let mut n = 2;
-    while dir.join(format!("{name}.json")).exists() {
-        name = format!("{slug}-{n}");
-        n += 1;
-    }
+    let name = free_name(dir, &slugify(title), None);
     let path = dir.join(format!("{name}.json"));
     let graph: Graph = serde_json::from_value(serde_json::json!({
         "doc": { "schema": graph::SCHEMA, "id": format!("{kind}-{name}"), "kind": kind, "slug": name, "title": title, "children": ["p-start"] },
@@ -98,16 +91,55 @@ pub fn create(dir: &Path, kind: &str, title: &str) -> Result<(PathBuf, Loaded), 
         "assets": {}
     }))
     .map_err(|source| StoreError::Parse { path: path.clone(), source })?;
+    let loaded = write_new(&path, graph)?;
+    Ok((path, loaded))
+}
+
+// Gives a document a new slug: the file is renamed to match, and the doc's `slug` and `id` (kind plus slug) follow. Meant for new documents, before anything refers to them by ID. Never overwrites another file; a taken name gets a numeric suffix.
+pub fn rename(path: &Path, slug: &str) -> Result<(PathBuf, Loaded), StoreError> {
+    let loaded = load(path)?;
+    let dir = path.parent().unwrap_or(Path::new("."));
+    let name = free_name(dir, &slugify(slug), Some(path));
+    let target = dir.join(format!("{name}.json"));
+    let mut graph = loaded.graph;
+    graph.doc.id = format!("{}-{name}", graph.doc.kind);
+    graph.doc.slug = name;
+    if target == path {
+        let revision = save(path, &graph, &loaded.revision)?;
+        return Ok((target, Loaded { graph, revision }));
+    }
+    let saved = write_new(&target, graph)?;
+    fs::remove_file(path).map_err(|source| StoreError::Io { path: path.to_path_buf(), source })?;
+    Ok((target, saved))
+}
+
+// The first of `slug`, `slug-2`, `slug-3`… with no file in `dir`, other than `own` (the document being renamed).
+fn free_name(dir: &Path, slug: &str, own: Option<&Path>) -> String {
+    let slug = if slug.is_empty() { "untitled" } else { slug };
+    let mut name = slug.to_string();
+    let mut n = 2;
+    loop {
+        let candidate = dir.join(format!("{name}.json"));
+        if !candidate.exists() || own.is_some_and(|own| own == candidate) {
+            return name;
+        }
+        name = format!("{slug}-{n}");
+        n += 1;
+    }
+}
+
+// Validates and writes a graph to a file that must not exist yet.
+fn write_new(path: &Path, graph: Graph) -> Result<Loaded, StoreError> {
     let errors = validate(&graph);
     if !errors.is_empty() {
         return Err(StoreError::Invalid(errors));
     }
     let text = to_canonical_json(&graph);
-    let io = |source| StoreError::Io { path: path.clone(), source };
-    let mut file = fs::OpenOptions::new().write(true).create_new(true).open(&path).map_err(io)?;
+    let io = |source| StoreError::Io { path: path.to_path_buf(), source };
+    let mut file = fs::OpenOptions::new().write(true).create_new(true).open(path).map_err(io)?;
     file.write_all(text.as_bytes()).map_err(io)?;
     file.sync_all().map_err(io)?;
-    Ok((path.clone(), Loaded { graph, revision: revision_of(text.as_bytes()) }))
+    Ok(Loaded { graph, revision: revision_of(text.as_bytes()) })
 }
 
 // Lowercase words joined by hyphens, for file names and slugs.

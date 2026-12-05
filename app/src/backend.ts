@@ -22,6 +22,8 @@ export interface Backend {
   apply(path: string, base: string, ops: Op[]): Promise<Loaded>;
   // Makes a new document in `dir` named after its title; never overwrites. Resolves to the new file's path.
   create(dir: string, title: string, kind: string): Promise<{ path: string }>;
+  // Gives a document a new slug, renaming its file; the doc's slug and ID follow. Resolves to the new path.
+  rename(path: string, slug: string): Promise<{ path: string }>;
   // Calls back with the new revision whenever the file changes on disk. Returns a function that stops watching.
   watch(path: string, onChange: (revision: string) => void): Promise<() => void>;
   pickFolder(): Promise<string | null>;
@@ -50,6 +52,7 @@ async function desktopBackend(): Promise<Backend> {
     read: (path) => call('read_document', { path }),
     apply: (path, base, ops) => call('apply_operations', { path, base, ops }),
     create: (dir, title, kind) => call('create_document', { dir, title, kind }),
+    rename: (path, slug) => call('rename_document', { path, slug }),
     async watch(path, onChange) {
       await call('watch_document', { path });
       const unlisten = await listen<{ path: string; revision: string }>('document-changed', (event) => {
@@ -80,6 +83,8 @@ function browserBackend(): Backend {
       request('/api/apply', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ path, base, ops }) }),
     create: (dir, title, kind) =>
       request('/api/create', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ dir, title, kind }) }),
+    rename: (path, slug) =>
+      request('/api/rename', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ path, slug }) }),
     async watch(path, onChange) {
       // No file events in the browser bridge; poll the revision instead.
       let last = '';

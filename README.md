@@ -47,6 +47,7 @@ tailless outline path/to/doc.json          # the block tree with IDs
 tailless show path/to/doc.json some-node    # one node and its subtree
 tailless revision path/to/doc.json
 tailless new path/to/folder --title "A title"   # a new document; prints its path
+tailless rename path/to/doc.json --slug "new name"   # renames the file; slug and ID follow
 echo '[{"op":"setInline","node":"some-node","inline":[{"text":"New text"}]}]' \
   | tailless apply path/to/doc.json - --base <revision>
 ```

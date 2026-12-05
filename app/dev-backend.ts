@@ -67,6 +67,9 @@ export function devBackend(): Plugin {
           } else if (url.pathname === '/create' && req.method === 'POST') {
             const { dir, title, kind } = JSON.parse(await body(req));
             send(200, JSON.parse(await run(['new', dir, '--title', title, '--kind', kind])));
+          } else if (url.pathname === '/rename' && req.method === 'POST') {
+            const { path: file, slug } = JSON.parse(await body(req));
+            send(200, JSON.parse(await run(['rename', file, '--slug', slug])));
           } else {
             send(404, { error: 'not found' });
           }

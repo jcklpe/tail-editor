@@ -79,6 +79,12 @@ fn create_document(dir: String, title: String, kind: String) -> Result<Created, 
     Ok(Created { path: path.to_string_lossy().into_owned() })
 }
 
+#[tauri::command]
+fn rename_document(path: String, slug: String) -> Result<Created, String> {
+    let (path, _) = tailless_store::rename(Path::new(&path), &slug).map_err(message)?;
+    Ok(Created { path: path.to_string_lossy().into_owned() })
+}
+
 // Watches the open document's folder and emits `document-changed` with the new revision.
 #[tauri::command]
 fn watch_document(app: AppHandle, state: State<'_, WatchState>, path: String) -> Result<(), String> {
@@ -118,7 +124,7 @@ pub fn run() {
             app.manage(WatchState::default());
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![list_documents, read_document, apply_operations, create_document, watch_document])
+        .invoke_handler(tauri::generate_handler![list_documents, read_document, apply_operations, create_document, rename_document, watch_document])
         .run(tauri::generate_context!())
         .expect("error while running tailless");
 }
@@ -159,8 +165,10 @@ mod tests {
         let Err(stale) = apply_operations(uscis.path.clone(), loaded.revision, ops) else { panic!("a stale write was accepted") };
         assert!(stale.starts_with("conflict"), "{stale}");
 
-        let created = create_document(dir.to_string_lossy().into_owned(), "Fresh notes".into(), "post".into()).unwrap();
-        assert!(created.path.ends_with("fresh-notes.json"));
+        let created = create_document(dir.to_string_lossy().into_owned(), "Untitled".into(), "post".into()).unwrap();
+        assert!(created.path.ends_with("untitled.json"));
+        let renamed = rename_document(created.path, "Fresh notes".into()).unwrap();
+        assert!(renamed.path.ends_with("fresh-notes.json"));
         assert_eq!(list_documents(dir.to_string_lossy().into_owned()).unwrap().len(), 3);
         std::fs::remove_dir_all(&dir).unwrap();
     }

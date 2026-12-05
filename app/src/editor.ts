@@ -83,6 +83,20 @@ export async function pickFolder() {
   if (dir) await openFolder(dir);
 }
 
+// The open file changed on disk. Our own saves are ignored; a change from elsewhere reloads once nothing of ours is waiting.
+function onOutsideChange(revision: string) {
+  if (ownRevisions.has(revision)) return;
+  externalRevision = revision;
+  if (!inFlight && revision !== state.revision) void reloadFromDisk('Updated from disk');
+}
+
+// Files renamed while saves were queued for them: each queued save follows its file to the new name.
+const renamedPaths = new Map<string, string>();
+function currentPath(path: string): string {
+  for (let next = renamedPaths.get(path); next; next = renamedPaths.get(path)) path = next;
+  return path;
+}
+
 export async function openDocument(path: string) {
   await flushNow();
   const api = await backend;
@@ -100,11 +114,7 @@ export async function openDocument(path: string) {
     state.selected = null;
     externalRevision = '';
     remember('tailless.path', path);
-    stopWatching = await api.watch(path, (revision) => {
-      if (ownRevisions.has(revision)) return;
-      externalRevision = revision;
-      if (!inFlight && revision !== state.revision) void reloadFromDisk('Updated from disk');
-    });
+    stopWatching = await api.watch(path, onOutsideChange);
   } catch (error) {
     state.error = `Could not open ${path}: ${(error as Error).message}`;
   }
@@ -170,11 +180,12 @@ function send(ops: Op[], mode: SendMode = { kind: 'edit' }): Promise<boolean> {
     state.error = (error as Error).message;
     return queue.then(() => false);
   }
-  const path = state.path;
+  const queuedFor = state.path;
   inFlight++;
   state.saving = true;
   const result = queue.then(async () => {
     const api = await backend;
+    const path = currentPath(queuedFor);
     try {
       let before = confirmed;
       let loaded;
@@ -660,21 +671,68 @@ export function outdentItem(id: string, cursor: number): boolean {
   const owner = list?.parent ? graph?.nodes[list.parent] : undefined;
   if (!graph || !node || !list || owner?.type !== 'listItem') return false;
   const outer = siblingsOf(graph, owner.id);
+  const items = list.children ?? [];
+  // As in Notion, the items below this one come along and become its own nested items.
+  const followers = items.slice(items.indexOf(id) + 1);
   const ops: Op[] = [...takePending(), { op: 'move', node: id, parent: outer.parent, index: outer.list.indexOf(owner.id) + 1 }];
-  if ((list.children?.length ?? 0) <= 1) ops.push({ op: 'delete', node: list.id });
+  if (followers.length) {
+    const nested = graph.nodes[node.children?.at(-1) ?? ''];
+    let target = nested?.type === 'list' ? nested.id : '';
+    let at = nested?.children?.length ?? 0;
+    if (!target) {
+      target = newNodeId(graph, 'list', '');
+      const fresh: GraphNode = { id: target, type: 'list', children: [] };
+      if (list.ordered) fresh.ordered = true;
+      ops.push({ op: 'insert', node: fresh, parent: id, index: node.children?.length ?? 0 });
+      at = 0;
+    }
+    followers.forEach((follower, i) => ops.push({ op: 'move', node: follower, parent: target, index: at + i }));
+  }
+  // The nested list goes when nothing is left in it.
+  if (items.indexOf(id) === 0) ops.push({ op: 'delete', node: list.id });
   void send(ops);
   focusBlock({ id, pos: cursor });
   return true;
 }
 
 export function setTitle(title: string) {
-  if (!state.graph || title === state.graph.doc.title) return;
+  const graph = state.graph;
+  if (!graph || title === graph.doc.title) return;
   void commit([{ op: 'setDoc', fields: { title } }]);
   const listed = state.docs.find((doc) => doc.path === state.path);
   if (listed) listed.title = title;
+  // A new document takes its file name, slug and ID from its first real title.
+  const named = /[\p{L}\p{N}]/u.test(title) && title.trim().toLowerCase() !== 'untitled';
+  if (named && /^untitled(-\d+)?$/.test(graph.doc.slug)) renameDocument(state.path, title);
 }
 
-// Gives an image block its picture: a new asset from the URL, referenced by the block.
+// Renames the file in the save queue, after every save queued before it, so no save is sent to the old name.
+function renameDocument(queuedFor: string, slug: string) {
+  queue = queue.then(async () => {
+    const api = await backend;
+    const from = currentPath(queuedFor);
+    try {
+      const { path: to } = await api.rename(from, slug);
+      renamedPaths.set(from, to);
+      const loaded = await api.read(to);
+      // The rename changes the doc's slug and ID; undo steps are worked out from here, so undoing a later edit does not undo the rename.
+      confirmed = loaded.graph;
+      state.revision = loaded.revision;
+      ownRevisions.add(loaded.revision);
+      const listed = state.docs.find((doc) => doc.path === from);
+      if (listed) Object.assign(listed, { path: to, slug: loaded.graph.doc.slug });
+      if (state.path !== from || !state.graph) return;
+      state.path = to;
+      remember('tailless.path', to);
+      state.graph = { ...state.graph, doc: { ...state.graph.doc, id: loaded.graph.doc.id, slug: loaded.graph.doc.slug } };
+      stopWatching?.();
+      stopWatching = await api.watch(to, onOutsideChange);
+    } catch (error) {
+      state.error = `Could not rename the file: ${(error as Error).message}`;
+    }
+  });
+}
+
 export function setImageSource(id: string, src: string) {
   const graph = state.graph;
   if (!graph || !src) return;

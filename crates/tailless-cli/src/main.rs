@@ -44,6 +44,12 @@ enum Command {
         #[arg(long, default_value = "post")]
         kind: String,
     },
+    /// Give a document a new slug: renames the file and updates the doc's slug and ID. Prints the new path.
+    Rename {
+        file: PathBuf,
+        #[arg(long)]
+        slug: String,
+    },
     /// Rewrite documents in canonical formatting without changing their content.
     Format { files: Vec<PathBuf> },
 }
@@ -127,6 +133,10 @@ fn run(command: Command) -> Result<(), StoreError> {
         }
         Command::New { dir, title, kind } => {
             let (path, loaded) = tailless_store::create(&dir, &kind, &title)?;
+            println!("{}", json!({ "path": path, "revision": loaded.revision }));
+        }
+        Command::Rename { file, slug } => {
+            let (path, loaded) = tailless_store::rename(&file, &slug)?;
             println!("{}", json!({ "path": path, "revision": loaded.revision }));
         }
         Command::Format { files } => {

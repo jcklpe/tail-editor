@@ -157,3 +157,21 @@ fn unknown_top_level_fields_survive_a_save() {
     assert_eq!(saved["doc"]["title"], "Changed");
     fs::remove_dir_all(&dir).unwrap();
 }
+
+#[test]
+fn rename_moves_the_file_and_updates_slug_and_id() {
+    let dir = std::env::temp_dir().join(format!("tailless-rename-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    let (untitled, _) = tailless_store::create(&dir, "post", "Untitled").unwrap();
+    tailless_store::create(&dir, "post", "Taken name").unwrap();
+    let (renamed, loaded) = tailless_store::rename(&untitled, "Taken name").unwrap();
+    assert_eq!(renamed.file_name().unwrap(), "taken-name-2.json");
+    assert!(!untitled.exists());
+    assert_eq!(loaded.graph.doc.slug, "taken-name-2");
+    assert_eq!(loaded.graph.doc.id, "post-taken-name-2");
+    assert_eq!(load(&renamed).unwrap().revision, loaded.revision);
+    // Renaming to its own name keeps the file.
+    let (same, _) = tailless_store::rename(&renamed, "taken-name-2").unwrap();
+    assert_eq!(same, renamed);
+    fs::remove_dir_all(&dir).unwrap();
+}

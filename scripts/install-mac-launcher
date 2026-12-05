@@ -1,0 +1,154 @@
+#!/usr/bin/env bash
+# Install a macOS .app shortcut (Dock / Spotlight friendly) that opens the
+# tailless editor at http://127.0.0.1:1420, starting its Vite dev server first
+# if it is not already running.
+#
+#   scripts/install-mac-launcher
+#   scripts/install-mac-launcher --content-dir /path/to/content
+#   scripts/install-mac-launcher --dest /Applications/Tailless.app
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+dest="/Applications/Tailless.app"
+default_website_content="$(cd "$root/.." && pwd)/my-website/content"
+content_dir="${TAILLESS_CONTENT_DIR:-}"
+if [ -z "$content_dir" ] && [ -d "$default_website_content" ]; then
+  content_dir="$default_website_content"
+fi
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --dest) dest="${2:?--dest needs an .app path}"; shift ;;
+    --content-dir) content_dir="${2:?--content-dir needs a folder}"; shift ;;
+    -h|--help) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "Unknown option: $1" >&2; exit 2 ;;
+  esac
+  shift
+done
+
+icon_src="$root/app/src-tauri/icons/icon.icns"
+[ -f "$icon_src" ] || { echo "Missing icon: $icon_src" >&2; exit 1; }
+
+node_dir="$(command -v node >/dev/null 2>&1 && dirname "$(command -v node)")" || node_dir=""
+npm_dir="$(command -v npm >/dev/null 2>&1 && dirname "$(command -v npm)")" || npm_dir=""
+cargo_dir="$(command -v cargo >/dev/null 2>&1 && dirname "$(command -v cargo)")" || cargo_dir=""
+fnm_bin_dir="$(ls -d "$HOME"/.local/state/fnm_multishells/*/bin 2>/dev/null | tail -n 1 || true)"
+
+mkdir -p "$dest/Contents/MacOS" "$dest/Contents/Resources"
+cp "$icon_src" "$dest/Contents/Resources/AppIcon.icns"
+
+cat >"$dest/Contents/Info.plist" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>en</string>
+  <key>CFBundleExecutable</key>
+  <string>Tailless</string>
+  <key>CFBundleIconFile</key>
+  <string>AppIcon</string>
+  <key>CFBundleIdentifier</key>
+  <string>work.aslanfrench.tailless.launcher</string>
+  <key>CFBundleInfoDictionaryVersion</key>
+  <string>6.0</string>
+  <key>CFBundleName</key>
+  <string>Tailless</string>
+  <key>CFBundleDisplayName</key>
+  <string>Tailless</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleShortVersionString</key>
+  <string>0.1.0</string>
+  <key>CFBundleVersion</key>
+  <string>1</string>
+  <key>LSMinimumSystemVersion</key>
+  <string>12.0</string>
+  <key>NSHighResolutionCapable</key>
+  <true/>
+</dict>
+</plist>
+EOF
+
+cat >"$dest/Contents/MacOS/Tailless" <<EOF
+#!/usr/bin/env bash
+set -euo pipefail
+
+TAILLESS_ROOT="$root"
+CONTENT_DIR="$content_dir"
+URL="http://127.0.0.1:1420"
+LOG_FILE="\${TMPDIR:-/tmp}/tailless-launcher.log"
+
+export PATH="$HOME/.cargo/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:\$PATH"
+for extra_dir in \
+  "$node_dir" \
+  "$npm_dir" \
+  "$cargo_dir" \
+  "$fnm_bin_dir" \
+  "\$HOME/.local/share/fnm/aliases/default/bin" \
+  "\$HOME/.local/share/fnm/node-versions/"*/installation/bin \
+  "\$HOME/Library/Application Support/fnm/aliases/default/bin" \
+  "\$HOME/.nvm/versions/node/"*/bin; do
+  if [ -n "\$extra_dir" ] && [ -d "\$extra_dir" ]; then
+    export PATH="\$extra_dir:\$PATH"
+  fi
+done
+
+if command -v fnm >/dev/null 2>&1; then
+  eval "\$(fnm env --shell bash 2>/dev/null || true)"
+fi
+
+if ! command -v npm >/dev/null 2>&1 || ! command -v cargo >/dev/null 2>&1; then
+  zsh_path="\$(zsh -lc 'echo \$PATH' 2>/dev/null || true)"
+  [ -n "\$zsh_path" ] && export PATH="\$zsh_path:\$PATH"
+fi
+
+if curl -sf -o /dev/null "\$URL"; then
+  open "\$URL"
+  exit 0
+fi
+
+fail_dialog() {
+  local msg="\$1"
+  osascript -e "display alert \"Tailless could not start\" message \"\$msg\n\nSee \$LOG_FILE for details.\" as critical" >/dev/null 2>&1 || true
+  exit 1
+}
+
+command -v npm >/dev/null 2>&1 || fail_dialog "npm was not found on PATH."
+command -v cargo >/dev/null 2>&1 || fail_dialog "cargo was not found on PATH."
+
+if [ -z "\$CONTENT_DIR" ] || [ ! -d "\$CONTENT_DIR" ]; then
+  sandbox="\${TMPDIR:-/tmp}"
+  sandbox="\${sandbox%/}/tailless-try"
+  if [ ! -d "\$sandbox" ]; then
+    mkdir -p "\$sandbox"
+    cp "\$TAILLESS_ROOT"/fixtures/*.json "\$sandbox"/
+  fi
+  CONTENT_DIR="\$sandbox"
+fi
+
+export VITE_TAILLESS_CONTENT_DIR="\$CONTENT_DIR"
+first_doc="\$(find "\$CONTENT_DIR" -maxdepth 2 -name '*.json' ! -name 'site-settings.json' | sort | head -n 1 || true)"
+[ -n "\$first_doc" ] && export VITE_TAILLESS_DOCUMENT="\$first_doc"
+
+if [ ! -x "\$TAILLESS_ROOT/target/debug/tailless" ]; then
+  cargo build -q -p tailless-cli --manifest-path "\$TAILLESS_ROOT/Cargo.toml" >>"\$LOG_FILE" 2>&1 || fail_dialog "Building tailless-cli failed."
+fi
+
+nohup npm --prefix "\$TAILLESS_ROOT/app" run dev >"\$LOG_FILE" 2>&1 </dev/null &
+
+for _ in \$(seq 1 60); do
+  if curl -sf -o /dev/null "\$URL"; then
+    open "\$URL"
+    exit 0
+  fi
+  sleep 0.5
+done
+
+fail_dialog "Timed out waiting for Vite dev server on \$URL."
+EOF
+
+chmod +x "$dest/Contents/MacOS/Tailless"
+touch "$dest"
+echo "Installed Dock-ready launcher: $dest"
+[ -n "$content_dir" ] && echo "Default content directory: $content_dir" || echo "Default content directory: sandbox fallback"

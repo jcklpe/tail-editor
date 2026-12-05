@@ -1,5 +1,5 @@
 # Brief
-Build a first working version of a native, local-first block editor for structured content: roughly a mix of Notion and Gutenberg, running as a desktop app, saving every block as a node of structured data that agents can also read and edit. The first real consumer is the author's personal website (`~/work/my-website`, Nuxt frontend currently fed by headless WordPress).
+Build a first working version of a native, local-first block editor for structured content: roughly a mix of Notion and Gutenberg, running as a desktop app, saving every block as a node of structured data that agents can also read and edit. The first real consumer is the author's personal website (the my-website repository, a Nuxt frontend currently fed by headless WordPress).
 
 This is the founding brief: the durable statement of what tailless is for and the requirements it must meet. Active work lives in the spike docs linked from [TODO.md](../TODO.md).
 
@@ -28,9 +28,9 @@ This is the founding brief: the durable statement of what tailless is for and th
 
 ## Starting material
 The website repo has a working trial of the content graph, uncommitted at the time of writing:
-- `~/work/my-website/apps/frontend/assets/content-graph-trial/*.json`: all 25 site entries (20 posts, 5 case studies) as graphs, converted from WordPress `parse_blocks` output. 18 node types covered everything with no raw-HTML fallbacks.
-- `~/work/my-website/apps/frontend/assets/content-graph-trial/compile.ts`: compiles a graph back to the block list the site's existing renderer consumes. On the USCIS case study all 196 blocks matched WordPress's own output on text, tags, classes and images.
-- `~/work/my-website/apps/frontend/pages/dev/content-graph.vue`: renders any graph through the site's components, shows the node outline, and composes a page from nodes picked across entries by ID.
+- my-website's `apps/frontend/assets/content-graph-trial/*.json`: all 25 site entries (20 posts, 5 case studies) as graphs, converted from WordPress `parse_blocks` output. 18 node types covered everything with no raw-HTML fallbacks.
+- my-website's `apps/frontend/assets/content-graph-trial/compile.ts`: compiles a graph back to the block list the site's existing renderer consumes. On the USCIS case study all 196 blocks matched WordPress's own output on text, tags, classes and images.
+- my-website's `apps/frontend/pages/dev/content-graph.vue`: renders any graph through the site's components, shows the node outline, and composes a page from nodes picked across entries by ID.
 - [prototypes/wp-to-graph/](../prototypes/wp-to-graph/): the trial's export and conversion scripts. `dump.php` runs inside the WordPress container (`wp eval-file`) and writes posts with their `parse_blocks` trees and footnotes as JSON; `convert.mjs <export.json> <out-dir>` turns that into graphs. It needs `jsdom`, and it currently loads it from a temporary scratch project path, so point that `createRequire` at a real install before running it.
 
 ## First slice

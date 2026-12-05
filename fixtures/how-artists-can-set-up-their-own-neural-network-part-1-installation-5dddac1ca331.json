@@ -1,0 +1,260 @@
+{
+  "doc": {
+    "schema": "content-graph/0.1",
+    "id": "post-how-artists-can-set-up-their-own-neural-network-part-1-installation-5dddac1ca331",
+    "kind": "post",
+    "slug": "how-artists-can-set-up-their-own-neural-network-part-1-installation-5dddac1ca331",
+    "title": "How Artists can set up their own Neural Network — Part 1 — Installation",
+    "excerpt": "Preparing a Windows PC for the original DeepStyle workflow: hardware requirements, installing Ubuntu, and setting up a Linux environment for neural-network art tools.",
+    "date": "2018-04-24 12:00:00",
+    "featured": "asset-0ksmpa8wbuqnlh37o",
+    "children": [
+      "quote-originally-published-at-jackalopetech",
+      "p-this-article-is-meant",
+      "p-i-would-call-this",
+      "heading-what-you-will-need",
+      "list-windows-or-linux-pc",
+      "p-you-will-need-a",
+      "p-you-will-also-need",
+      "image-aslan-frenchs-image-83ee8",
+      "p-my-most-recent-painting",
+      "heading-installing-ubuntu-for-linux",
+      "p-the-second-thing-you",
+      "p-we-are-going-to",
+      "list-partition-your-hard-drive-a",
+      "p-once-you-are-done",
+      "p-heres-what-my-set",
+      "image-aslan-frenchs-image-89bc98",
+      "p-well-that-concludes-part",
+      "p-be-sure-to-subscribe"
+    ]
+  },
+  "nodes": {
+    "quote-originally-published-at-jackalopetech": {
+      "id": "quote-originally-published-at-jackalopetech",
+      "type": "quote",
+      "children": []
+    },
+    "p-this-article-is-meant": {
+      "id": "p-this-article-is-meant",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "This article is meant to help artists, designers, and other non-technical* people set up a neural network on their computer. "
+        },
+        {
+          "text": "Here’s an article",
+          "href": "http://cms.my-website.localhost/how-artists-can-use-neural-networks-to-make-art-714cdab53953/"
+        },
+        {
+          "text": " where I introduce the idea of neural networks and how they can be used by artists."
+        }
+      ]
+    },
+    "p-i-would-call-this": {
+      "id": "p-i-would-call-this",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "*I would call this a misnomer but that article isn’t finished yet."
+        }
+      ]
+    },
+    "heading-what-you-will-need": {
+      "id": "heading-what-you-will-need",
+      "type": "heading",
+      "level": 4,
+      "inline": [
+        {
+          "text": "What you will need"
+        }
+      ]
+    },
+    "list-windows-or-linux-pc": {
+      "id": "list-windows-or-linux-pc",
+      "type": "list",
+      "ordered": true,
+      "children": []
+    },
+    "p-you-will-need-a": {
+      "id": "p-you-will-need-a",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "You will need a Windows or Linux PC. If you have a Mac it is both easier and harder to get this working. It is beyond my scope to explain that though and "
+        },
+        {
+          "text": "I’m not really a Mac guy anyway.",
+          "href": "https://en.wikipedia.org/wiki/John_Hodgman?ref=hackernoon.com#/media/File:John_Hodgman.jpg"
+        }
+      ]
+    },
+    "p-you-will-also-need": {
+      "id": "p-you-will-also-need",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "You will also need a powerful graphics card. Graphics cards are a type of processor that make the images on your screen. Most people have “integrated graphics cards” which means that the graphics card is built into their computer. You need a “dedicated graphics card” to run a neural network. These graphics cards are used to play video games, run 3D modeling programs, or run "
+        },
+        {
+          "text": "VR",
+          "href": "http://cms.my-website.localhost/what-ive-learned-sculpting-in-virtual-reality-oculus-medium-15ba6b16d93a/"
+        },
+        {
+          "text": ". I have a "
+        },
+        {
+          "text": "GTX 970",
+          "href": "http://gpuboss.com/graphics-card/GeForce-GTX-970?q=GeForce%20GTX%20970&ts=1521647912943&ref=hackernoon.com"
+        },
+        {
+          "text": ". You will need something at least this powerful to run the neural network."
+        }
+      ]
+    },
+    "image-aslan-frenchs-image-83ee8": {
+      "id": "image-aslan-frenchs-image-83ee8",
+      "type": "image",
+      "asset": "asset-04-0shvnk1emnfuyj-scaled",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-my-most-recent-painting": {
+      "id": "p-my-most-recent-painting",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "My most recent painting. I premiered a first edition print of it at the "
+        },
+        {
+          "text": "vurv",
+          "href": "http://www.vurv.co/?ref=hackernoon.com"
+        },
+        {
+          "text": " group show last month."
+        }
+      ]
+    },
+    "heading-installing-ubuntu-for-linux": {
+      "id": "heading-installing-ubuntu-for-linux",
+      "type": "heading",
+      "level": 4,
+      "inline": [
+        {
+          "text": "Installing Ubuntu for Linux"
+        }
+      ]
+    },
+    "p-the-second-thing-you": {
+      "id": "p-the-second-thing-you",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "The second thing you need to use a neural network is Ubuntu for Linux. Linux is an operating system, like Windows, Mac, iOS, or Android. It’s the graphical user interface your computer uses to interface with you. It connects your hardware input to the computer’s software. It also connects the computer’s software to the computer’s processing hardware. It’s like a busy office assistant who helps people get what they need in the office.Not all software is compatible with all operating systems. That’s why some applications work on an iPhone but won’t work on an Android. Neural Networks are very cutting edge technology. They aren’t made for consumers. Researchers at Universities make them to learn more about how to make them. Most researchers use Linux because it is free and “open source”. Open Source means that they can modify the code to meet their needs. Windows and Apple will not allow you to do that to their operating systems."
+        }
+      ]
+    },
+    "p-we-are-going-to": {
+      "id": "p-we-are-going-to",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "We are going to install Ubuntu. That’s a specific distribution, or flavor, of Linux. It’s relatively user friendly, and it is what the program was made for.To install an operating system you need to partition your drive. That means you separate off a part of your hard-drive space for running Ubuntu. Your operating system currently “formats” or organizes your entire hard-drive. You don’t want two office assistants in the same office because they’ll end up getting all tangled up. We are divvying up the office space so that they can work separately."
+        }
+      ]
+    },
+    "list-partition-your-hard-drive-a": {
+      "id": "list-partition-your-hard-drive-a",
+      "type": "list",
+      "ordered": false,
+      "children": []
+    },
+    "p-once-you-are-done": {
+      "id": "p-once-you-are-done",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Once you are done with the installation process you will then find yourself in Ubuntu."
+        }
+      ]
+    },
+    "p-heres-what-my-set": {
+      "id": "p-heres-what-my-set",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Here’s what my set up looks like. I wanted to make it look cool for this tutorial."
+        }
+      ]
+    },
+    "image-aslan-frenchs-image-89bc98": {
+      "id": "image-aslan-frenchs-image-89bc98",
+      "type": "image",
+      "asset": "asset-0mrpmfuzgncdi4jki",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-well-that-concludes-part": {
+      "id": "p-well-that-concludes-part",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Well that concludes part 1! Next week I’ll be releasing part 2 where I will talk about how to install the neural network Deep Style. Then part 3 I’ll be explaining the process of running the neural network and provide you a free script to help you automate your process and the final part 4 will talk about how to use the neural network material in a mixed media digital painting in Photoshop."
+        }
+      ]
+    },
+    "p-be-sure-to-subscribe": {
+      "id": "p-be-sure-to-subscribe",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Be sure to subscribe on "
+        },
+        {
+          "text": "FB",
+          "href": "https://www.facebook.com/Jcklpe/?ref=hackernoon.com"
+        },
+        {
+          "text": " or "
+        },
+        {
+          "text": "RSS feed",
+          "href": "https://www.jackalope.tech/feed/?ref=hackernoon.com"
+        },
+        {
+          "text": " in order to get the latest updates, or "
+        },
+        {
+          "text": "subscribe to the newsletter",
+          "href": "https://mailchi.mp/f75162f1141a/design-x-code_newsletter?ref=hackernoon.com"
+        },
+        {
+          "text": " to get that plus extra bonus content!"
+        }
+      ]
+    }
+  },
+  "assets": {
+    "asset-04-0shvnk1emnfuyj-scaled": {
+      "id": "asset-04-0shvnk1emnfuyj-scaled",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/04_0ShvnK1eMnfuYJ-scaled.jpg",
+      "alt": "Aslan French's image-83ee8",
+      "wpId": 577
+    },
+    "asset-0mrpmfuzgncdi4jki": {
+      "id": "asset-0mrpmfuzgncdi4jki",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/0MRPMfUzGncDI4JkI.jpg",
+      "alt": "Aslan French's image-89bc98",
+      "wpId": 578
+    },
+    "asset-0ksmpa8wbuqnlh37o": {
+      "id": "asset-0ksmpa8wbuqnlh37o",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/0KSMpA8WbUQNLh37O.jpg",
+      "alt": "Aslan French's image-ae28c8"
+    }
+  }
+}

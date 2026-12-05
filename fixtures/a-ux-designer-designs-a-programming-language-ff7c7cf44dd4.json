@@ -1,0 +1,314 @@
+{
+  "doc": {
+    "schema": "content-graph/0.1",
+    "id": "post-a-ux-designer-designs-a-programming-language-ff7c7cf44dd4",
+    "kind": "post",
+    "slug": "a-ux-designer-designs-a-programming-language-ff7c7cf44dd4",
+    "title": "A UX designer designs a programming language",
+    "excerpt": "How a UX designer's frustrations with programming became Enzo, an experimental language and working interpreter that treats code as a human interface and creative medium.",
+    "date": "2025-10-07 16:52:23",
+    "featured": "asset-medium-a4fb0be09321456123047ed3db45a192",
+    "children": [
+      "p-hi-im-a-ux",
+      "p-around-20182020-i-was",
+      "p-but-now-i-have",
+      "image-medium-f3acbd99d1b3f5f291c038d53e2a1959p",
+      "p-a-toy-interpreter-in",
+      "heading-what-does-it-mean",
+      "p-unlike-natural-languages-every",
+      "p-programming-languages-can-have",
+      "p-it-occurs-to-me",
+      "image-medium-a4fb0be09321456123047ed3db45a192p",
+      "p-i-dont-pretend-that",
+      "p-the-language-project-quorum",
+      "heading-generative-design-and-development",
+      "p-i-started-designing-the",
+      "image-medium-572fc19509f8b9caf79d2aa114253ea0p",
+      "p-the-design-workflow-that",
+      "image-medium-2a598dbef7d83f4c75f6cc01db2b7fdcj",
+      "p-this-generative-process-was",
+      "image-1m24zpg6gnqhhtko9owtr9gpng",
+      "p-ill-go-more-into",
+      "p-in-the-meantime-you",
+      "footnotes-footnotes"
+    ]
+  },
+  "nodes": {
+    "p-hi-im-a-ux": {
+      "id": "p-hi-im-a-ux",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Hi, I’m a UX Designer and I made my own programming language. Here’s why and how:"
+        }
+      ]
+    },
+    "p-around-20182020-i-was": {
+      "id": "p-around-20182020-i-was",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Around 2018–2020 I was taking programming courses online. I’d get frustrated, confused, or find a particular way of doing things ugly. I needed a creative outlet, so I would vent that frustration by writing a document describing a programming language of my design. I had no intention of implementing this language, it was just a toy to help me better understand what I was learning."
+        }
+      ]
+    },
+    "p-but-now-i-have": {
+      "id": "p-but-now-i-have",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "But now I have implemented it!"
+        }
+      ]
+    },
+    "image-medium-f3acbd99d1b3f5f291c038d53e2a1959p": {
+      "id": "image-medium-f3acbd99d1b3f5f291c038d53e2a1959p",
+      "type": "image",
+      "asset": "asset-medium-f3acbd99d1b3f5f291c038d53e2a1959",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-a-toy-interpreter-in": {
+      "id": "p-a-toy-interpreter-in",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "(a toy interpreter in the Python runtime using a custom AST, parser, evaluator, REPL CLI, and file runner with a vscode syntax highlighting plugin.)"
+        }
+      ]
+    },
+    "heading-what-does-it-mean": {
+      "id": "heading-what-does-it-mean",
+      "type": "heading",
+      "level": 2,
+      "inline": [
+        {
+          "text": "What does it mean to design a programming language?"
+        }
+      ]
+    },
+    "p-unlike-natural-languages-every": {
+      "id": "p-unlike-natural-languages-every",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Unlike natural languages, every programming language that exists was designed by someone. As a UX designer it kind of makes sense to be interested in programming language syntax design. Code is the ultimate user interface, it is literally the most fundamental interface between humans and computers, the foundation on which all others are built."
+        }
+      ]
+    },
+    "p-programming-languages-can-have": {
+      "id": "p-programming-languages-can-have",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Programming languages can have a lot in common with natural languages. Older languages influence newer languages, there’s mixing and matching, loan concepts, stylistic approaches. It’s easy to think of programming languages as purely logical objective tools. In reality, programming languages are as much social and expressive constructs as they are technical ones. They form a medium through which humans communicate ideas to computers and to each other. In fact, computer languages have a dual nature: they are mathematical constructs and “social constructs” shaped by human culture and community"
+        },
+        {
+          "type": "footnoteRef",
+          "note": "c0e7ec47-7883-4daa-aadc-bb73c909b4ae",
+          "label": "1"
+        },
+        {
+          "text": "."
+        }
+      ]
+    },
+    "p-it-occurs-to-me": {
+      "id": "p-it-occurs-to-me",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "It occurs to me that my fantasy programming language project is sort of similar to what Tolkien did as a philologist making elvish Quenya or Sindarin. Unlike Esperanto (another famous constructed language) which sought to construct a new language for a designed purpose, a goal, a problem to solve, Tolkien’s works were aesthetic explorations of grammar and syntax for his own enjoyment, and expression of his perspective on the world."
+        }
+      ]
+    },
+    "image-medium-a4fb0be09321456123047ed3db45a192p": {
+      "id": "image-medium-a4fb0be09321456123047ed3db45a192p",
+      "type": "image",
+      "asset": "asset-medium-a4fb0be09321456123047ed3db45a192",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-i-dont-pretend-that": {
+      "id": "p-i-dont-pretend-that",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "I don’t pretend that this language is anything more than a sort of weird art project. I did this because it was interesting to me and helped me test things. This language will never be used in the real world, even by me. I don’t make any claim that it is better designed, or superior to any existing language, aesthetic or otherwise."
+        }
+      ]
+    },
+    "p-the-language-project-quorum": {
+      "id": "p-the-language-project-quorum",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "The "
+        },
+        {
+          "text": "language project Quorum",
+          "href": "https://quorumlanguage.com/evidence.html"
+        },
+        {
+          "text": " (which sparked some of my early interest in syntax design), seeks to design according to the best empirical evidence. Enzo does not. It’s based on what I thought would be interesting, cool, or aligned with my heuristic design principles. Enzo reads well to me. Me. I mean I designed it, so of course it reads well to me. I spent hours and hours writing it, researching other languages in order to expand it, and then finally implementing it in an interpreter. Enzo is expressive of my point of view."
+        }
+      ]
+    },
+    "heading-generative-design-and-development": {
+      "id": "heading-generative-design-and-development",
+      "type": "heading",
+      "level": 2,
+      "inline": [
+        {
+          "text": "Generative Design and Development"
+        }
+      ]
+    },
+    "p-i-started-designing-the": {
+      "id": "p-i-started-designing-the",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "I started designing the Enzo syntax in 2019, prior to the widespread use of LLMs, as a tool to help me learn stuff. The way I got the idea to try and actually implement Enzo was when I was taking a Javascript course and was trying to wrap my head around destructuring. I had trouble reading the syntax, and so I fed an LLM the markdown language spec doc I’d been working on, and asked it to give me an example of what destructuring would look like with a syntax in the style of Enzo. Seeing a new concept expressed in a syntax I had designed helped me understand it, and playing with the generated variations alongside comparative analysis research gave me ways to extend the rules further."
+        }
+      ]
+    },
+    "image-medium-572fc19509f8b9caf79d2aa114253ea0p": {
+      "id": "image-medium-572fc19509f8b9caf79d2aa114253ea0p",
+      "type": "image",
+      "asset": "asset-medium-572fc19509f8b9caf79d2aa114253ea0",
+      "caption": [
+        {
+          "text": "Simple example of a function definition and its use in a pipeline data flow construct."
+        }
+      ],
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-the-design-workflow-that": {
+      "id": "p-the-design-workflow-that",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "The design workflow that came out of this was simple: Define spec in human language as best I could, generate extensions of that spec to fill it out, and hand select variations that fit best. The term “generative” has gotten thrown around a lot in the last few years, but when I describe this workflow as “generative design” I mean it in the sense as used by Brian Eno in his generative music work. A small set of rules can have a huge number of possible outcomes, far too many for any single person to see. Generative workflows allow us to sketch out a huge amount of combinatorial space. Eno likened his process to “gardening, not architecture”, plant the seeds and then prune."
+        }
+      ]
+    },
+    "image-medium-2a598dbef7d83f4c75f6cc01db2b7fdcj": {
+      "id": "image-medium-2a598dbef7d83f4c75f6cc01db2b7fdcj",
+      "type": "image",
+      "asset": "asset-medium-2a598dbef7d83f4c75f6cc01db2b7fdc",
+      "caption": [
+        {
+          "text": "Brian Eno, pioneer of generative music"
+        }
+      ],
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-this-generative-process-was": {
+      "id": "p-this-generative-process-was",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "This generative process was not restricted to the design workflow but overlapped with the LLM assisted development of the syntax implementation. I initially hand wrote much of the example Enzo code when defining the spec, but to implement I needed to write test cases, and would often generate Enzo code for these test cases. If I was adding a new feature I would need to write integration tests to show how syntax features interacted, and these interactions would often not have any prior examples in the spec (since the spec attempted to be pretty atomic). In turn, these generated integration tests raised new questions that needed answers in the form of careful design decision pruning."
+        }
+      ]
+    },
+    "image-1m24zpg6gnqhhtko9owtr9gpng": {
+      "id": "image-1m24zpg6gnqhhtko9owtr9gpng",
+      "type": "image",
+      "asset": "asset-1m24zpg6gnqhhtko9owtr9g",
+      "caption": [
+        {
+          "text": "Sneak peek at the custom types syntax, which focuses on composition over inheritance."
+        }
+      ],
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-ill-go-more-into": {
+      "id": "p-ill-go-more-into",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "I’ll go more into my design process, the unique features of Enzo",
+          "href": "http://aslanfrench.medium.com/design-principles-for-enzo-a4f9af10cd03"
+        },
+        {
+          "text": ", the specifics of how I implemented the interpreter, and some thoughts on how this process has changed how I look at the future of product work, in future posts. I’ll link those here once they’re written."
+        }
+      ]
+    },
+    "p-in-the-meantime-you": {
+      "id": "p-in-the-meantime-you",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "In the meantime you can play with Enzo right now, in your browser using this Google Colab notebook",
+          "href": "https://colab.research.google.com/github/jcklpe/enzo-lang/blob/master/interpreter/demo.ipynb"
+        },
+        {
+          "text": "."
+        }
+      ]
+    },
+    "footnotes-footnotes": {
+      "id": "footnotes-footnotes",
+      "type": "footnotes",
+      "notes": [
+        {
+          "id": "c0e7ec47-7883-4daa-aadc-bb73c909b4ae",
+          "inline": [
+            {
+              "text": "University lecture slide notes talking about this in more depth.",
+              "href": "https://pages.github.khoury.northeastern.edu/sholtzen/cs4400-fall24/assets/pdf/cs4400-fall24-lec1.pdf#:~:text=Duality%20of%20Programming%20Languages%3A%20Programming,languages%20are%20social%20constructs"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "assets": {
+    "asset-medium-f3acbd99d1b3f5f291c038d53e2a1959": {
+      "id": "asset-medium-f3acbd99d1b3f5f291c038d53e2a1959",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2025/10/medium-f3acbd99d1b3f5f291c038d53e2a1959.png",
+      "alt": "",
+      "wpId": 759
+    },
+    "asset-medium-a4fb0be09321456123047ed3db45a192": {
+      "id": "asset-medium-a4fb0be09321456123047ed3db45a192",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2025/10/medium-a4fb0be09321456123047ed3db45a192.png",
+      "alt": "",
+      "wpId": 760
+    },
+    "asset-medium-572fc19509f8b9caf79d2aa114253ea0": {
+      "id": "asset-medium-572fc19509f8b9caf79d2aa114253ea0",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2025/10/medium-572fc19509f8b9caf79d2aa114253ea0.png",
+      "alt": "",
+      "wpId": 761
+    },
+    "asset-medium-2a598dbef7d83f4c75f6cc01db2b7fdc": {
+      "id": "asset-medium-2a598dbef7d83f4c75f6cc01db2b7fdc",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2025/10/medium-2a598dbef7d83f4c75f6cc01db2b7fdc.jpg",
+      "alt": "",
+      "wpId": 762
+    },
+    "asset-1m24zpg6gnqhhtko9owtr9g": {
+      "id": "asset-1m24zpg6gnqhhtko9owtr9g",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/1M24zpg6gnqhHTKO9OWTr9g.png",
+      "alt": "",
+      "wpId": 630
+    }
+  }
+}

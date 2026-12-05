@@ -1,0 +1,727 @@
+{
+  "doc": {
+    "schema": "content-graph/0.1",
+    "id": "post-code-as-pure-art-c791371096af",
+    "kind": "post",
+    "slug": "code-as-pure-art-c791371096af",
+    "title": "code as pure art",
+    "excerpt": "Can code itself be art, rather than just a tool for making it? An exploration of programming as skilled expression, from code aesthetics to instructions as an artistic medium.",
+    "date": "2023-04-04 05:05:33",
+    "featured": "asset-medium-f578d78487a9aae7915a8ebe09aabe5f",
+    "children": [
+      "p-i-think-of-art",
+      "image-medium-f578d78487a9aae7915a8ebe09aabe5fp",
+      "p-the-art-of-knife",
+      "p-coding-is-something-that",
+      "p-programmers-spend-a-decent",
+      "p-should-a-programming-language",
+      "image-medium-6fab39a54b05368d29d55907865542b2p",
+      "p-httpsgithubcomlihaoyiscalite",
+      "p-do-you-prefer-to",
+      "image-medium-be1d239cc0471a88c5aea74bb0f90b8fp",
+      "image-medium-5865c87b6e4e1567069e0fef27ed1179p",
+      "image-medium-fbbd2fdb8f38cdef480e2b25ee6dff2ap",
+      "image-medium-7dfebb24c1bb5c3929a70c2c5e80e798p",
+      "p-but-beyond-coding-style",
+      "p-when-i-say-pure",
+      "p-its-arguable-that-any",
+      "p-what-is-coding-as",
+      "p-programmers-call-it-code",
+      "image-medium-744fc8cf98a05d66a1af06c394ea963ap",
+      "p-httpswwwblowingrockmuseumorgcalendarsumi",
+      "p-one-of-the-best",
+      "p-shaders-are-specialized-instructions",
+      "p-the-output-of-code",
+      "image-medium-79b1b22fc3e2b77ab91c04a98007db56p",
+      "p-if-you-thought-code",
+      "p-even-more-incomprehensible-to",
+      "image-medium-dfda5522b42a2c2772ec95841e82e4acp",
+      "p-httpscodeforcescomblogentry102448",
+      "p-brainfuck-is-basically-incomprehensible",
+      "image-medium-ab0198f0d402b2107cd35f71cffd848bp",
+      "p-httpswwwdangermousenetesotericpietsample",
+      "p-piet-uses-images-as",
+      "image-medium-383eac6dfadbd7640603234f10790596p",
+      "p-httpsenwikipediaorgwikishakespeare-progr",
+      "p-the-shakespeare-programming-language",
+      "p-code-golf-presents-the",
+      "p-another-category-of-code",
+      "p-take-the-screenless-office",
+      "image-medium-d00cafad8006120582aef600c5456e52p",
+      "p-this-isnt-useful-really",
+      "p-or-take-the-famousinfamous",
+      "image-medium-7e4e53ef56e3a51718dba722dd533cd2p",
+      "image-medium-d9dbceb23fa7548962b5264680e653dep",
+      "p-templeos-is-not-really",
+      "p-on-a-slightly-more",
+      "image-medium-f508c90e8618e338d6578f13b09d4c43p",
+      "p-one-reason-why-i",
+      "p-conceptual-art-as-a",
+      "p-when-i-was-still",
+      "p-specifically-i-think-of",
+      "image-medium-326db1564d9bf9c3c2f87200354c9320p",
+      "p-the-circle-was-closed",
+      "p-code-can-be-art"
+    ]
+  },
+  "nodes": {
+    "p-i-think-of-art": {
+      "id": "p-i-think-of-art",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "I think of art as skill within a medium that is achieved through practiced engagement. Artfulness can be applied to a wide variety of things."
+        }
+      ]
+    },
+    "image-medium-f578d78487a9aae7915a8ebe09aabe5fp": {
+      "id": "image-medium-f578d78487a9aae7915a8ebe09aabe5fp",
+      "type": "image",
+      "asset": "asset-medium-f578d78487a9aae7915a8ebe09aabe5f",
+      "caption": [
+        {
+          "text": "source",
+          "href": "https://classic.esquire.com/article/1950/10/1/the-art-of-knife-throwing"
+        }
+      ],
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-the-art-of-knife": {
+      "id": "p-the-art-of-knife",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "The art of knife throwing. The art of business dealing. The art of speaking, of playing guitar, of painting, whatever. This follows the historical use of the term art. I’m not saying it’s the only right definition, just that it is one, and it’s how I use it."
+        }
+      ]
+    },
+    "p-coding-is-something-that": {
+      "id": "p-coding-is-something-that",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Coding is something that people can do skillfully, but most of the time when people think of code in an art context, they are thinking of it as a tool to achieve some outcome. It wasn’t that long ago that saying a video game was art was a controversial opinion, but these days I think most people are open to seeing games as a medium of creative expression, but it’s less common to people to consider coding itself as the medium of art."
+        }
+      ]
+    },
+    "p-programmers-spend-a-decent": {
+      "id": "p-programmers-spend-a-decent",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Programmers spend a decent amount of time discussing what constitutes “good”, “clean”, or “maintainable” code. There have been endless forum flame wars over code aesthetics."
+        }
+      ]
+    },
+    "p-should-a-programming-language": {
+      "id": "p-should-a-programming-language",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Should a programming language demarcate different levels of hierarchy in code using whitespace or curly braces?"
+        }
+      ]
+    },
+    "image-medium-6fab39a54b05368d29d55907865542b2p": {
+      "id": "image-medium-6fab39a54b05368d29d55907865542b2p",
+      "type": "image",
+      "asset": "asset-medium-6fab39a54b05368d29d55907865542b2",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-httpsgithubcomlihaoyiscalite": {
+      "id": "p-httpsgithubcomlihaoyiscalite",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "https://github.com/lihaoyi/Scalite",
+          "href": "https://github.com/lihaoyi/Scalite"
+        }
+      ]
+    },
+    "p-do-you-prefer-to": {
+      "id": "p-do-you-prefer-to",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Do you prefer to name things with snake case, kebab case, camel case, or pascal case?"
+        }
+      ]
+    },
+    "image-medium-be1d239cc0471a88c5aea74bb0f90b8fp": {
+      "id": "image-medium-be1d239cc0471a88c5aea74bb0f90b8fp",
+      "type": "image",
+      "asset": "asset-medium-be1d239cc0471a88c5aea74bb0f90b8f",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "image-medium-5865c87b6e4e1567069e0fef27ed1179p": {
+      "id": "image-medium-5865c87b6e4e1567069e0fef27ed1179p",
+      "type": "image",
+      "asset": "asset-medium-5865c87b6e4e1567069e0fef27ed1179",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "image-medium-fbbd2fdb8f38cdef480e2b25ee6dff2ap": {
+      "id": "image-medium-fbbd2fdb8f38cdef480e2b25ee6dff2ap",
+      "type": "image",
+      "asset": "asset-medium-fbbd2fdb8f38cdef480e2b25ee6dff2a",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "image-medium-7dfebb24c1bb5c3929a70c2c5e80e798p": {
+      "id": "image-medium-7dfebb24c1bb5c3929a70c2c5e80e798p",
+      "type": "image",
+      "asset": "asset-medium-7dfebb24c1bb5c3929a70c2c5e80e798",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-but-beyond-coding-style": {
+      "id": "p-but-beyond-coding-style",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "But beyond coding style, which is often driven by practical aspects of aesthetics such as readability or fitting some internal schema, there is programming as a “pure” art form."
+        }
+      ]
+    },
+    "p-when-i-say-pure": {
+      "id": "p-when-i-say-pure",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "When I say pure here, I don’t mean better or superior, but rather something which is focused primarily on the application of skill for its own sake. "
+        },
+        {
+          "text": "“l’art pour l’art” : Art for art’s sake",
+          "href": "https://en.wikipedia.org/wiki/Art_for_art%27s_sake"
+        },
+        {
+          "text": "."
+        }
+      ]
+    },
+    "p-its-arguable-that-any": {
+      "id": "p-its-arguable-that-any",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "It’s arguable that any art can really be made for its own sake. Art is always necessarily embedded in human culture and even formalist attempts at defining a “pure” form of that art are themselves operating within their own set of cultural values and performs some function even as a “pure” aesthetic object, but I think it’s fair to say that attempts at pushing the limits of a medium as a tool of expression and skill is worth looking at. I’m not going to hang a Pollock painting in my house, but I can appreciate the way that someone exploring that part of a medium’s possibility space has opened up new avenues for other artists to use. The loose painterly style of sci-fi conceptual art wouldn’t have been possible without the explorations in abstraction that went before. Also the paint splatters of Pollock’s work are fractal patterns produced by physical algorithms, which presages the "
+        },
+        {
+          "text": "Algorists",
+          "href": "https://en.wikipedia.org/wiki/Algorithmic_art"
+        },
+        {
+          "text": "."
+        }
+      ]
+    },
+    "p-what-is-coding-as": {
+      "id": "p-what-is-coding-as",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "What is coding as an art for itself?"
+        }
+      ]
+    },
+    "p-programmers-call-it-code": {
+      "id": "p-programmers-call-it-code",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Programmers call it "
+        },
+        {
+          "text": "code golf",
+          "href": "https://en.wikipedia.org/wiki/Code_golf"
+        },
+        {
+          "text": ". Like normal golf, you try to get to the goal in as few moves as possible. Programmers compete to write extremely concise programs. This isn’t about readability or visual code aesthetics in a normal sense. The code looks ugly! But it pushes the limits of what is possible within the medium, and a skilled execution can be appreciated in the same way of a minimalist sumi-e ink painting of a japanese calligraphy master."
+        }
+      ]
+    },
+    "image-medium-744fc8cf98a05d66a1af06c394ea963ap": {
+      "id": "image-medium-744fc8cf98a05d66a1af06c394ea963ap",
+      "type": "image",
+      "asset": "asset-medium-744fc8cf98a05d66a1af06c394ea963a",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-httpswwwblowingrockmuseumorgcalendarsumi": {
+      "id": "p-httpswwwblowingrockmuseumorgcalendarsumi",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "https://www.blowingrockmuseum.org/calendar/sumi-e-painting",
+          "href": "https://www.blowingrockmuseum.org/calendar/sumi-e-painting"
+        }
+      ]
+    },
+    "p-one-of-the-best": {
+      "id": "p-one-of-the-best",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "One of the best examples of code golf is Dwitter, where people compete to write shaders in less than 140 characters: "
+        },
+        {
+          "text": "https://www.dwitter.net/",
+          "href": "https://www.dwitter.net/"
+        }
+      ]
+    },
+    "p-shaders-are-specialized-instructions": {
+      "id": "p-shaders-are-specialized-instructions",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Shaders are specialized instructions for computers on how to use a graphics card, usually for creating things like 3D graphics or other highly visual effects."
+        }
+      ]
+    },
+    "p-the-output-of-code": {
+      "id": "p-the-output-of-code",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "The output of code, the shaders are themselves interesting as a visual aesthetic but the limitations placed on the art form, the requirements of conciseness, are the real art form that people are interested in."
+        }
+      ]
+    },
+    "image-medium-79b1b22fc3e2b77ab91c04a98007db56p": {
+      "id": "image-medium-79b1b22fc3e2b77ab91c04a98007db56p",
+      "type": "image",
+      "asset": "asset-medium-79b1b22fc3e2b77ab91c04a98007db56",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-if-you-thought-code": {
+      "id": "p-if-you-thought-code",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "If you thought code normally looks incomprehensible then code golf really pushes that to the limit."
+        }
+      ]
+    },
+    "p-even-more-incomprehensible-to": {
+      "id": "p-even-more-incomprehensible-to",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Even more incomprehensible to the layman are esoteric programming languages, like "
+        },
+        {
+          "text": "brainfuck",
+          "href": "https://esolangs.org/wiki/Brainfuck"
+        },
+        {
+          "text": ", "
+        },
+        {
+          "text": "Piet",
+          "href": "https://esolangs.org/wiki/Piet"
+        },
+        {
+          "text": ", or the "
+        },
+        {
+          "text": "Shakespeare Programming Language",
+          "href": "https://esolangs.org/wiki/Brainfuck"
+        },
+        {
+          "text": "."
+        }
+      ]
+    },
+    "image-medium-dfda5522b42a2c2772ec95841e82e4acp": {
+      "id": "image-medium-dfda5522b42a2c2772ec95841e82e4acp",
+      "type": "image",
+      "asset": "asset-medium-dfda5522b42a2c2772ec95841e82e4ac",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-httpscodeforcescomblogentry102448": {
+      "id": "p-httpscodeforcescomblogentry102448",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "https://codeforces.com/blog/entry/102448",
+          "href": "https://codeforces.com/blog/entry/102448"
+        }
+      ]
+    },
+    "p-brainfuck-is-basically-incomprehensible": {
+      "id": "p-brainfuck-is-basically-incomprehensible",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Brainfuck is basically incomprehensible, with a minimalist syntax that eschews any letters or numbers."
+        }
+      ]
+    },
+    "image-medium-ab0198f0d402b2107cd35f71cffd848bp": {
+      "id": "image-medium-ab0198f0d402b2107cd35f71cffd848bp",
+      "type": "image",
+      "asset": "asset-medium-ab0198f0d402b2107cd35f71cffd848b",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-httpswwwdangermousenetesotericpietsample": {
+      "id": "p-httpswwwdangermousenetesotericpietsample",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "https://www.dangermouse.net/esoteric/piet/samples.html",
+          "href": "https://www.dangermouse.net/esoteric/piet/samples.html"
+        }
+      ]
+    },
+    "p-piet-uses-images-as": {
+      "id": "p-piet-uses-images-as",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Piet uses images as code inputs, with each pixel forming part of the command. The result is blocks of color, evocative of Piet Mondrian’s abstract paintings."
+        }
+      ]
+    },
+    "image-medium-383eac6dfadbd7640603234f10790596p": {
+      "id": "image-medium-383eac6dfadbd7640603234f10790596p",
+      "type": "image",
+      "asset": "asset-medium-383eac6dfadbd7640603234f10790596",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-httpsenwikipediaorgwikishakespeare-progr": {
+      "id": "p-httpsenwikipediaorgwikishakespeare-progr",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "https://en.wikipedia.org/wiki/Shakespeare_Programming_Language",
+          "href": "https://en.wikipedia.org/wiki/Shakespeare_Programming_Language"
+        }
+      ]
+    },
+    "p-the-shakespeare-programming-language": {
+      "id": "p-the-shakespeare-programming-language",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "The Shakespeare Programming Language can be used to create programs that resemble Shakespeare’s plays."
+        }
+      ]
+    },
+    "p-code-golf-presents-the": {
+      "id": "p-code-golf-presents-the",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Code golf presents the code itself as art, in addition to its output. Esoteric language takes that up another level of meta, having the language itself be an art form in its own right."
+        }
+      ]
+    },
+    "p-another-category-of-code": {
+      "id": "p-another-category-of-code",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Another category of code as art I think is worth considering is conceptual Operating Systems. Conceptual operating systems express their art form through their architecture and design."
+        }
+      ]
+    },
+    "p-take-the-screenless-office": {
+      "id": "p-take-the-screenless-office",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Take “The Screenless Office”, an operating system which is an operating system that doesn’t use a screen. Instead it prints everything out."
+        }
+      ]
+    },
+    "image-medium-d00cafad8006120582aef600c5456e52p": {
+      "id": "image-medium-d00cafad8006120582aef600c5456e52p",
+      "type": "image",
+      "asset": "asset-medium-d00cafad8006120582aef600c5456e52",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-this-isnt-useful-really": {
+      "id": "p-this-isnt-useful-really",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "This isn’t useful really, but the experiment is evocative and helps the audience perceive operating systems in a new way."
+        }
+      ]
+    },
+    "p-or-take-the-famousinfamous": {
+      "id": "p-or-take-the-famousinfamous",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Or take the famous/infamous TempleOS, a idiosyncratic operating system designed by it’s creator to be a new Temple of God, as per his schizophrenic delusions."
+        }
+      ]
+    },
+    "image-medium-7e4e53ef56e3a51718dba722dd533cd2p": {
+      "id": "image-medium-7e4e53ef56e3a51718dba722dd533cd2p",
+      "type": "image",
+      "asset": "asset-medium-7e4e53ef56e3a51718dba722dd533cd2",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "image-medium-d9dbceb23fa7548962b5264680e653dep": {
+      "id": "image-medium-d9dbceb23fa7548962b5264680e653dep",
+      "type": "image",
+      "asset": "asset-medium-d9dbceb23fa7548962b5264680e653de",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-templeos-is-not-really": {
+      "id": "p-templeos-is-not-really",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "TempleOS is not really fit for daily use, and yet, despite its creator’s tragic mental struggles, is a feat of coding skill, likened to “"
+        },
+        {
+          "text": "building a skyscraper by yourself.",
+          "href": "https://web.archive.org/web/20201108002150/https://www.columbiagorgenews.com/thedalleschronicle/news/man-killed-by-train-had-tech-following/article_1f03fc0d-c223-5f20-a915-460fce4299f1.html"
+        },
+        {
+          "text": "”"
+        }
+      ]
+    },
+    "p-on-a-slightly-more": {
+      "id": "p-on-a-slightly-more",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "On a slightly more practical note, CollapseOS is an operating system designed to run on extremely low end but common hardware (primarily targeting the ubiquitous z80 chip that powers things like gasoline pumps), so in the event of a full societal collapse it could hypothetically be run on scavenged chips."
+        }
+      ]
+    },
+    "image-medium-f508c90e8618e338d6578f13b09d4c43p": {
+      "id": "image-medium-f508c90e8618e338d6578f13b09d4c43p",
+      "type": "image",
+      "asset": "asset-medium-f508c90e8618e338d6578f13b09d4c43",
+      "caption": [
+        {
+          "text": "source and good article on CollapseOS",
+          "href": "https://hackaday.com/2019/10/26/collapse-os-an-os-for-when-the-unthinkable-happens/"
+        }
+      ],
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-one-reason-why-i": {
+      "id": "p-one-reason-why-i",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "One reason why I think it’s useful to adopt a broad definition of “art” is because it helps show the multiple layers in which skillfullness is applied. One can write a beautiful song, play it well on an instrument, or select it for the perfect moment of a movie scene or DJ mix. A painting can be skillfully drafted, or speak to a cultural or social tradition, or have some conceptual aspect to how it was created or presented. Code can produce aesthetic output, or the code itself can be written artfully, or the design of the code language itself can be an artform."
+        }
+      ]
+    },
+    "p-conceptual-art-as-a": {
+      "id": "p-conceptual-art-as-a",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Conceptual art as a movement helps illustrate this. Conceptual art as a defined movement arose in the 1960s. It’s a movement within art that treats ideas/concepts as the medium of expression. A conceptual art installation might have no material art object at all, and instead rely on a series of instructions to be executed by those hosting or participating in the exhibit."
+        }
+      ]
+    },
+    "p-when-i-was-still": {
+      "id": "p-when-i-was-still",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "When I was still in school for art I was skeptical of conceptual art. It seemed pretentious, unskilled, something people did who didn’t want to dedicate the time necessary to develop a real craft. My view shifted when I experienced a specific art installation. A bunch of people in strange avant garde costumes poured salt in a large contiguous line on the floor. If you stepped over the line, then one of the persons would come up, sweep up the line behind you, and then another would pour more salt around you, putting you again on the exterior of the salt line boundary. I had a realization: oh, it’s like a video game. It’s a system of rules that together form a specific aesthetic experience. One could debate how good that experience is or isn’t. I tend to be more into Meow Wolf than Yoko Ono, but like Pollock mentioned above, the experiments can be valuable for opening our understanding of the potential."
+        }
+      ]
+    },
+    "p-specifically-i-think-of": {
+      "id": "p-specifically-i-think-of",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Specifically I think of Yoko Ono’s “"
+        },
+        {
+          "text": "Ceiling Painting",
+          "href": "https://en.wikipedia.org/wiki/Ceiling_Painting/Yes_Painting"
+        },
+        {
+          "text": "”, in which a ladder is placed in a room, on the ceiling there is a piece of paper that says “yes” and there is a magnifying glass that the participant can use to read the piece of paper from the top of the ladder."
+        }
+      ]
+    },
+    "image-medium-326db1564d9bf9c3c2f87200354c9320p": {
+      "id": "image-medium-326db1564d9bf9c3c2f87200354c9320p",
+      "type": "image",
+      "asset": "asset-medium-326db1564d9bf9c3c2f87200354c9320",
+      "caption": [
+        {
+          "text": "source",
+          "href": "https://www.artsy.net/artwork/yoko-ono-ceiling-painting-yes-painting"
+        }
+      ],
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-the-circle-was-closed": {
+      "id": "p-the-circle-was-closed",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "The circle was closed: if instructions given to a human for a specific experience can be artfully conceived, the same is true of instructions given to a computer. Artfullness isn’t something restricted to galleries, it’s something we apply in all aspects of our lives."
+        }
+      ]
+    },
+    "p-code-can-be-art": {
+      "id": "p-code-can-be-art",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Code can be art. Maybe it’s not the artform you find most enticing (dwitter mostly looks like gibberish to me), but understanding how code can be art is still a valuable expansion of one’s perspective on art."
+        }
+      ]
+    }
+  },
+  "assets": {
+    "asset-medium-f578d78487a9aae7915a8ebe09aabe5f": {
+      "id": "asset-medium-f578d78487a9aae7915a8ebe09aabe5f",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-f578d78487a9aae7915a8ebe09aabe5f.png",
+      "alt": "",
+      "wpId": 677
+    },
+    "asset-medium-6fab39a54b05368d29d55907865542b2": {
+      "id": "asset-medium-6fab39a54b05368d29d55907865542b2",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-6fab39a54b05368d29d55907865542b2.png",
+      "alt": "",
+      "wpId": 678
+    },
+    "asset-medium-be1d239cc0471a88c5aea74bb0f90b8f": {
+      "id": "asset-medium-be1d239cc0471a88c5aea74bb0f90b8f",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-be1d239cc0471a88c5aea74bb0f90b8f.png",
+      "alt": "",
+      "wpId": 679
+    },
+    "asset-medium-5865c87b6e4e1567069e0fef27ed1179": {
+      "id": "asset-medium-5865c87b6e4e1567069e0fef27ed1179",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-5865c87b6e4e1567069e0fef27ed1179.png",
+      "alt": "",
+      "wpId": 680
+    },
+    "asset-medium-fbbd2fdb8f38cdef480e2b25ee6dff2a": {
+      "id": "asset-medium-fbbd2fdb8f38cdef480e2b25ee6dff2a",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-fbbd2fdb8f38cdef480e2b25ee6dff2a.png",
+      "alt": "",
+      "wpId": 681
+    },
+    "asset-medium-7dfebb24c1bb5c3929a70c2c5e80e798": {
+      "id": "asset-medium-7dfebb24c1bb5c3929a70c2c5e80e798",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-7dfebb24c1bb5c3929a70c2c5e80e798.png",
+      "alt": "",
+      "wpId": 682
+    },
+    "asset-medium-744fc8cf98a05d66a1af06c394ea963a": {
+      "id": "asset-medium-744fc8cf98a05d66a1af06c394ea963a",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-744fc8cf98a05d66a1af06c394ea963a.png",
+      "alt": "",
+      "wpId": 683
+    },
+    "asset-medium-79b1b22fc3e2b77ab91c04a98007db56": {
+      "id": "asset-medium-79b1b22fc3e2b77ab91c04a98007db56",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-79b1b22fc3e2b77ab91c04a98007db56.png",
+      "alt": "",
+      "wpId": 684
+    },
+    "asset-medium-dfda5522b42a2c2772ec95841e82e4ac": {
+      "id": "asset-medium-dfda5522b42a2c2772ec95841e82e4ac",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-dfda5522b42a2c2772ec95841e82e4ac.png",
+      "alt": "",
+      "wpId": 685
+    },
+    "asset-medium-ab0198f0d402b2107cd35f71cffd848b": {
+      "id": "asset-medium-ab0198f0d402b2107cd35f71cffd848b",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-ab0198f0d402b2107cd35f71cffd848b.png",
+      "alt": "",
+      "wpId": 686
+    },
+    "asset-medium-383eac6dfadbd7640603234f10790596": {
+      "id": "asset-medium-383eac6dfadbd7640603234f10790596",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-383eac6dfadbd7640603234f10790596.png",
+      "alt": "",
+      "wpId": 687
+    },
+    "asset-medium-d00cafad8006120582aef600c5456e52": {
+      "id": "asset-medium-d00cafad8006120582aef600c5456e52",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-d00cafad8006120582aef600c5456e52.png",
+      "alt": "",
+      "wpId": 688
+    },
+    "asset-medium-7e4e53ef56e3a51718dba722dd533cd2": {
+      "id": "asset-medium-7e4e53ef56e3a51718dba722dd533cd2",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-7e4e53ef56e3a51718dba722dd533cd2.png",
+      "alt": "",
+      "wpId": 689
+    },
+    "asset-medium-d9dbceb23fa7548962b5264680e653de": {
+      "id": "asset-medium-d9dbceb23fa7548962b5264680e653de",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-d9dbceb23fa7548962b5264680e653de.png",
+      "alt": "",
+      "wpId": 690
+    },
+    "asset-medium-f508c90e8618e338d6578f13b09d4c43": {
+      "id": "asset-medium-f508c90e8618e338d6578f13b09d4c43",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-f508c90e8618e338d6578f13b09d4c43.png",
+      "alt": "",
+      "wpId": 691
+    },
+    "asset-medium-326db1564d9bf9c3c2f87200354c9320": {
+      "id": "asset-medium-326db1564d9bf9c3c2f87200354c9320",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-326db1564d9bf9c3c2f87200354c9320.png",
+      "alt": "",
+      "wpId": 692
+    }
+  }
+}

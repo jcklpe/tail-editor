@@ -1,0 +1,950 @@
+{
+  "doc": {
+    "schema": "content-graph/0.1",
+    "id": "post-idolatry-machine-9fa4e2c1ea6f",
+    "kind": "post",
+    "slug": "idolatry-machine-9fa4e2c1ea6f",
+    "title": "Idolatry Machine",
+    "excerpt": "An image series and collaged altarpiece exploring idolatry, abstraction, and the ways image-making can lead us astray, with a look at the generative process behind the work.",
+    "date": "2023-04-20 22:29:56",
+    "featured": "asset-medium-c1d8b5c7d07ea8d80c807cb3a7eff136",
+    "children": [
+      "p-i-recently-premiered-an",
+      "heading-idolatry-machine",
+      "p-eidos-greek-root-word",
+      "p-ive-been-meditating-the",
+      "p-generative-image-neural-networks",
+      "p-my-first-piece-i",
+      "image-medium-c1d8b5c7d07ea8d80c807cb3a7eff136p",
+      "p-all-images-with-their",
+      "p-the-full-prompt-for",
+      "image-medium-c58d3ec2a974d76d2dc96a0946bbfae5p",
+      "p-i-like-tossing-abstract",
+      "p-idolatry-machine-was-a",
+      "p-this-lead-to-the",
+      "gallery-gallery",
+      "p-these-are-vanilla-outputs",
+      "p-the-phrase-is-evocative",
+      "p-throw-in-the-term",
+      "image-medium-5feb42133866ead74473f97d8a56898fp",
+      "p-machine-not-computer-and",
+      "p-theres-something-creepy-and",
+      "quote-whatever-you-now-find",
+      "p-this-alien-quality-plays",
+      "gallery-gallery-2",
+      "p-our-capacity-for-abstraction",
+      "p-latent-space-is-a",
+      "gallery-pareidolia-on-wikipedia",
+      "p-humans-project-our-humanity",
+      "gallery-gallery-3",
+      "p-abstraction-is-a-valuable",
+      "p-moses-said-to-god",
+      "p-god-said-to-moses",
+      "p-later-moses-finds-the",
+      "p-thats-a-dog-ate",
+      "p-the-calf-didnt-appear",
+      "gallery-gallery-4",
+      "p-idolatry-machine-is-an",
+      "p-all-these-above-images",
+      "p-ive-wanted-to-experiment",
+      "image-0ubmtujnytphonwtlgif",
+      "p-control-over-surface-quality",
+      "p-the-altarpiece-is-a",
+      "p-my-primary-reason-for",
+      "image-medium-60eb9d96001d3a7615ca749db6f9543ap",
+      "heading-all-images-are-free",
+      "image-1jq9xddpc0mcufij9vbrwhwgif",
+      "image-1kepg34onsj0ayolxmqs70qgif",
+      "image-1luhoc82wzkeaxnxud8mh-qgif",
+      "image-1ung3gkvep9kmatsmdoev9agif",
+      "p-all-images-are-free",
+      "p-it-cost-me-about"
+    ]
+  },
+  "nodes": {
+    "p-i-recently-premiered-an": {
+      "id": "p-i-recently-premiered-an",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "I recently premiered an image collage and supporting series at an art exhibit and thought it would be good to do a write up about it."
+        }
+      ]
+    },
+    "heading-idolatry-machine": {
+      "id": "heading-idolatry-machine",
+      "type": "heading",
+      "level": 2,
+      "inline": [
+        {
+          "text": "Idolatry Machine"
+        }
+      ]
+    },
+    "p-eidos-greek-root-word": {
+      "id": "p-eidos-greek-root-word",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Eidos",
+          "href": "https://en.wikipedia.org/wiki/Theory_of_forms"
+        },
+        {
+          "text": ", Greek root word for image, idea, ideal, and idol. Idolatry Machine is a conceptual series that reflects on the ways in which our capacity for image making, and abstraction more broadly, can lead us astray."
+        }
+      ]
+    },
+    "p-ive-been-meditating-the": {
+      "id": "p-ive-been-meditating-the",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "I’ve been meditating the past few years on the subject of idolatry and abstraction. This is a big theme in my work, and one of the main reasons why I have been interested in neural networks as a medium for so long. "
+        },
+        {
+          "text": "I highlight the duality of noise and abstraction",
+          "href": "https://artplusmarketing.com/how-artists-can-use-neural-networks-to-make-art-714cdab53953"
+        },
+        {
+          "text": " in my original essay on neural style transfer."
+        }
+      ]
+    },
+    "p-generative-image-neural-networks": {
+      "id": "p-generative-image-neural-networks",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Generative image neural networks are literal “idolatry machines” in that they are image making machines, but more broadly all neural networks are idolatry machines in that they are a compression of reality into simpler forms that we can then manipulate using math. This compression and abstraction of reality is referred to as latent space, and "
+        },
+        {
+          "text": "you can read my post explaining it, for an artist audience here",
+          "href": "https://aslanfrench.medium.com/what-is-latent-space-for-artists-e7d16d39db8d"
+        },
+        {
+          "text": "."
+        }
+      ]
+    },
+    "p-my-first-piece-i": {
+      "id": "p-my-first-piece-i",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "My first piece I created on this idolatry theme was a singular piece called “The Sin of Idolatry”."
+        }
+      ]
+    },
+    "image-medium-c1d8b5c7d07ea8d80c807cb3a7eff136p": {
+      "id": "image-medium-c1d8b5c7d07ea8d80c807cb3a7eff136p",
+      "type": "image",
+      "asset": "asset-medium-c1d8b5c7d07ea8d80c807cb3a7eff136",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-all-images-with-their": {
+      "id": "p-all-images-with-their",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "All images with their full information can be found on "
+        },
+        {
+          "text": "my public Midjourney archive here",
+          "href": "https://www.midjourney.com/app/users/c5dfa62d-93c2-4d16-a8e6-a385946ebda5/"
+        },
+        {
+          "text": "."
+        }
+      ]
+    },
+    "p-the-full-prompt-for": {
+      "id": "p-the-full-prompt-for",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "The full prompt for this was “The sin of idolatry, illuminated manuscript” plus the following still from Zoolander, used as an image prompt."
+        }
+      ]
+    },
+    "image-medium-c58d3ec2a974d76d2dc96a0946bbfae5p": {
+      "id": "image-medium-c58d3ec2a974d76d2dc96a0946bbfae5p",
+      "type": "image",
+      "asset": "asset-medium-c58d3ec2a974d76d2dc96a0946bbfae5",
+      "caption": [
+        {
+          "text": "Haven’t seen Zoolander in forever, but it’s a good flick!"
+        }
+      ],
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-i-like-tossing-abstract": {
+      "id": "p-i-like-tossing-abstract",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "I like tossing abstract phrases to the neural network to see what it comes up with. A lot of people try to force a specific set of outcomes with the neural network, but I take a more generative approach. This is informed by my long running interest in "
+        },
+        {
+          "text": "Algorithmic Art",
+          "href": "https://en.wikipedia.org/wiki/Algorithmic_art"
+        },
+        {
+          "text": ", and specifically the artist Yvral whose work I wrote about in undergrad over a decade ago. I got over some of my views on the generative approach in "
+        },
+        {
+          "text": "my statement of ethos here",
+          "href": "https://aslanfrench.medium.com/an-ai-art-ethos-114c507d3b13"
+        },
+        {
+          "text": "."
+        }
+      ]
+    },
+    "p-idolatry-machine-was-a": {
+      "id": "p-idolatry-machine-was-a",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Idolatry Machine was a phrase that came to mind as a neat juxtaposition. Idolatry is abstract. Machine is concrete, but also abstract in that it is a general category. What do the two together make?"
+        }
+      ]
+    },
+    "p-this-lead-to-the": {
+      "id": "p-this-lead-to-the",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "This lead to the Idolatry Machine series:"
+        }
+      ]
+    },
+    "image-medium-ced3bc5c055d8e413edc457b3d91ee59p": {
+      "id": "image-medium-ced3bc5c055d8e413edc457b3d91ee59p",
+      "type": "image",
+      "asset": "asset-medium-ced3bc5c055d8e413edc457b3d91ee59",
+      "style": {
+        "sizeSlug": "large"
+      },
+      "parent": "gallery-gallery"
+    },
+    "image-medium-fccf3549dd90318cabfcbed3d9e1bd52p": {
+      "id": "image-medium-fccf3549dd90318cabfcbed3d9e1bd52p",
+      "type": "image",
+      "asset": "asset-medium-fccf3549dd90318cabfcbed3d9e1bd52",
+      "parent": "gallery-gallery"
+    },
+    "image-medium-8c00b9e7d862ace511a7444fb9d8e061p": {
+      "id": "image-medium-8c00b9e7d862ace511a7444fb9d8e061p",
+      "type": "image",
+      "asset": "asset-medium-8c00b9e7d862ace511a7444fb9d8e061",
+      "parent": "gallery-gallery"
+    },
+    "image-medium-7f79b505b6210f67badccadf5c2c802ap": {
+      "id": "image-medium-7f79b505b6210f67badccadf5c2c802ap",
+      "type": "image",
+      "asset": "asset-medium-7f79b505b6210f67badccadf5c2c802a",
+      "parent": "gallery-gallery"
+    },
+    "gallery-gallery": {
+      "id": "gallery-gallery",
+      "type": "gallery",
+      "style": {
+        "columns": 2,
+        "imageCrop": false,
+        "linkTo": "none"
+      },
+      "children": [
+        "image-medium-ced3bc5c055d8e413edc457b3d91ee59p",
+        "image-medium-fccf3549dd90318cabfcbed3d9e1bd52p",
+        "image-medium-8c00b9e7d862ace511a7444fb9d8e061p",
+        "image-medium-7f79b505b6210f67badccadf5c2c802ap"
+      ]
+    },
+    "p-these-are-vanilla-outputs": {
+      "id": "p-these-are-vanilla-outputs",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "These are vanilla outputs, just the text prompt “Idolatry Machine, illuminated manuscript”."
+        }
+      ]
+    },
+    "p-the-phrase-is-evocative": {
+      "id": "p-the-phrase-is-evocative",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "The phrase is evocative and ripe for variation."
+        }
+      ]
+    },
+    "p-throw-in-the-term": {
+      "id": "p-throw-in-the-term",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Throw in the term “risograph”, a specific brand of digital duplicators manufactured by the Riso Kagku Corporation in the 80s, and you get this:"
+        }
+      ]
+    },
+    "image-medium-5feb42133866ead74473f97d8a56898fp": {
+      "id": "image-medium-5feb42133866ead74473f97d8a56898fp",
+      "type": "image",
+      "asset": "asset-medium-5feb42133866ead74473f97d8a56898f",
+      "style": {
+        "width": "412px",
+        "height": "auto",
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-machine-not-computer-and": {
+      "id": "p-machine-not-computer-and",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Machine, not computer, and yet it’s interesting how computer-like so many of these images end up being. Is the neural network picking up on the image etymology of the word “idolatry” and giving a screen? Or is that an emergent property of idolatry and machines generally speaking? Can’t really tell, it’s a bit of a mystery."
+        }
+      ]
+    },
+    "p-theres-something-creepy-and": {
+      "id": "p-theres-something-creepy-and",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "There’s something creepy and alien about these neural network images, especially with the earlier models. This semantically porous abstraction is part of what I find compelling about neural networks as image making tools. To quote that one famous Brian Eno bit:"
+        }
+      ]
+    },
+    "p-whatever-you-now-find": {
+      "id": "p-whatever-you-now-find",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "“Whatever you now find weird, ugly, uncomfortable and nasty about a new medium will surely become its signature. CD distortion, the jitteriness of digital video, the crap sound of 8-bit — all of these will be cherished and emulated as soon as they can be avoided. It’s the sound of failure: so much modern art is the sound of things going out of control, of a medium pushing to its limits and breaking apart. The distorted guitar sound is the sound of something too loud for the medium supposed to carry it. The blues singer with the cracked voice is the sound of an emotional cry too powerful for the throat that releases it. The excitement of grainy film, of bleached-out black and white, is the excitement of witnessing events too momentous for the medium assigned to record them.”"
+        }
+      ],
+      "parent": "quote-whatever-you-now-find"
+    },
+    "p----brian-eno-a": {
+      "id": "p----brian-eno-a",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "-- Brian Eno "
+        },
+        {
+          "text": "A Year With Swollen Appendices",
+          "marks": [
+            "strong",
+            "em"
+          ]
+        }
+      ],
+      "parent": "quote-whatever-you-now-find"
+    },
+    "quote-whatever-you-now-find": {
+      "id": "quote-whatever-you-now-find",
+      "type": "quote",
+      "children": [
+        "p-whatever-you-now-find",
+        "p----brian-eno-a"
+      ]
+    },
+    "p-this-alien-quality-plays": {
+      "id": "p-this-alien-quality-plays",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "This alien quality plays into the ambiguity of the idolatry theme. It brings attention to the fact that these images are not “real”, they are dreamlike, inhuman, or post-human, products of collected subjectivities into an inscrutable "
+        },
+        {
+          "text": "intersubjective",
+          "href": "https://en.wikipedia.org/wiki/Intersubjectivity"
+        },
+        {
+          "text": " artifice. They are the product of human belief, shared constructions that offer a window into our culture. They are made in our image, and are reflections of us."
+        }
+      ]
+    },
+    "image-medium-b58c39fddea59d36aa8f2acbb73e9612p": {
+      "id": "image-medium-b58c39fddea59d36aa8f2acbb73e9612p",
+      "type": "image",
+      "asset": "asset-medium-b58c39fddea59d36aa8f2acbb73e9612",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "none"
+      },
+      "parent": "gallery-gallery-2"
+    },
+    "image-medium-0676a2e8d19498c93df138bd67a8d8e6p": {
+      "id": "image-medium-0676a2e8d19498c93df138bd67a8d8e6p",
+      "type": "image",
+      "asset": "asset-medium-0676a2e8d19498c93df138bd67a8d8e6",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "none"
+      },
+      "parent": "gallery-gallery-2"
+    },
+    "gallery-gallery-2": {
+      "id": "gallery-gallery-2",
+      "type": "gallery",
+      "style": {
+        "linkTo": "none",
+        "layout": {
+          "type": "flex",
+          "flexWrap": null
+        }
+      },
+      "children": [
+        "image-medium-b58c39fddea59d36aa8f2acbb73e9612p",
+        "image-medium-0676a2e8d19498c93df138bd67a8d8e6p"
+      ]
+    },
+    "p-our-capacity-for-abstraction": {
+      "id": "p-our-capacity-for-abstraction",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Our capacity for abstraction is powerful. Without it language would be impossible. Subjectivity would not be possible. The totality of the world is too large for any single mind to hold. We necessarily reduce the totality of reality to simpler forms in order to manipulate it and put it to our own uses."
+        }
+      ]
+    },
+    "p-latent-space-is-a": {
+      "id": "p-latent-space-is-a",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Latent space is a mathematical way to reduce vast information into relevant features. Who defines relevance? If you are a human then "
+        },
+        {
+          "text": "you might see faces where there are none",
+          "href": "https://en.wikipedia.org/wiki/Pareidolia"
+        },
+        {
+          "text": "."
+        }
+      ]
+    },
+    "image-medium-70ba77d6cd3d144887201a21fd170e55p": {
+      "id": "image-medium-70ba77d6cd3d144887201a21fd170e55p",
+      "type": "image",
+      "asset": "asset-medium-70ba77d6cd3d144887201a21fd170e55",
+      "caption": [
+        {
+          "text": "Pareidolia on Wikipedia",
+          "href": "https://en.wikipedia.org/wiki/Pareidolia#/media/File:107-2-D1_-_Danish_electrical_plugs_-_Studio_2011_(cropped).jpg"
+        }
+      ],
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "none"
+      },
+      "parent": "gallery-pareidolia-on-wikipedia"
+    },
+    "image-medium-e05440510ce04b628101d2ff6a63a5e2p": {
+      "id": "image-medium-e05440510ce04b628101d2ff6a63a5e2p",
+      "type": "image",
+      "asset": "asset-medium-e05440510ce04b628101d2ff6a63a5e2",
+      "caption": [
+        {
+          "text": "Pareidolia on Reddit",
+          "href": "https://old.reddit.com/r/Pareidolia/comments/1ztnxl/cloud_face_video_in_comments/"
+        }
+      ],
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "none"
+      },
+      "parent": "gallery-pareidolia-on-wikipedia"
+    },
+    "gallery-pareidolia-on-wikipedia": {
+      "id": "gallery-pareidolia-on-wikipedia",
+      "type": "gallery",
+      "style": {
+        "linkTo": "none",
+        "layout": {
+          "type": "flex",
+          "flexWrap": null
+        }
+      },
+      "children": [
+        "image-medium-70ba77d6cd3d144887201a21fd170e55p",
+        "image-medium-e05440510ce04b628101d2ff6a63a5e2p"
+      ]
+    },
+    "p-humans-project-our-humanity": {
+      "id": "p-humans-project-our-humanity",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Humans project our humanity into the world around us. "
+        },
+        {
+          "text": "If I were a bat",
+          "href": "https://en.wikipedia.org/wiki/What_Is_It_Like_to_Be_a_Bat%3F"
+        },
+        {
+          "text": ", I would experience the world completely differently. All sheep look the same to humans, but sheep know other sheep quite well."
+        }
+      ]
+    },
+    "image-medium-ff05a6820f12e1ad05fa194772c35181p": {
+      "id": "image-medium-ff05a6820f12e1ad05fa194772c35181p",
+      "type": "image",
+      "asset": "asset-medium-ff05a6820f12e1ad05fa194772c35181",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "none"
+      },
+      "parent": "gallery-gallery-3"
+    },
+    "image-medium-ecb4fbd3a63c35e23fbf5bedb6d1015dp": {
+      "id": "image-medium-ecb4fbd3a63c35e23fbf5bedb6d1015dp",
+      "type": "image",
+      "asset": "asset-medium-ecb4fbd3a63c35e23fbf5bedb6d1015d",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "none"
+      },
+      "parent": "gallery-gallery-3"
+    },
+    "gallery-gallery-3": {
+      "id": "gallery-gallery-3",
+      "type": "gallery",
+      "style": {
+        "linkTo": "none",
+        "layout": {
+          "type": "flex",
+          "flexWrap": null
+        }
+      },
+      "children": [
+        "image-medium-ff05a6820f12e1ad05fa194772c35181p",
+        "image-medium-ecb4fbd3a63c35e23fbf5bedb6d1015dp"
+      ]
+    },
+    "p-abstraction-is-a-valuable": {
+      "id": "p-abstraction-is-a-valuable",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Abstraction is a valuable tool but it is also deceptive and can leave us astray."
+        }
+      ]
+    },
+    "p-moses-said-to-god": {
+      "id": "p-moses-said-to-god",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "“Moses said to God, “If I go to the Israelites and tell them, ‘The God of your fathers has sent me to you,’ and they ask me, ‘What is his name?’ — what should I say to them?”"
+        }
+      ]
+    },
+    "p-god-said-to-moses": {
+      "id": "p-god-said-to-moses",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "God said to Moses, “I am that I am.” ” — excerpt from Exodus 3, "
+        },
+        {
+          "text": "NET translation",
+          "href": "https://netbible.org/bible/Exodus+3#"
+        }
+      ]
+    },
+    "p-later-moses-finds-the": {
+      "id": "p-later-moses-finds-the",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Later Moses finds the Israelites worshiping a golden calf of their own making. When confronted, Aaron, brother of Moses says “So I said to them, ‘Whoever has gold, break it off.’ So they gave it to me, and I threw it into the fire, and this calf came out.” — excerpt Exodus 32, "
+        },
+        {
+          "text": "NET translation",
+          "href": "https://netbible.org/bible/Exodus+32"
+        },
+        {
+          "text": "."
+        }
+      ]
+    },
+    "p-thats-a-dog-ate": {
+      "id": "p-thats-a-dog-ate",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "That’s a “dog ate my homework” level excuse. It just came out of the fire, all on its own! We threw a bunch of data in and look what came out!"
+        }
+      ]
+    },
+    "p-the-calf-didnt-appear": {
+      "id": "p-the-calf-didnt-appear",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "The calf didn’t appear from nowhere. It’s a human creation, and so are these neural network models."
+        }
+      ]
+    },
+    "image-medium-a05525b8ecf0670c00c30d836e871e54p": {
+      "id": "image-medium-a05525b8ecf0670c00c30d836e871e54p",
+      "type": "image",
+      "asset": "asset-medium-a05525b8ecf0670c00c30d836e871e54",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "none"
+      },
+      "parent": "gallery-gallery-4"
+    },
+    "image-medium-edc27eaff7df9bd3ea7a8c8f7da9dbc9p": {
+      "id": "image-medium-edc27eaff7df9bd3ea7a8c8f7da9dbc9p",
+      "type": "image",
+      "asset": "asset-medium-edc27eaff7df9bd3ea7a8c8f7da9dbc9",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      },
+      "parent": "gallery-gallery-4"
+    },
+    "image-medium-6f54ea42c91121faa8a3692fda7e6234p": {
+      "id": "image-medium-6f54ea42c91121faa8a3692fda7e6234p",
+      "type": "image",
+      "asset": "asset-medium-6f54ea42c91121faa8a3692fda7e6234",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "none"
+      },
+      "parent": "gallery-gallery-4"
+    },
+    "gallery-gallery-4": {
+      "id": "gallery-gallery-4",
+      "type": "gallery",
+      "style": {
+        "linkTo": "none",
+        "align": "wide",
+        "layout": {
+          "type": "flex",
+          "flexWrap": null
+        }
+      },
+      "children": [
+        "image-medium-a05525b8ecf0670c00c30d836e871e54p",
+        "image-medium-edc27eaff7df9bd3ea7a8c8f7da9dbc9p",
+        "image-medium-6f54ea42c91121faa8a3692fda7e6234p"
+      ]
+    },
+    "p-idolatry-machine-is-an": {
+      "id": "p-idolatry-machine-is-an",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Idolatry Machine is an ongoing series, but when I was recently asked to exhibit at a show I decided to push things further."
+        }
+      ]
+    },
+    "p-all-these-above-images": {
+      "id": "p-all-these-above-images",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "All these above images were created using Midjourney, text to image, with no editing other than upscaling for print. I decided to also make a special piece for this exhibit which leads to the Idolatry Machine: Altarpiece."
+        }
+      ]
+    },
+    "p-ive-wanted-to-experiment": {
+      "id": "p-ive-wanted-to-experiment",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "I’ve wanted to experiment with "
+        },
+        {
+          "text": "photobashing",
+          "href": "https://www.artlex.com/blog/what-is-photobashing/"
+        },
+        {
+          "text": " techniques and neural networks for a while. I created layered “"
+        },
+        {
+          "text": "fusion",
+          "href": "https://artplusmarketing.com/how-artists-can-use-neural-networks-to-make-art-714cdab53953"
+        },
+        {
+          "text": "” paintings with style transfer models in the past. This was a different thing though."
+        }
+      ]
+    },
+    "image-0ubmtujnytphonwtlgif": {
+      "id": "image-0ubmtujnytphonwtlgif",
+      "type": "image",
+      "asset": "asset-0ubmtujnytphonwtl",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-control-over-surface-quality": {
+      "id": "p-control-over-surface-quality",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Control over surface quality, lighting, general color scheme etc is looser, and prone to strange unexpected outcomes (this is part of their appeal to me). But getting that to mesh harder."
+        }
+      ]
+    },
+    "p-the-altarpiece-is-a": {
+      "id": "p-the-altarpiece-is-a",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "The "
+        },
+        {
+          "text": "altarpiece",
+          "href": "https://en.wikipedia.org/wiki/Altarpiece"
+        },
+        {
+          "text": " is a formal medium that arose in western Christian Medieval Churches. These were functional works of art that served a non-commercial religious and cultural purpose. Craftspeople who painted altarpieces were regarded in the same fashion as the carpenters who built the altar itself. This lack of distinction between “fine” and “low”, or “mechanical”, or “commercial” art/craft is expounded on in more detail by Larry Shiner in his art history book “"
+        },
+        {
+          "text": "The Invention of Art",
+          "href": "https://en.wikipedia.org/wiki/The_Invention_of_Art"
+        },
+        {
+          "text": "”."
+        }
+      ]
+    },
+    "p-my-primary-reason-for": {
+      "id": "p-my-primary-reason-for",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "My primary reason for choosing an altarpiece as the subject of this collage was practical. It lent itself to the form of the medium. Altarpieces are paneled, and often compositions of multiple smaller semi-self-contained elements together. This works well with the Idolatry Machine themes, but also works well with the intended formal mission of collaging multiple text-to-image generated outputs together."
+        }
+      ]
+    },
+    "image-medium-60eb9d96001d3a7615ca749db6f9543ap": {
+      "id": "image-medium-60eb9d96001d3a7615ca749db6f9543ap",
+      "type": "image",
+      "asset": "asset-medium-60eb9d96001d3a7615ca749db6f9543a",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none",
+        "align": "full"
+      }
+    },
+    "heading-all-images-are-free": {
+      "id": "heading-all-images-are-free",
+      "type": "heading",
+      "level": 2,
+      "inline": [
+        {
+          "text": "ALL IMAGES ARE FREE"
+        }
+      ]
+    },
+    "image-1jq9xddpc0mcufij9vbrwhwgif": {
+      "id": "image-1jq9xddpc0mcufij9vbrwhwgif",
+      "type": "image",
+      "asset": "asset-1jq9xddpc0mcufij9vbrwhw",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "image-1kepg34onsj0ayolxmqs70qgif": {
+      "id": "image-1kepg34onsj0ayolxmqs70qgif",
+      "type": "image",
+      "asset": "asset-1kepg34onsj0ayolxmqs70q",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "image-1luhoc82wzkeaxnxud8mh-qgif": {
+      "id": "image-1luhoc82wzkeaxnxud8mh-qgif",
+      "type": "image",
+      "asset": "asset-1luhoc82wzkeaxnxud8mh-q",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "image-1ung3gkvep9kmatsmdoev9agif": {
+      "id": "image-1ung3gkvep9kmatsmdoev9agif",
+      "type": "image",
+      "asset": "asset-1ung3gkvep9kmatsmdoev9a",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-all-images-are-free": {
+      "id": "p-all-images-are-free",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "All images are free. As stated in my ethos statement, I do not sell images/idols. You can download all the images in this article at full resolution here: "
+        },
+        {
+          "text": "https://cloud.aslanfrench.work/s/free-images",
+          "href": "https://cloud.aslanfrench.work/s/free-images"
+        }
+      ]
+    },
+    "p-it-cost-me-about": {
+      "id": "p-it-cost-me-about",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "It cost me about 70 bucks to get the altar piece printed at Office Depot, 2 24x36 inches."
+        }
+      ]
+    }
+  },
+  "assets": {
+    "asset-medium-c1d8b5c7d07ea8d80c807cb3a7eff136": {
+      "id": "asset-medium-c1d8b5c7d07ea8d80c807cb3a7eff136",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-c1d8b5c7d07ea8d80c807cb3a7eff136.png",
+      "alt": "",
+      "wpId": 712
+    },
+    "asset-medium-c58d3ec2a974d76d2dc96a0946bbfae5": {
+      "id": "asset-medium-c58d3ec2a974d76d2dc96a0946bbfae5",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-c58d3ec2a974d76d2dc96a0946bbfae5.png",
+      "alt": "",
+      "wpId": 713
+    },
+    "asset-medium-ced3bc5c055d8e413edc457b3d91ee59": {
+      "id": "asset-medium-ced3bc5c055d8e413edc457b3d91ee59",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-ced3bc5c055d8e413edc457b3d91ee59.png",
+      "alt": "",
+      "wpId": 716
+    },
+    "asset-medium-fccf3549dd90318cabfcbed3d9e1bd52": {
+      "id": "asset-medium-fccf3549dd90318cabfcbed3d9e1bd52",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-fccf3549dd90318cabfcbed3d9e1bd52.png",
+      "alt": "",
+      "wpId": 714
+    },
+    "asset-medium-8c00b9e7d862ace511a7444fb9d8e061": {
+      "id": "asset-medium-8c00b9e7d862ace511a7444fb9d8e061",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-8c00b9e7d862ace511a7444fb9d8e061.png",
+      "alt": "",
+      "wpId": 715
+    },
+    "asset-medium-7f79b505b6210f67badccadf5c2c802a": {
+      "id": "asset-medium-7f79b505b6210f67badccadf5c2c802a",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-7f79b505b6210f67badccadf5c2c802a.png",
+      "alt": "",
+      "wpId": 717
+    },
+    "asset-medium-5feb42133866ead74473f97d8a56898f": {
+      "id": "asset-medium-5feb42133866ead74473f97d8a56898f",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-5feb42133866ead74473f97d8a56898f.png",
+      "alt": "",
+      "wpId": 718
+    },
+    "asset-medium-b58c39fddea59d36aa8f2acbb73e9612": {
+      "id": "asset-medium-b58c39fddea59d36aa8f2acbb73e9612",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-b58c39fddea59d36aa8f2acbb73e9612.png",
+      "alt": "",
+      "wpId": 719
+    },
+    "asset-medium-0676a2e8d19498c93df138bd67a8d8e6": {
+      "id": "asset-medium-0676a2e8d19498c93df138bd67a8d8e6",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-0676a2e8d19498c93df138bd67a8d8e6.png",
+      "alt": "",
+      "wpId": 720
+    },
+    "asset-medium-70ba77d6cd3d144887201a21fd170e55": {
+      "id": "asset-medium-70ba77d6cd3d144887201a21fd170e55",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-70ba77d6cd3d144887201a21fd170e55.png",
+      "alt": "",
+      "wpId": 721
+    },
+    "asset-medium-e05440510ce04b628101d2ff6a63a5e2": {
+      "id": "asset-medium-e05440510ce04b628101d2ff6a63a5e2",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-e05440510ce04b628101d2ff6a63a5e2.png",
+      "alt": "",
+      "wpId": 722
+    },
+    "asset-medium-ff05a6820f12e1ad05fa194772c35181": {
+      "id": "asset-medium-ff05a6820f12e1ad05fa194772c35181",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-ff05a6820f12e1ad05fa194772c35181.png",
+      "alt": "",
+      "wpId": 723
+    },
+    "asset-medium-ecb4fbd3a63c35e23fbf5bedb6d1015d": {
+      "id": "asset-medium-ecb4fbd3a63c35e23fbf5bedb6d1015d",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-ecb4fbd3a63c35e23fbf5bedb6d1015d.png",
+      "alt": "",
+      "wpId": 724
+    },
+    "asset-medium-a05525b8ecf0670c00c30d836e871e54": {
+      "id": "asset-medium-a05525b8ecf0670c00c30d836e871e54",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-a05525b8ecf0670c00c30d836e871e54.png",
+      "alt": "",
+      "wpId": 725
+    },
+    "asset-medium-edc27eaff7df9bd3ea7a8c8f7da9dbc9": {
+      "id": "asset-medium-edc27eaff7df9bd3ea7a8c8f7da9dbc9",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-edc27eaff7df9bd3ea7a8c8f7da9dbc9.png",
+      "alt": "",
+      "wpId": 727
+    },
+    "asset-medium-6f54ea42c91121faa8a3692fda7e6234": {
+      "id": "asset-medium-6f54ea42c91121faa8a3692fda7e6234",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-6f54ea42c91121faa8a3692fda7e6234.png",
+      "alt": "",
+      "wpId": 726
+    },
+    "asset-0ubmtujnytphonwtl": {
+      "id": "asset-0ubmtujnytphonwtl",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/0uBmTUjnYtpHoNWTL.gif",
+      "alt": "",
+      "wpId": 619
+    },
+    "asset-medium-60eb9d96001d3a7615ca749db6f9543a": {
+      "id": "asset-medium-60eb9d96001d3a7615ca749db6f9543a",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/04/medium-60eb9d96001d3a7615ca749db6f9543a.png",
+      "alt": "",
+      "wpId": 728
+    },
+    "asset-1jq9xddpc0mcufij9vbrwhw": {
+      "id": "asset-1jq9xddpc0mcufij9vbrwhw",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/1JQ9xDdPC0mcUfIj9VbRWhw.gif",
+      "alt": "",
+      "wpId": 620
+    },
+    "asset-1kepg34onsj0ayolxmqs70q": {
+      "id": "asset-1kepg34onsj0ayolxmqs70q",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/1KepG34oNsj0AYOlxMQS70Q.gif",
+      "alt": "",
+      "wpId": 621
+    },
+    "asset-1luhoc82wzkeaxnxud8mh-q": {
+      "id": "asset-1luhoc82wzkeaxnxud8mh-q",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/1LUHoc82WzkeaxnxuD8Mh_Q.gif",
+      "alt": "",
+      "wpId": 622
+    },
+    "asset-1ung3gkvep9kmatsmdoev9a": {
+      "id": "asset-1ung3gkvep9kmatsmdoev9a",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/1UNg3gkvep9kmAtSMdoeV9A.gif",
+      "alt": "",
+      "wpId": 623
+    }
+  }
+}

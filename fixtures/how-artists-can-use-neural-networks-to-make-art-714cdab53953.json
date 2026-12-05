@@ -1,0 +1,675 @@
+{
+  "doc": {
+    "schema": "content-graph/0.1",
+    "id": "post-how-artists-can-use-neural-networks-to-make-art-714cdab53953",
+    "kind": "post",
+    "slug": "how-artists-can-use-neural-networks-to-make-art-714cdab53953",
+    "title": "How Artists Can Use Neural Networks to Make Art",
+    "excerpt": "An introduction to neural style transfer for artists, showing how generated imagery can become raw material for layered digital paintings rather than a finished result.",
+    "date": "2017-03-07 17:20:50",
+    "featured": "asset-medium-0-jhr-xxplzt43w1fg",
+    "children": [
+      "p-this-is-the-first",
+      "p-lets-start-with-the",
+      "p-heres-a-good-video",
+      "embed-youtube",
+      "p-also-a-shoutout-to",
+      "p-one-of-the-human",
+      "image-medium-0-jhr-xxplzt43w1fgpng",
+      "p-essentially-what-deep-style",
+      "image-medium-0-3mtkuk6qffo8ja7rpng",
+      "p-httpsresearchgoogleblogcom201506inceptio",
+      "p-deep-style-isnt-just",
+      "p-i-will-admit-that",
+      "embed-youtube-2",
+      "p-so-deep-style-can",
+      "p-httpsgithubcomjcjohnsonneural-style",
+      "p-im-not-a-computer",
+      "image-one-of-the-portraits",
+      "p-first-a-couple-of",
+      "p-content-image-this-is",
+      "p-style-image-this-is",
+      "p-the-possibilities-left-to",
+      "p-basics-of-the-technique",
+      "image-one-of-the-portraits-2",
+      "p-this-neural-fusion-technique",
+      "p-people-have-come-up",
+      "image-another-portrait-for-a",
+      "p-with-the-neural-fusion",
+      "p-a-friend-of-mine",
+      "image-medium-0-7s1tymf84lyzezycjpg",
+      "p-httpneeslowtumblrcomimage155254678031",
+      "p-there-are-lots-of",
+      "image-medium-1-whh8-no-y-nbju2mpmljhajpg",
+      "p-real-life-is-naturally",
+      "p-un-noisey-rendering-style-might",
+      "image-medium-0-7dest1x5l0t-iymkpng",
+      "p-the-process-of-running",
+      "p-specificity-is-in-some",
+      "image-medium-1-tgbshkt7uoybaxxnhp4huwjpg",
+      "p-the-places-that-the",
+      "p-theres-more-i-could",
+      "p-heres-a-bonus-gif",
+      "image-medium-0-y3ndtd9vbqggocfngif",
+      "p-below-are-some-more",
+      "image-medium-1-0pbourytz90ixrcyblgcba-scaledjp",
+      "image-medium-1-wesw3sdehsg4m-tlyu5pfajpg",
+      "image-medium-1-lwolov7dszgkyfig1-aedqjpg",
+      "image-medium-1-sa4k7kguwbru1dd2-7htfwjpg",
+      "image-medium-1--7ztvsaf1f1lugtdaykrlajpg",
+      "image-medium-1-ewhxorebv3stgdsk58gsiqjpg"
+    ]
+  },
+  "nodes": {
+    "p-this-is-the-first": {
+      "id": "p-this-is-the-first",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "This is the first in (hopefully) a series of articles explaining how artists can use neural networks like DeepStyle to make art."
+        }
+      ]
+    },
+    "p-lets-start-with-the": {
+      "id": "p-lets-start-with-the",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Let’s start with the basics. What are neural networks? Neural networks are a computational approach to solving problems that is modeled off the structure of the human brain. Rather than taking an input and giving a single output, (x+y=z) they take in a large set of inputs and run those inputs through a large set of nodes/neurons that transform those inputs and give a single output (a,b,c,d, e, is output as “Cabde). You throw a bunch of data through the nodes and you’re not going to get a very coherent output. This is how neural networks are different than traditional computing. They learn from their mistakes. You throw in data, you get out junk. You tell the computer that it’s output is warmer or colder, and then it tries again. It does this millions of times until it gets a balance of nodes that gives a rough approximation of a “correct”answer. This is super useful for the kinds of tasks that humans have usually excelled out while computers have not. Things like categorization, object recognition, speech recognition, or more “intuitive” guesswork."
+        }
+      ]
+    },
+    "p-heres-a-good-video": {
+      "id": "p-heres-a-good-video",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Here’s a good video explaining the subject:"
+        }
+      ]
+    },
+    "embed-youtube": {
+      "id": "embed-youtube",
+      "type": "embed",
+      "url": "http://www.youtube.com/watch?v=bxe2T-V8XRs",
+      "provider": "youtube",
+      "kind": "video",
+      "style": {
+        "responsive": true
+      }
+    },
+    "p-also-a-shoutout-to": {
+      "id": "p-also-a-shoutout-to",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Also a shoutout to @stephencwelch for such a great video explaining the subject."
+        }
+      ]
+    },
+    "p-one-of-the-human": {
+      "id": "p-one-of-the-human",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "One of the “human” things that neural networks are making progress in is art. Let me introduce you to DeepStyle:"
+        }
+      ]
+    },
+    "image-medium-0-jhr-xxplzt43w1fgpng": {
+      "id": "image-medium-0-jhr-xxplzt43w1fgpng",
+      "type": "image",
+      "asset": "asset-medium-0-jhr-xxplzt43w1fg",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-essentially-what-deep-style": {
+      "id": "p-essentially-what-deep-style",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Essentially what Deep Style does it has been trained to recognize objects and texture. You give it a photo, and you give it a painting, and it makes the photo look like it was painted in the style of the painting. You’ve probably seen the apps in the App Store that use this technology, calling the different painting effects “filters”. This process is very similar to a google project called “Deep Dream” which you can read about here:"
+        }
+      ]
+    },
+    "image-medium-0-3mtkuk6qffo8ja7rpng": {
+      "id": "image-medium-0-3mtkuk6qffo8ja7rpng",
+      "type": "image",
+      "asset": "asset-medium-0-3mtkuk6qffo8ja7r",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-httpsresearchgoogleblogcom201506inceptio": {
+      "id": "p-httpsresearchgoogleblogcom201506inceptio",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "https://research.googleblog.com/2015/06/inceptionism-going-deeper-into-neural.html",
+          "href": "https://research.googleblog.com/2015/06/inceptionism-going-deeper-into-neural.html"
+        }
+      ]
+    },
+    "p-deep-style-isnt-just": {
+      "id": "p-deep-style-isnt-just",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Deep Style isn’t just a photoshop. It’s a lot more intelligent than that, but like Photoshop it should be looked at as a tool for artists. The development of art is intrinsically linked to the development of technology. Impressionism came out of new scientific discoveries in optics. The invention of amplified electric instruments lead to rock’n’roll.Technology creates and defines the canvas, but we have to decide what to put on there."
+        }
+      ]
+    },
+    "p-i-will-admit-that": {
+      "id": "p-i-will-admit-that",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "I will admit that having been trained in a traditional oil painting fine arts tradition kind of has given me a certain amount of leeriness towards “cheating”. As I’ve gotten older though I learned about the long history of “mechanical reproduction” in art. Going back to things like the camera obscura, all the way to modern “photobashing” people have been finding ways to “cheat” and produce work faster and more accurately. Ever seen those super impressive videos on YouTube where people draw those ultra realistic portraits just by drawing across the board? That’s actually a mechanical reproduction technique not unlike tracing. For the longest time I couldn’t figure out how people could just move their hand linearly across the board filling in the details like a printer, but that’s actually part of the trickery of the time lapse."
+        }
+      ]
+    },
+    "embed-youtube-2": {
+      "id": "embed-youtube-2",
+      "type": "embed",
+      "url": "http://www.youtube.com/watch?v=3vRiEW8aPs4",
+      "provider": "youtube",
+      "kind": "video",
+      "style": {
+        "responsive": true
+      }
+    },
+    "p-so-deep-style-can": {
+      "id": "p-so-deep-style-can",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "So Deep Style can be used as a tool, like any other artistic tool. I wanted more flexibility than downloading an App with presets would give me, so I partitioned my computer hard drive, and installed Linux to run the neural network. You can download an implementation of the neural network on GitHub here:"
+        }
+      ]
+    },
+    "p-httpsgithubcomjcjohnsonneural-style": {
+      "id": "p-httpsgithubcomjcjohnsonneural-style",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "https://github.com/jcjohnson/neural-style",
+          "href": "https://github.com/jcjohnson/neural-style"
+        }
+      ]
+    },
+    "p-im-not-a-computer": {
+      "id": "p-im-not-a-computer",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "I’m not a computer scientist. I’m an just an artist who finds tech interesting. Right now, neural networks are so niche that they’re mostly only used and understood by Silicon Valley engineers and computer science academics. I think the basic concept of a neural network is actually quite intuitive, it’s modeled after our own brain structure after all, but despite the intuitiveness of it, it still has a bit of a barrier to entry for non-technically inclined people. I hope by sharing my experiences and knowledge that I will help other artists understand neural networks and find cool ways to implement them in their own workflow."
+        }
+      ]
+    },
+    "image-one-of-the-portraits": {
+      "id": "image-one-of-the-portraits",
+      "type": "image",
+      "asset": "asset-medium-1-ve3b3g-h14b-ytt4ckxzpa",
+      "caption": [
+        {
+          "text": "One of the portraits I made for a friend"
+        }
+      ],
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-first-a-couple-of": {
+      "id": "p-first-a-couple-of",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "First a couple of terms:"
+        }
+      ]
+    },
+    "p-content-image-this-is": {
+      "id": "p-content-image-this-is",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Content image",
+          "marks": [
+            "strong"
+          ]
+        },
+        {
+          "text": ": This is the photo you want to transform. If I were trying to make a dog look like it had been painted by Monet, the dog would be the content image."
+        }
+      ]
+    },
+    "p-style-image-this-is": {
+      "id": "p-style-image-this-is",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Style image:",
+          "marks": [
+            "strong"
+          ]
+        },
+        {
+          "text": " This is the image you are deriving the style from. So in the case of the previous example, Monet would be the style image."
+        }
+      ]
+    },
+    "p-the-possibilities-left-to": {
+      "id": "p-the-possibilities-left-to",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "The possibilities left to experiment with neural networks, even just Deep Style itself are massive, but I’ll focus on one particular set of techniques I’ve been experimenting with. I call these paintings “neural fusion paintings”"
+        }
+      ]
+    },
+    "p-basics-of-the-technique": {
+      "id": "p-basics-of-the-technique",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Basics of the technique: ",
+          "marks": [
+            "strong"
+          ]
+        },
+        {
+          "text": "I run an image through a neural network under a bunch of different parameters, and using different source style images. Sometimes from the same artist, sometimes multiple artists. Then I layer those styled images over the original photo and use a layer Mask in Photoshop to selectively reveal and hide different parts of the style images. Then I have a final layer where I touch up some of the details and blend different parts of the image."
+        }
+      ]
+    },
+    "image-one-of-the-portraits-2": {
+      "id": "image-one-of-the-portraits-2",
+      "type": "image",
+      "asset": "asset-medium-1-eqdhyotvqpgozrwrx2rhxa",
+      "caption": [
+        {
+          "text": "One of the portraits I made for a friend (Check out his game BattleSloths! Phil is awesome!)"
+        }
+      ],
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-this-neural-fusion-technique": {
+      "id": "p-this-neural-fusion-technique",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "This neural fusion technique is useful for a couple of reasons. First, I have a pretty hefty computer (I also do VR art and development), but even my computer has trouble processing these images. Neural networks take a massive number of simultaneous computations. This means they need a really good graphics card. I have a GTX 970 with 3.5 gigs of VRAM and that means I can get, with optimizations, output images that are about 600–800 pixels in width."
+        }
+      ]
+    },
+    "p-people-have-come-up": {
+      "id": "p-people-have-come-up",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "People have come up with some solutions, like slicing up the images into smaller pieces, and then applying the neural network to each piece and then sewing them back together, but this technique results in a “flat” look that loses a lot of the object recognition skills that make Deep Style so convincingly like a painting."
+        }
+      ]
+    },
+    "image-another-portrait-for-a": {
+      "id": "image-another-portrait-for-a",
+      "type": "image",
+      "asset": "asset-medium-1-uxe0s12gb8uqb3zygo1z9g",
+      "caption": [
+        {
+          "text": "Another portrait for a friend"
+        }
+      ],
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-with-the-neural-fusion": {
+      "id": "p-with-the-neural-fusion",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "With the neural fusion technique though, some of the lack in resolution can be disguised through your manual blending layer in Photoshop. Another advantage to the neural fusion technique is that the handpainted detail layer in Photoshop can make up for some of the lack of information resolution that the neural network can access on a smaller graphics card. The bigger the graphics card, the higher res the image that it can hold in VRam, and therefore the more texture details it can extract from it. If you resize a picture of a person down to 100px by 100px then the photo is so small that you can’t really meaningfully extract any useful information about the facial recognition or text etc. It’s just a bunch of splotchy color squares. The apps you can get in the App store run on servers that are probably more powerful than your home computer, which means they can do some pretty rad stuff even if you don’t get the same control as a home installation."
+        }
+      ]
+    },
+    "p-a-friend-of-mine": {
+      "id": "p-a-friend-of-mine",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "A friend of mine, Fredrick Nolting has done some awesome stuff using the raw output from the apps though:"
+        }
+      ]
+    },
+    "image-medium-0-7s1tymf84lyzezycjpg": {
+      "id": "image-medium-0-7s1tymf84lyzezycjpg",
+      "type": "image",
+      "asset": "asset-medium-0-7s1tymf84lyzezyc",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-httpneeslowtumblrcomimage155254678031": {
+      "id": "p-httpneeslowtumblrcomimage155254678031",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "http://neeslow.tumblr.com/image/155254678031",
+          "href": "http://neeslow.tumblr.com/image/155254678031"
+        }
+      ]
+    },
+    "p-there-are-lots-of": {
+      "id": "p-there-are-lots-of",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "There are lots of possibilities, and as GPU power goes up, the possibilities for artists will go up. This is a rich vein to explore. It won’t just be an Instagram filter, an automatic conversion of a photograph. It will provide a tool to transform visual material for the artist to sculpt and bend to their ends. There are two aspects to “painterly” graphical representation that need to be taken into account. "
+        },
+        {
+          "text": "Noise",
+          "marks": [
+            "strong"
+          ]
+        },
+        {
+          "text": " and "
+        },
+        {
+          "text": "Specificity",
+          "marks": [
+            "strong"
+          ]
+        },
+        {
+          "text": "."
+        }
+      ]
+    },
+    "image-medium-1-whh8-no-y-nbju2mpmljhajpg": {
+      "id": "image-medium-1-whh8-no-y-nbju2mpmljhajpg",
+      "type": "image",
+      "asset": "asset-medium-1-whh8-no-y-nbju2mpmljha",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-real-life-is-naturally": {
+      "id": "p-real-life-is-naturally",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Real life is naturally "
+        },
+        {
+          "text": "noisey",
+          "marks": [
+            "strong"
+          ]
+        },
+        {
+          "text": ". Light and color have very complex interactions with the surface of a material and the way they bounce around a room. There’s lots of tiny variations from speck to speck. When we say that a piece of CGI look “fake” what we’re usually grabbing on to is an insufficiently complex simulation of light on the surface, resulting in a simplistic, homogeneous “plastic” reflection of light. (remember, polymers are basically just a repeating chain of molecules so the way light interacts with it is going to be fairly consistent compared to the way it would interact with a complex wabi sabi organic surface like skin)."
+        }
+      ]
+    },
+    "p-un-noisey-rendering-style-might": {
+      "id": "p-un-noisey-rendering-style-might",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "“Un-noisey” rendering style might be preferable though! As argued by Scott McCloud, the emotional strength of art is often tied to it’s ability to simplify and abstract the world."
+        }
+      ]
+    },
+    "image-medium-0-7dest1x5l0t-iymkpng": {
+      "id": "image-medium-0-7dest1x5l0t-iymkpng",
+      "type": "image",
+      "asset": "asset-medium-0-7dest1x5l0t-iymk",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-the-process-of-running": {
+      "id": "p-the-process-of-running",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "The process of running images through Deep Style naturally lowers their surface noise. Even though the resulting images can sometimes be harder to make out, or might look more chaotic, on a pixel by pixel level they’re generally more consistent. You can actually do this in Photoshop to some degree using it’s “Artistic” or “Facet” filters but this will end up looking like a filter because they lack the second element."
+        }
+      ]
+    },
+    "p-specificity-is-in-some": {
+      "id": "p-specificity-is-in-some",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Specificity",
+          "marks": [
+            "strong"
+          ]
+        },
+        {
+          "text": " is in some ways at odds with decreasing noise. As you decrease the overall noise, you often decrease distinction, the sharpness dividing a foreground object and it’s background. It sort of smooths out details and makes everything a little “smudgey”. This makes a picture look less like a real painting because it looks programmatic. It essentially created without reference to the object depicted. A photoshop filter doesn’t know that it’s applying an Artistic filter to a face, or a dog, or a landscape. It just sees a grid of colors. Neural networks are able to bring greater specificity in the way they denoise and apply texture which creates a more accurate illusion of being painted by hand. It seems to carry with it intention rather than being the result of an anonymous algorithm."
+        }
+      ]
+    },
+    "image-medium-1-tgbshkt7uoybaxxnhp4huwjpg": {
+      "id": "image-medium-1-tgbshkt7uoybaxxnhp4huwjpg",
+      "type": "image",
+      "asset": "asset-medium-1-tgbshkt7uoybaxxnhp4huw",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-the-places-that-the": {
+      "id": "p-the-places-that-the",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "The places that the neural network have the most difficulty with, and consequently suffer the most at lower resolution are in facial features and fine edges, areas of high specificity. This is another advantage of the neural fusion technique. Details that might otherwise get smudged out, like individual hairs, eyelashes, or pupils, can have their specificity brought back in through a hand painted detail Photoshop layer. Common issues are smudges between surfaces (a face might kind of “bleed” into the background behind it) or a rippling effect where there should be a consistent flat or curved surface (but the neural network doesn’t know that it’s a surface. While your eyes know what a hand is, and the curve of a hand, the neural network is just working with a bunch of pixels and trying to find the average) You can selectively reveal some of the original photo to help here but the texture and color will often not match properly and look a little weird because photographs are generally higher noise than the intended painted look. Using some of the Artistic filters in photoshop along with hand painting generally can help out with this issue if you do choose to use the photograph directly in the painting. Having figure drawing experience is a big help here, even if in many ways the bulk of the work is being taken care of for you by the neural network."
+        }
+      ]
+    },
+    "p-theres-more-i-could": {
+      "id": "p-theres-more-i-could",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "There’s more I could dive into here, like the technical details of setting up the neural network for non-technical people etc but I think I’ll bring this article to a close for now. I would love feedback! If you’re an artist working with neural networks, let me know! If there’s something unclear or that you’d like to know more about ask me!"
+        }
+      ]
+    },
+    "p-heres-a-bonus-gif": {
+      "id": "p-heres-a-bonus-gif",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Here’s a bonus gif to show how the layers are built up:"
+        }
+      ]
+    },
+    "image-medium-0-y3ndtd9vbqggocfngif": {
+      "id": "image-medium-0-y3ndtd9vbqggocfngif",
+      "type": "image",
+      "asset": "asset-medium-0-y3ndtd9vbqggocfn",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-below-are-some-more": {
+      "id": "p-below-are-some-more",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Below are some more of the portraits I’ve made:"
+        }
+      ]
+    },
+    "image-medium-1-0pbourytz90ixrcyblgcba-scaledjp": {
+      "id": "image-medium-1-0pbourytz90ixrcyblgcba-scaledjp",
+      "type": "image",
+      "asset": "asset-medium-1-0pbourytz90ixrcyblgcba-scaled",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "image-medium-1-wesw3sdehsg4m-tlyu5pfajpg": {
+      "id": "image-medium-1-wesw3sdehsg4m-tlyu5pfajpg",
+      "type": "image",
+      "asset": "asset-medium-1-wesw3sdehsg4m-tlyu5pfa",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "image-medium-1-lwolov7dszgkyfig1-aedqjpg": {
+      "id": "image-medium-1-lwolov7dszgkyfig1-aedqjpg",
+      "type": "image",
+      "asset": "asset-medium-1-lwolov7dszgkyfig1-aedq",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "image-medium-1-sa4k7kguwbru1dd2-7htfwjpg": {
+      "id": "image-medium-1-sa4k7kguwbru1dd2-7htfwjpg",
+      "type": "image",
+      "asset": "asset-medium-1-sa4k7kguwbru1dd2-7htfw",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "image-medium-1--7ztvsaf1f1lugtdaykrlajpg": {
+      "id": "image-medium-1--7ztvsaf1f1lugtdaykrlajpg",
+      "type": "image",
+      "asset": "asset-medium-1--7ztvsaf1f1lugtdaykrla",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "image-medium-1-ewhxorebv3stgdsk58gsiqjpg": {
+      "id": "image-medium-1-ewhxorebv3stgdsk58gsiqjpg",
+      "type": "image",
+      "asset": "asset-medium-1-ewhxorebv3stgdsk58gsiq",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    }
+  },
+  "assets": {
+    "asset-medium-0-jhr-xxplzt43w1fg": {
+      "id": "asset-medium-0-jhr-xxplzt43w1fg",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2017/03/medium-0_JhR_xxPLzT43W1FG.png",
+      "alt": "",
+      "wpId": 795
+    },
+    "asset-medium-0-3mtkuk6qffo8ja7r": {
+      "id": "asset-medium-0-3mtkuk6qffo8ja7r",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2017/03/medium-0_3MtkUk6QFFo8JA7R.png",
+      "alt": "",
+      "wpId": 796
+    },
+    "asset-medium-1-ve3b3g-h14b-ytt4ckxzpa": {
+      "id": "asset-medium-1-ve3b3g-h14b-ytt4ckxzpa",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2017/03/medium-1_Ve3B3G-H14B-ytt4CkXzpA.jpg",
+      "alt": "One of the portraits I made for a friend",
+      "wpId": 797
+    },
+    "asset-medium-1-eqdhyotvqpgozrwrx2rhxa": {
+      "id": "asset-medium-1-eqdhyotvqpgozrwrx2rhxa",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2017/03/medium-1_eqDhYotVqPgOzRWrX2RhxA.jpg",
+      "alt": "One of the portraits I made for a friend (Check out his game BattleSloths! Phil is awesome!)",
+      "wpId": 798
+    },
+    "asset-medium-1-uxe0s12gb8uqb3zygo1z9g": {
+      "id": "asset-medium-1-uxe0s12gb8uqb3zygo1z9g",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2017/03/medium-1_UXE0s12gb8UQB3ZYGO1Z9g.jpg",
+      "alt": "Another portrait for a friend",
+      "wpId": 799
+    },
+    "asset-medium-0-7s1tymf84lyzezyc": {
+      "id": "asset-medium-0-7s1tymf84lyzezyc",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2017/03/medium-0_7S1tYMF84LYZEzyc.jpg",
+      "alt": "",
+      "wpId": 800
+    },
+    "asset-medium-1-whh8-no-y-nbju2mpmljha": {
+      "id": "asset-medium-1-whh8-no-y-nbju2mpmljha",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2017/03/medium-1_wHH8-NO-Y-nBjU2MPmlJHA.jpg",
+      "alt": "",
+      "wpId": 801
+    },
+    "asset-medium-0-7dest1x5l0t-iymk": {
+      "id": "asset-medium-0-7dest1x5l0t-iymk",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2017/03/medium-0_7DesT1x5L0T-iYMk.png",
+      "alt": "",
+      "wpId": 802
+    },
+    "asset-medium-1-tgbshkt7uoybaxxnhp4huw": {
+      "id": "asset-medium-1-tgbshkt7uoybaxxnhp4huw",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2017/03/medium-1_TgbSHKT7uOybaxxnHp4HUw.jpg",
+      "alt": "",
+      "wpId": 803
+    },
+    "asset-medium-0-y3ndtd9vbqggocfn": {
+      "id": "asset-medium-0-y3ndtd9vbqggocfn",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2017/03/medium-0_Y3NDtD9VBQGGocfn.gif",
+      "alt": "",
+      "wpId": 804
+    },
+    "asset-medium-1-0pbourytz90ixrcyblgcba-scaled": {
+      "id": "asset-medium-1-0pbourytz90ixrcyblgcba-scaled",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2017/03/medium-1_0pbOURyTz90iXrcYblGCbA-scaled.jpg",
+      "alt": "",
+      "wpId": 805
+    },
+    "asset-medium-1-wesw3sdehsg4m-tlyu5pfa": {
+      "id": "asset-medium-1-wesw3sdehsg4m-tlyu5pfa",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2017/03/medium-1_wesw3sdeHsG4M-TLYU5pfA.jpg",
+      "alt": "",
+      "wpId": 806
+    },
+    "asset-medium-1-lwolov7dszgkyfig1-aedq": {
+      "id": "asset-medium-1-lwolov7dszgkyfig1-aedq",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2017/03/medium-1_LwOLOv7DSzGkyFIg1_aEdQ.jpg",
+      "alt": "",
+      "wpId": 807
+    },
+    "asset-medium-1-sa4k7kguwbru1dd2-7htfw": {
+      "id": "asset-medium-1-sa4k7kguwbru1dd2-7htfw",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2017/03/medium-1_SA4K7kGuWbru1dd2-7hTfw.jpg",
+      "alt": "",
+      "wpId": 808
+    },
+    "asset-medium-1--7ztvsaf1f1lugtdaykrla": {
+      "id": "asset-medium-1--7ztvsaf1f1lugtdaykrla",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2017/03/medium-1__7ztvsAF1f1lUGtdaYkRlA.jpg",
+      "alt": "",
+      "wpId": 809
+    },
+    "asset-medium-1-ewhxorebv3stgdsk58gsiq": {
+      "id": "asset-medium-1-ewhxorebv3stgdsk58gsiq",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2017/03/medium-1_ewhXoReBv3StgdSk58gSiQ.jpg",
+      "alt": "",
+      "wpId": 810
+    }
+  }
+}

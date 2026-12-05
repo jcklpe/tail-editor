@@ -1,0 +1,1278 @@
+{
+  "doc": {
+    "schema": "content-graph/0.1",
+    "id": "post-what-is-latent-space-for-artists-e7d16d39db8d",
+    "kind": "post",
+    "slug": "what-is-latent-space-for-artists-e7d16d39db8d",
+    "title": "What is Latent Space, for artists?",
+    "excerpt": "An artist-friendly explanation of latent space, moving from familiar coordinates to learned relationships between images, words, and concepts, with experiments in image prompting.",
+    "date": "2023-03-27 20:53:09",
+    "featured": "asset-medium-e7fb414319c60791de3e4ab767eeca4d",
+    "children": [
+      "p-im-a-traditionally-trained",
+      "p-if-youve-been-following",
+      "p-what-is-latent-space",
+      "p-lets-start-with-a",
+      "p-lets-think-about-a",
+      "image-medium-e7fb414319c60791de3e4ab767eeca4dp",
+      "p-i-could-tell-you",
+      "p-a-mathey-way-to",
+      "p-this-can-be-written",
+      "image-medium-b332efc8ca10830307f6d127beaa8520p",
+      "image-medium-fb45e757221aaaf859309ec45f793679p",
+      "image-medium-010692fe9acf4c5ed9c18dad9397d530p",
+      "p-visualization-created-using-httpswwwmath",
+      "p-you-probably-already-know",
+      "p-you-know-physical-space",
+      "p-im-getting-there-but",
+      "p-two-dimensions-is-easy",
+      "image-medium-4e53a5d4aab444435ec2d695b4604aaep",
+      "p-a-linear-equation-for",
+      "p-you-can-see-here",
+      "image-medium-6b5cf3eec94728ca637c880557e76ed6p",
+      "image-medium-50b2960cf72afc16eb1f1733a8e47bf9p",
+      "p-okay-so-we-have",
+      "p-heres-something-neat-though",
+      "p-you-have-3-variables",
+      "image-medium-319474560cb7c097b823b963d62cb9c1p",
+      "p-httpsenwikipediaorgwikirgb-color-spacesm",
+      "p-all-the-colors-on",
+      "image-medium-8b7386d97120b64d72c3069c70a2863ep",
+      "image-medium-8c8b68f1ba9eba243651ebf5a15d2b7dp",
+      "image-medium-645238b0c385fe321cc5f2592360c83ep",
+      "p-or-some-mixture",
+      "image-medium-f706c6fe0a03e105b7a4d6743bc6fdfap",
+      "image-medium-987c1466b76b237313118d4093c44f09p",
+      "p-you-can-play-around",
+      "p-brilliant-sculpture-by-tauba",
+      "image-medium-e61af4309d83136ff9a49674a726d8c3p",
+      "p-rgb-space-is-a",
+      "image-medium-0544551608c6563ab1aad8590656cbd9p",
+      "p-httpswwwlearnuidesigntoolsgradient-gener",
+      "p-rgb-cube-is-getting",
+      "image-medium-252e6478539b31c82e704df9ffda60a4p",
+      "p-okay-so-whats-my",
+      "image-medium-a53c98c544476964ffb0ad2d4b445094p",
+      "p-source-httpscommonswikimediaorgwikifilen",
+      "p-in-this-case-the",
+      "p-old-3d-model-i",
+      "image-medium-6f046cac25e8025fe34eab369a261d9fp",
+      "image-medium-089eca0f4389964f160d88a448e037d4p",
+      "image-medium-c54f5e0cf68a2ed1876680cad6a3d72dp",
+      "p-httpssketchfabcom3d-modelsbowser-heavywe",
+      "p-as-you-can-see",
+      "p-right-so-whats-latent",
+      "p-if-you-can-have",
+      "p-we-can-easily-visualize",
+      "image-medium-79296987228f3792d7f97fee0d3b4e23p",
+      "p-httpswwwmathworkscomhelpmatlabvisualizev",
+      "p-the-four-dimensions-being",
+      "p-our-brain-and-visual",
+      "p-maybe-i-could-have",
+      "p-in-mathematics-this-stuff",
+      "p-in-fact-the-online",
+      "image-medium-953055f6470cbcc16ed49ed298d2728dp",
+      "image-medium-ad9771931e2f4422a46effcafa432d73p",
+      "image-medium-36ed6b5ebc3b14aa7d250c0ae9d49387p",
+      "p-a-sampling-along-the",
+      "image-medium-abbcf0c3f2de771743400d26ba9ad106p",
+      "p-httpswwwartbreedercomcreateportraits",
+      "p-art-breeder-gives-you",
+      "image-medium-65669e3623c5273d5e5125fa943c7bc9p",
+      "p-heres-a-visualization-of",
+      "p-the-text-prompt-genie",
+      "image-medium-24f7c291906ca962c1abdf22acdbbe88p",
+      "p-now-an-image-created",
+      "image-medium-3e6103b9aac196c3a9de7e837c8a4959p",
+      "p-now-lets-do-some",
+      "p-what-is-a-genie",
+      "image-medium-113089b98ece4efa9f509be8b936ed5dp",
+      "p-and-a-djinn-minus",
+      "image-medium-16b3f463b5cb7ab1dbda2f8c1e515e71p",
+      "p-you-can-see-with",
+      "p-so-this-is-latent",
+      "p-okay-latent-space-has",
+      "heading-bonus",
+      "p-i-also-wasnt-aware",
+      "image-medium-69f59fbdba105bef33fb254442b5aba2p",
+      "image-medium-a761e94238ec3af107156181a3e2597dp",
+      "image-medium-b692411dca3e83a5e79c08d672c5b8e9p",
+      "image-medium-2fc156a91a88a868f82e4b6e29433c14p",
+      "p-if-i-redo-the",
+      "image-medium-dbae4252b273f5cd194542c06de32303p",
+      "p-i-am-guessing-that"
+    ]
+  },
+  "nodes": {
+    "p-im-a-traditionally-trained": {
+      "id": "p-im-a-traditionally-trained",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "I’m a traditionally trained studio artist and design technologist who has been experimenting with neural networks as an artistic medium since 2015. "
+        },
+        {
+          "text": "I’ve written about my process in the past",
+          "href": "https://artplusmarketing.com/how-artists-can-use-neural-networks-to-make-art-714cdab53953"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "text": "often with a direct focus on explaining technical subjects to artists",
+          "href": "https://medium.com/hackernoon/how-artists-can-set-up-their-own-neural-network-part-1-installation-5dddac1ca331"
+        },
+        {
+          "text": ". I am just a layman, speaking from a self taught and simplified perspective, but I figured this would be a good mini-essay topic. Buckle up."
+        }
+      ]
+    },
+    "p-if-youve-been-following": {
+      "id": "p-if-youve-been-following",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "If you’ve been following the discussion around AI, neural networks, and/or machine learning you have maybe heard of “latent space”."
+        }
+      ]
+    },
+    "p-what-is-latent-space": {
+      "id": "p-what-is-latent-space",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "What is latent space?"
+        }
+      ]
+    },
+    "p-lets-start-with-a": {
+      "id": "p-lets-start-with-a",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Let’s start with a space you’re probably familiar with: physical space"
+        }
+      ]
+    },
+    "p-lets-think-about-a": {
+      "id": "p-lets-think-about-a",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Let’s think about a city grid:"
+        }
+      ]
+    },
+    "image-medium-e7fb414319c60791de3e4ab767eeca4dp": {
+      "id": "image-medium-e7fb414319c60791de3e4ab767eeca4dp",
+      "type": "image",
+      "asset": "asset-medium-e7fb414319c60791de3e4ab767eeca4d",
+      "caption": [
+        {
+          "text": "Image created using Midjourney and images from this article as prompts: "
+        },
+        {
+          "text": "https://www.archdaily.com/949094/orthogonal-grids-and-their-variations-in-17-cities-viewed-from-above",
+          "href": "https://www.archdaily.com/949094/orthogonal-grids-and-their-variations-in-17-cities-viewed-from-above"
+        }
+      ],
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-i-could-tell-you": {
+      "id": "p-i-could-tell-you",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "I could tell you how to get to the library by saying “go two blocks east, and 3 blocks south”."
+        }
+      ]
+    },
+    "p-a-mathey-way-to": {
+      "id": "p-a-mathey-way-to",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "A mathey way to say this would be with a linear equation."
+        }
+      ]
+    },
+    "p-this-can-be-written": {
+      "id": "p-this-can-be-written",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "This can be written a couple of ways depending on how you balance the equation:"
+        }
+      ]
+    },
+    "image-medium-b332efc8ca10830307f6d127beaa8520p": {
+      "id": "image-medium-b332efc8ca10830307f6d127beaa8520p",
+      "type": "image",
+      "asset": "asset-medium-b332efc8ca10830307f6d127beaa8520",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "image-medium-fb45e757221aaaf859309ec45f793679p": {
+      "id": "image-medium-fb45e757221aaaf859309ec45f793679p",
+      "type": "image",
+      "asset": "asset-medium-fb45e757221aaaf859309ec45f793679",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "image-medium-010692fe9acf4c5ed9c18dad9397d530p": {
+      "id": "image-medium-010692fe9acf4c5ed9c18dad9397d530p",
+      "type": "image",
+      "asset": "asset-medium-010692fe9acf4c5ed9c18dad9397d530",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-visualization-created-using-httpswwwmath": {
+      "id": "p-visualization-created-using-httpswwwmath",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Visualization created using: ",
+          "marks": [
+            "em"
+          ]
+        },
+        {
+          "text": "https://www.mathpapa.com/algebra-calculator.html",
+          "marks": [
+            "em"
+          ],
+          "href": "https://www.mathpapa.com/algebra-calculator.html"
+        }
+      ]
+    },
+    "p-you-probably-already-know": {
+      "id": "p-you-probably-already-know",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "You probably already know all this, but it bears repeating. XY math wasn’t always in our vocabulary. Legend has it, the philosopher and mathematician "
+        },
+        {
+          "text": "Descartes thought up the idea while watching a fly buzz around the corner of his home",
+          "href": "https://wild.maths.org/ren%C3%A9-descartes-and-fly-ceiling"
+        },
+        {
+          "text": ". That’s why this system is called "
+        },
+        {
+          "text": "the Cartesian coordinate system",
+          "href": "https://en.wikipedia.org/wiki/Cartesian_coordinate_system"
+        },
+        {
+          "text": ". Not all cities were built on grids. Our language and the tools we have to talk about these things have changed over time."
+        }
+      ]
+    },
+    "p-you-know-physical-space": {
+      "id": "p-you-know-physical-space",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "You know physical space, and you understand XY space, but what does this have to do with latent space?"
+        }
+      ]
+    },
+    "p-im-getting-there-but": {
+      "id": "p-im-getting-there-but",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "I’m getting there but let’s up the complexity a little."
+        }
+      ]
+    },
+    "p-two-dimensions-is-easy": {
+      "id": "p-two-dimensions-is-easy",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Two dimensions is easy. Why not 3? XYZ space"
+        }
+      ]
+    },
+    "image-medium-4e53a5d4aab444435ec2d695b4604aaep": {
+      "id": "image-medium-4e53a5d4aab444435ec2d695b4604aaep",
+      "type": "image",
+      "asset": "asset-medium-4e53a5d4aab444435ec2d695b4604aae",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-a-linear-equation-for": {
+      "id": "p-a-linear-equation-for",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "A linear equation for this might look something like: 3x+2y+4z=0"
+        }
+      ]
+    },
+    "p-you-can-see-here": {
+      "id": "p-you-can-see-here",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "You can see here that the equation 3x+2y+0z=0 describes a plane that from above (reducing things down to just 2 dimensions) looks like our 2D line above, and when given a positive constant for z, we get a plane that intersects with the other plane but has additional Z depth that can only be described with 3 variables."
+        }
+      ]
+    },
+    "image-medium-6b5cf3eec94728ca637c880557e76ed6p": {
+      "id": "image-medium-6b5cf3eec94728ca637c880557e76ed6p",
+      "type": "image",
+      "asset": "asset-medium-6b5cf3eec94728ca637c880557e76ed6",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "image-medium-50b2960cf72afc16eb1f1733a8e47bf9p": {
+      "id": "image-medium-50b2960cf72afc16eb1f1733a8e47bf9p",
+      "type": "image",
+      "asset": "asset-medium-50b2960cf72afc16eb1f1733a8e47bf9",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-okay-so-we-have": {
+      "id": "p-okay-so-we-have",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Okay so we have XY or XYZ space that we can use to describe physical space. Any additional dimensions gets a little weird because our brains are oriented towards existing in 3 dimensional space."
+        }
+      ]
+    },
+    "p-heres-something-neat-though": {
+      "id": "p-heres-something-neat-though",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Here’s something neat though, and maybe more familiar to artists."
+        }
+      ]
+    },
+    "p-you-have-3-variables": {
+      "id": "p-you-have-3-variables",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "You have 3 variables describing a space right, but XYZ isn’t the only thing you could describe as a mathematical space. You could also talk about RGB space."
+        }
+      ]
+    },
+    "image-medium-319474560cb7c097b823b963d62cb9c1p": {
+      "id": "image-medium-319474560cb7c097b823b963d62cb9c1p",
+      "type": "image",
+      "asset": "asset-medium-319474560cb7c097b823b963d62cb9c1",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-httpsenwikipediaorgwikirgb-color-spacesm": {
+      "id": "p-httpsenwikipediaorgwikirgb-color-spacesm",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "https://en.wikipedia.org/wiki/RGB_color_spaces#/media/File:RGB_Cube_Show_lowgamma_cutout_b.png",
+          "href": "https://en.wikipedia.org/wiki/RGB_color_spaces#/media/File:RGB_Cube_Show_lowgamma_cutout_b.png"
+        }
+      ]
+    },
+    "p-all-the-colors-on": {
+      "id": "p-all-the-colors-on",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "All the colors on your screen are described using a mixture of Red, Green, and Blue. Standard encoding has a maximum value of 255."
+        }
+      ]
+    },
+    "image-medium-8b7386d97120b64d72c3069c70a2863ep": {
+      "id": "image-medium-8b7386d97120b64d72c3069c70a2863ep",
+      "type": "image",
+      "asset": "asset-medium-8b7386d97120b64d72c3069c70a2863e",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "image-medium-8c8b68f1ba9eba243651ebf5a15d2b7dp": {
+      "id": "image-medium-8c8b68f1ba9eba243651ebf5a15d2b7dp",
+      "type": "image",
+      "asset": "asset-medium-8c8b68f1ba9eba243651ebf5a15d2b7d",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "image-medium-645238b0c385fe321cc5f2592360c83ep": {
+      "id": "image-medium-645238b0c385fe321cc5f2592360c83ep",
+      "type": "image",
+      "asset": "asset-medium-645238b0c385fe321cc5f2592360c83e",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-or-some-mixture": {
+      "id": "p-or-some-mixture",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Or some mixture:"
+        }
+      ]
+    },
+    "image-medium-f706c6fe0a03e105b7a4d6743bc6fdfap": {
+      "id": "image-medium-f706c6fe0a03e105b7a4d6743bc6fdfap",
+      "type": "image",
+      "asset": "asset-medium-f706c6fe0a03e105b7a4d6743bc6fdfa",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "image-medium-987c1466b76b237313118d4093c44f09p": {
+      "id": "image-medium-987c1466b76b237313118d4093c44f09p",
+      "type": "image",
+      "asset": "asset-medium-987c1466b76b237313118d4093c44f09",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-you-can-play-around": {
+      "id": "p-you-can-play-around",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "You can play around with this here: "
+        },
+        {
+          "text": "https://www.w3schools.com/css/css_colors_rgb.asp",
+          "href": "https://www.w3schools.com/css/css_colors_rgb.asp"
+        }
+      ]
+    },
+    "p-brilliant-sculpture-by-tauba": {
+      "id": "p-brilliant-sculpture-by-tauba",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Brilliant sculpture by Tauba Auerbach demonstrating this in physical form: "
+        },
+        {
+          "text": "https://taubaauerbach.com/view.php?id=286&alt=699",
+          "href": "https://taubaauerbach.com/view.php?id=286&alt=699"
+        }
+      ]
+    },
+    "image-medium-e61af4309d83136ff9a49674a726d8c3p": {
+      "id": "image-medium-e61af4309d83136ff9a49674a726d8c3p",
+      "type": "image",
+      "asset": "asset-medium-e61af4309d83136ff9a49674a726d8c3",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-rgb-space-is-a": {
+      "id": "p-rgb-space-is-a",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "RGB space is a space just like XYZ, and you can use the same kind of math to manipulate it. That’s how a gradient works! Gradients are translations from one color to another in RGB space. Different algorithms can be used to produce different kinds of gradients. This is a much discussed issue amongst UI designers since using a simple linear algorithm will produce gray dead zones between complementary colors."
+        }
+      ]
+    },
+    "image-medium-0544551608c6563ab1aad8590656cbd9p": {
+      "id": "image-medium-0544551608c6563ab1aad8590656cbd9p",
+      "type": "image",
+      "asset": "asset-medium-0544551608c6563ab1aad8590656cbd9",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-httpswwwlearnuidesigntoolsgradient-gener": {
+      "id": "p-httpswwwlearnuidesigntoolsgradient-gener",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "https://www.learnui.design/tools/gradient-generator.html",
+          "href": "https://www.learnui.design/tools/gradient-generator.html"
+        }
+      ]
+    },
+    "p-rgb-cube-is-getting": {
+      "id": "p-rgb-cube-is-getting",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "RGB cube is getting squashed into a circle for visualization purposes. Game designer Bennett Foddy created a tool to improve gradients in Photoshop, which does a similar thing: "
+        },
+        {
+          "text": "https://www.foddy.net/2010/10/gentle-gradient/",
+          "href": "https://www.foddy.net/2010/10/gentle-gradient/"
+        }
+      ]
+    },
+    "image-medium-252e6478539b31c82e704df9ffda60a4p": {
+      "id": "image-medium-252e6478539b31c82e704df9ffda60a4p",
+      "type": "image",
+      "asset": "asset-medium-252e6478539b31c82e704df9ffda60a4",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-okay-so-whats-my": {
+      "id": "p-okay-so-whats-my",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Okay so what’s my point here? XYZ and RGB are just different dimensions. You could have lots of other kinds of dimensions. For instance normal maps in video games (also called bump maps) are used to encode 3D angular information in RGB: "
+        },
+        {
+          "text": "https://en.wikipedia.org/wiki/Normal_mapping",
+          "href": "https://en.wikipedia.org/wiki/Normal_mapping"
+        }
+      ]
+    },
+    "image-medium-a53c98c544476964ffb0ad2d4b445094p": {
+      "id": "image-medium-a53c98c544476964ffb0ad2d4b445094p",
+      "type": "image",
+      "asset": "asset-medium-a53c98c544476964ffb0ad2d4b445094",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-source-httpscommonswikimediaorgwikifilen": {
+      "id": "p-source-httpscommonswikimediaorgwikifilen",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Source: "
+        },
+        {
+          "text": "https://commons.wikimedia.org/wiki/File:Normal_map_example_with_scene_and_result.png",
+          "href": "https://commons.wikimedia.org/wiki/File:Normal_map_example_with_scene_and_result.png"
+        }
+      ]
+    },
+    "p-in-this-case-the": {
+      "id": "p-in-this-case-the",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "In this case the angle of the "
+        },
+        {
+          "text": "normal",
+          "href": "https://en.wikipedia.org/wiki/Normal_(geometry)"
+        },
+        {
+          "text": " is mapped to RGB. This allows for a video game to encode much higher resolution surface texture than you would be easily computable if you were to have the full polygon count. A “flat” image containing 3 dimensional information! Woah!"
+        }
+      ]
+    },
+    "p-old-3d-model-i": {
+      "id": "p-old-3d-model-i",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Old 3D model I made of Bowser where I created detailed skin texture using normal maps"
+        }
+      ]
+    },
+    "image-medium-6f046cac25e8025fe34eab369a261d9fp": {
+      "id": "image-medium-6f046cac25e8025fe34eab369a261d9fp",
+      "type": "image",
+      "asset": "asset-medium-6f046cac25e8025fe34eab369a261d9f",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "image-medium-089eca0f4389964f160d88a448e037d4p": {
+      "id": "image-medium-089eca0f4389964f160d88a448e037d4p",
+      "type": "image",
+      "asset": "asset-medium-089eca0f4389964f160d88a448e037d4",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "image-medium-c54f5e0cf68a2ed1876680cad6a3d72dp": {
+      "id": "image-medium-c54f5e0cf68a2ed1876680cad6a3d72dp",
+      "type": "image",
+      "asset": "asset-medium-c54f5e0cf68a2ed1876680cad6a3d72d",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-httpssketchfabcom3d-modelsbowser-heavywe": {
+      "id": "p-httpssketchfabcom3d-modelsbowser-heavywe",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "https://sketchfab.com/3d-models/bowser-heavyweight-champ-7092e8b3c8264aecb355670c1ec9ea5c",
+          "href": "https://sketchfab.com/3d-models/bowser-heavyweight-champ-7092e8b3c8264aecb355670c1ec9ea5c"
+        }
+      ]
+    },
+    "p-as-you-can-see": {
+      "id": "p-as-you-can-see",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "As you can see there are not enough polygons to describe the microtexture of the skin, but the normal map can help fake it enough for what a video game needs and for much less computational cost."
+        }
+      ]
+    },
+    "p-right-so-whats-latent": {
+      "id": "p-right-so-whats-latent",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Right so what’s latent space again???"
+        }
+      ]
+    },
+    "p-if-you-can-have": {
+      "id": "p-if-you-can-have",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "If you can have 2 dimensions you can have 3 dimensions. In fact you could have 4, or 5, or 6 and so on."
+        }
+      ]
+    },
+    "p-we-can-easily-visualize": {
+      "id": "p-we-can-easily-visualize",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "We can easily visualize it in 2D and 3D but it’s hard to go beyond that. You could create a 3D graph that maps points to XYZ space and then tack on some additional dimensions using things like color:"
+        }
+      ]
+    },
+    "image-medium-79296987228f3792d7f97fee0d3b4e23p": {
+      "id": "image-medium-79296987228f3792d7f97fee0d3b4e23p",
+      "type": "image",
+      "asset": "asset-medium-79296987228f3792d7f97fee0d3b4e23",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-httpswwwmathworkscomhelpmatlabvisualizev": {
+      "id": "p-httpswwwmathworkscomhelpmatlabvisualizev",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "https://www.mathworks.com/help/matlab/visualize/visualizing-four-dimensional-data.html",
+          "href": "https://www.mathworks.com/help/matlab/visualize/visualizing-four-dimensional-data.html"
+        }
+      ]
+    },
+    "p-the-four-dimensions-being": {
+      "id": "p-the-four-dimensions-being",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "The four dimensions being latitude, longitude, % of rural population, and fatalities per 100m vehicle-miles."
+        }
+      ]
+    },
+    "p-our-brain-and-visual": {
+      "id": "p-our-brain-and-visual",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Our brain and visual system just doesn’t grok higher dimensions intuitively, so this is a bit of a hack. In machine learning more advanced techniques are used to reduce dimensionality and visualize things in clusters."
+        }
+      ]
+    },
+    "p-maybe-i-could-have": {
+      "id": "p-maybe-i-could-have",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Maybe I could have skipped all this and just linked this video Google put out in 2016: "
+        },
+        {
+          "text": "https://www.youtube.com/watch?v=wvsE8jm1GzE",
+          "href": "https://www.youtube.com/watch?v=wvsE8jm1GzE"
+        }
+      ]
+    },
+    "p-in-mathematics-this-stuff": {
+      "id": "p-in-mathematics-this-stuff",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "In mathematics, this stuff gets generalized as a “"
+        },
+        {
+          "text": "tensor",
+          "href": "https://en.wikipedia.org/wiki/Tensor"
+        },
+        {
+          "text": "” which can be any arbitrary number of dimensions. The same kind of math you do in XYZ or RGB space can be done on these higher dimensional spaces. Instead of having Redness, Greenness, and Blueness, you can measure hundreds of spectrums like “gender”, “age”, or “happiness”."
+        }
+      ]
+    },
+    "p-in-fact-the-online": {
+      "id": "p-in-fact-the-online",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "In fact the online tool Art Breeder lets you do exactly that:"
+        }
+      ]
+    },
+    "image-medium-953055f6470cbcc16ed49ed298d2728dp": {
+      "id": "image-medium-953055f6470cbcc16ed49ed298d2728dp",
+      "type": "image",
+      "asset": "asset-medium-953055f6470cbcc16ed49ed298d2728d",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "image-medium-ad9771931e2f4422a46effcafa432d73p": {
+      "id": "image-medium-ad9771931e2f4422a46effcafa432d73p",
+      "type": "image",
+      "asset": "asset-medium-ad9771931e2f4422a46effcafa432d73",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "image-medium-36ed6b5ebc3b14aa7d250c0ae9d49387p": {
+      "id": "image-medium-36ed6b5ebc3b14aa7d250c0ae9d49387p",
+      "type": "image",
+      "asset": "asset-medium-36ed6b5ebc3b14aa7d250c0ae9d49387",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-a-sampling-along-the": {
+      "id": "p-a-sampling-along-the",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "A sampling along the age spectrum. And now manipulating the gender spectrum:"
+        }
+      ]
+    },
+    "image-medium-abbcf0c3f2de771743400d26ba9ad106p": {
+      "id": "image-medium-abbcf0c3f2de771743400d26ba9ad106p",
+      "type": "image",
+      "asset": "asset-medium-abbcf0c3f2de771743400d26ba9ad106",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-httpswwwartbreedercomcreateportraits": {
+      "id": "p-httpswwwartbreedercomcreateportraits",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "https://www.artbreeder.com/create/portraits",
+          "href": "https://www.artbreeder.com/create/portraits"
+        }
+      ]
+    },
+    "p-art-breeder-gives-you": {
+      "id": "p-art-breeder-gives-you",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Art Breeder gives you many “genes” to manipulate an image. Each of these genes is its own dimension. Gender, age, race, different clothing, whatever. Generative neural networks like Stable Diffusion or Midjourney have been trained using images tagged with metadata. Trained neural networks are a mathematical space that results from these many dimensions. A picture gets tagged by gender, age, but other things like if it has a cat in it, or is in pointillist art style."
+        }
+      ]
+    },
+    "image-medium-65669e3623c5273d5e5125fa943c7bc9p": {
+      "id": "image-medium-65669e3623c5273d5e5125fa943c7bc9p",
+      "type": "image",
+      "asset": "asset-medium-65669e3623c5273d5e5125fa943c7bc9",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-heres-a-visualization-of": {
+      "id": "p-heres-a-visualization-of",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Here’s a visualization of this stuff I made last year using the v1 model of Midjourney."
+        }
+      ]
+    },
+    "p-the-text-prompt-genie": {
+      "id": "p-the-text-prompt-genie",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "The text prompt “genie” the anglicized translation of the arabic word jinn, جن :"
+        }
+      ]
+    },
+    "image-medium-24f7c291906ca962c1abdf22acdbbe88p": {
+      "id": "image-medium-24f7c291906ca962c1abdf22acdbbe88p",
+      "type": "image",
+      "asset": "asset-medium-24f7c291906ca962c1abdf22acdbbe88",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-now-an-image-created": {
+      "id": "p-now-an-image-created",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Now an image created with the romanized prompt “djinn” :"
+        }
+      ]
+    },
+    "image-medium-3e6103b9aac196c3a9de7e837c8a4959p": {
+      "id": "image-medium-3e6103b9aac196c3a9de7e837c8a4959p",
+      "type": "image",
+      "asset": "asset-medium-3e6103b9aac196c3a9de7e837c8a4959",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-now-lets-do-some": {
+      "id": "p-now-lets-do-some",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Now let’s do some math. Midjourney allows you to use negative prompts. The idea for this series was inspired by the “Subreddit Algebra” project of 538: "
+        },
+        {
+          "text": "https://fivethirtyeight.com/features/dissecting-trumps-most-rabid-online-following/",
+          "href": "https://fivethirtyeight.com/features/dissecting-trumps-most-rabid-online-following/"
+        }
+      ]
+    },
+    "p-what-is-a-genie": {
+      "id": "p-what-is-a-genie",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "What is a genie minus the djinn? What do we get when we invoke genieness but ask the neural network to subtract djinness from it?"
+        }
+      ]
+    },
+    "image-medium-113089b98ece4efa9f509be8b936ed5dp": {
+      "id": "image-medium-113089b98ece4efa9f509be8b936ed5dp",
+      "type": "image",
+      "asset": "asset-medium-113089b98ece4efa9f509be8b936ed5d",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-and-a-djinn-minus": {
+      "id": "p-and-a-djinn-minus",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "And a djinn minus the genie?"
+        }
+      ]
+    },
+    "image-medium-16b3f463b5cb7ab1dbda2f8c1e515e71p": {
+      "id": "image-medium-16b3f463b5cb7ab1dbda2f8c1e515e71p",
+      "type": "image",
+      "asset": "asset-medium-16b3f463b5cb7ab1dbda2f8c1e515e71",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-you-can-see-with": {
+      "id": "p-you-can-see-with",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "You can see with the original djinn and genie images a lot of similarities but also some subtle differences. Genie is a lighter blue, rounder, more cartooney, while djinn seems more adult in it’s proportions and the blue is a darker shade generally speaking. When we subtract djinness from genie we get this distinction heightened. Genie is a term we associate these days with specific Disney cartoons, while the romanized djinn gets more associated with folkloric depicitions. You subtract the family friendly genie from the djinn and you get something foreboding, exotic, and in more in keeping with the mythological reputation of djinn as dangerous and potentially evil spirits. There are also potential racialized or gendered interpretations of these distinctions as well."
+        }
+      ]
+    },
+    "p-so-this-is-latent": {
+      "id": "p-so-this-is-latent",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "So this is latent space???"
+        }
+      ]
+    },
+    "p-okay-latent-space-has": {
+      "id": "p-okay-latent-space-has",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Okay latent space has a precise and rigorous technical definition but for artists, latent space can be thought of as basically “semantic/meaning space”. Or if you like “vibe space”. It’s using math to manipulate many hundreds and thousands of vibe spectrums. It’s a way to refer to a general mathematical space defined by a bunch of dimensions."
+        }
+      ]
+    },
+    "heading-bonus": {
+      "id": "heading-bonus",
+      "type": "heading",
+      "level": 2,
+      "inline": [
+        {
+          "text": "BONUS:",
+          "marks": [
+            "strong"
+          ]
+        }
+      ]
+    },
+    "p-i-also-wasnt-aware": {
+      "id": "p-i-also-wasnt-aware",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "I also wasn’t aware of the djinn/genie being around romanization versus anglicization until talking with someone while exhibiting these images. So I tried the original arabic “جن”, the transliteration “jinn”, the anglicization, “genie”, and the romanization “djinn”. These were all done with Midjourney v 5 (the latest version). I also realized that this image series is a great visual argument for "
+        },
+        {
+          "text": "Quine’s holophrastic indeterminacy thesis",
+          "href": "https://en.wikipedia.org/wiki/Holophrastic_indeterminacy"
+        },
+        {
+          "text": "."
+        }
+      ]
+    },
+    "image-medium-69f59fbdba105bef33fb254442b5aba2p": {
+      "id": "image-medium-69f59fbdba105bef33fb254442b5aba2p",
+      "type": "image",
+      "asset": "asset-medium-69f59fbdba105bef33fb254442b5aba2",
+      "caption": [
+        {
+          "text": "جن"
+        }
+      ],
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "image-medium-a761e94238ec3af107156181a3e2597dp": {
+      "id": "image-medium-a761e94238ec3af107156181a3e2597dp",
+      "type": "image",
+      "asset": "asset-medium-a761e94238ec3af107156181a3e2597d",
+      "caption": [
+        {
+          "text": "jinn"
+        }
+      ],
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "image-medium-b692411dca3e83a5e79c08d672c5b8e9p": {
+      "id": "image-medium-b692411dca3e83a5e79c08d672c5b8e9p",
+      "type": "image",
+      "asset": "asset-medium-b692411dca3e83a5e79c08d672c5b8e9",
+      "caption": [
+        {
+          "text": "genie"
+        }
+      ],
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "image-medium-2fc156a91a88a868f82e4b6e29433c14p": {
+      "id": "image-medium-2fc156a91a88a868f82e4b6e29433c14p",
+      "type": "image",
+      "asset": "asset-medium-2fc156a91a88a868f82e4b6e29433c14",
+      "caption": [
+        {
+          "text": "djinn"
+        }
+      ],
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-if-i-redo-the": {
+      "id": "p-if-i-redo-the",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "If I redo the djinn minus genie with model v 5 you get the rather bizarre:"
+        }
+      ]
+    },
+    "image-medium-dbae4252b273f5cd194542c06de32303p": {
+      "id": "image-medium-dbae4252b273f5cd194542c06de32303p",
+      "type": "image",
+      "asset": "asset-medium-dbae4252b273f5cd194542c06de32303",
+      "caption": [
+        {
+          "text": "genie — no djinn"
+        }
+      ],
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-i-am-guessing-that": {
+      "id": "p-i-am-guessing-that",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "I am guessing that the “Genie” is some kind of kitchen appliance that has found its way into the dataset since my original experiment. I originally assumed the more feminine and apparently blonde result of genie minus djinn was due to the 60s TV show “I dream of Jeannie” but I think it may just be an effect of it being associated with disney princesses, as the MJ v 5 model seems to indicate."
+        }
+      ]
+    }
+  },
+  "assets": {
+    "asset-medium-e7fb414319c60791de3e4ab767eeca4d": {
+      "id": "asset-medium-e7fb414319c60791de3e4ab767eeca4d",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-e7fb414319c60791de3e4ab767eeca4d.png",
+      "alt": "",
+      "wpId": 640
+    },
+    "asset-medium-b332efc8ca10830307f6d127beaa8520": {
+      "id": "asset-medium-b332efc8ca10830307f6d127beaa8520",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-b332efc8ca10830307f6d127beaa8520.png",
+      "alt": "",
+      "wpId": 641
+    },
+    "asset-medium-fb45e757221aaaf859309ec45f793679": {
+      "id": "asset-medium-fb45e757221aaaf859309ec45f793679",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-fb45e757221aaaf859309ec45f793679.png",
+      "alt": "",
+      "wpId": 642
+    },
+    "asset-medium-010692fe9acf4c5ed9c18dad9397d530": {
+      "id": "asset-medium-010692fe9acf4c5ed9c18dad9397d530",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-010692fe9acf4c5ed9c18dad9397d530.png",
+      "alt": "",
+      "wpId": 643
+    },
+    "asset-medium-4e53a5d4aab444435ec2d695b4604aae": {
+      "id": "asset-medium-4e53a5d4aab444435ec2d695b4604aae",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-4e53a5d4aab444435ec2d695b4604aae.png",
+      "alt": "",
+      "wpId": 644
+    },
+    "asset-medium-6b5cf3eec94728ca637c880557e76ed6": {
+      "id": "asset-medium-6b5cf3eec94728ca637c880557e76ed6",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-6b5cf3eec94728ca637c880557e76ed6.png",
+      "alt": "",
+      "wpId": 645
+    },
+    "asset-medium-50b2960cf72afc16eb1f1733a8e47bf9": {
+      "id": "asset-medium-50b2960cf72afc16eb1f1733a8e47bf9",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-50b2960cf72afc16eb1f1733a8e47bf9.png",
+      "alt": "",
+      "wpId": 646
+    },
+    "asset-medium-319474560cb7c097b823b963d62cb9c1": {
+      "id": "asset-medium-319474560cb7c097b823b963d62cb9c1",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-319474560cb7c097b823b963d62cb9c1.png",
+      "alt": "",
+      "wpId": 647
+    },
+    "asset-medium-8b7386d97120b64d72c3069c70a2863e": {
+      "id": "asset-medium-8b7386d97120b64d72c3069c70a2863e",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-8b7386d97120b64d72c3069c70a2863e.png",
+      "alt": "",
+      "wpId": 648
+    },
+    "asset-medium-8c8b68f1ba9eba243651ebf5a15d2b7d": {
+      "id": "asset-medium-8c8b68f1ba9eba243651ebf5a15d2b7d",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-8c8b68f1ba9eba243651ebf5a15d2b7d.png",
+      "alt": "",
+      "wpId": 649
+    },
+    "asset-medium-645238b0c385fe321cc5f2592360c83e": {
+      "id": "asset-medium-645238b0c385fe321cc5f2592360c83e",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-645238b0c385fe321cc5f2592360c83e.png",
+      "alt": "",
+      "wpId": 650
+    },
+    "asset-medium-f706c6fe0a03e105b7a4d6743bc6fdfa": {
+      "id": "asset-medium-f706c6fe0a03e105b7a4d6743bc6fdfa",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-f706c6fe0a03e105b7a4d6743bc6fdfa.png",
+      "alt": "",
+      "wpId": 651
+    },
+    "asset-medium-987c1466b76b237313118d4093c44f09": {
+      "id": "asset-medium-987c1466b76b237313118d4093c44f09",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-987c1466b76b237313118d4093c44f09.png",
+      "alt": "",
+      "wpId": 652
+    },
+    "asset-medium-e61af4309d83136ff9a49674a726d8c3": {
+      "id": "asset-medium-e61af4309d83136ff9a49674a726d8c3",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-e61af4309d83136ff9a49674a726d8c3.png",
+      "alt": "",
+      "wpId": 653
+    },
+    "asset-medium-0544551608c6563ab1aad8590656cbd9": {
+      "id": "asset-medium-0544551608c6563ab1aad8590656cbd9",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-0544551608c6563ab1aad8590656cbd9.png",
+      "alt": "",
+      "wpId": 654
+    },
+    "asset-medium-252e6478539b31c82e704df9ffda60a4": {
+      "id": "asset-medium-252e6478539b31c82e704df9ffda60a4",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-252e6478539b31c82e704df9ffda60a4.png",
+      "alt": "",
+      "wpId": 655
+    },
+    "asset-medium-a53c98c544476964ffb0ad2d4b445094": {
+      "id": "asset-medium-a53c98c544476964ffb0ad2d4b445094",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-a53c98c544476964ffb0ad2d4b445094.png",
+      "alt": "",
+      "wpId": 656
+    },
+    "asset-medium-6f046cac25e8025fe34eab369a261d9f": {
+      "id": "asset-medium-6f046cac25e8025fe34eab369a261d9f",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-6f046cac25e8025fe34eab369a261d9f.png",
+      "alt": "",
+      "wpId": 657
+    },
+    "asset-medium-089eca0f4389964f160d88a448e037d4": {
+      "id": "asset-medium-089eca0f4389964f160d88a448e037d4",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-089eca0f4389964f160d88a448e037d4.png",
+      "alt": "",
+      "wpId": 658
+    },
+    "asset-medium-c54f5e0cf68a2ed1876680cad6a3d72d": {
+      "id": "asset-medium-c54f5e0cf68a2ed1876680cad6a3d72d",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-c54f5e0cf68a2ed1876680cad6a3d72d.png",
+      "alt": "",
+      "wpId": 659
+    },
+    "asset-medium-79296987228f3792d7f97fee0d3b4e23": {
+      "id": "asset-medium-79296987228f3792d7f97fee0d3b4e23",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-79296987228f3792d7f97fee0d3b4e23.png",
+      "alt": "",
+      "wpId": 660
+    },
+    "asset-medium-953055f6470cbcc16ed49ed298d2728d": {
+      "id": "asset-medium-953055f6470cbcc16ed49ed298d2728d",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-953055f6470cbcc16ed49ed298d2728d.png",
+      "alt": "",
+      "wpId": 662
+    },
+    "asset-medium-ad9771931e2f4422a46effcafa432d73": {
+      "id": "asset-medium-ad9771931e2f4422a46effcafa432d73",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-ad9771931e2f4422a46effcafa432d73.png",
+      "alt": "",
+      "wpId": 663
+    },
+    "asset-medium-36ed6b5ebc3b14aa7d250c0ae9d49387": {
+      "id": "asset-medium-36ed6b5ebc3b14aa7d250c0ae9d49387",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-36ed6b5ebc3b14aa7d250c0ae9d49387.png",
+      "alt": "",
+      "wpId": 664
+    },
+    "asset-medium-abbcf0c3f2de771743400d26ba9ad106": {
+      "id": "asset-medium-abbcf0c3f2de771743400d26ba9ad106",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-abbcf0c3f2de771743400d26ba9ad106.png",
+      "alt": "",
+      "wpId": 665
+    },
+    "asset-medium-65669e3623c5273d5e5125fa943c7bc9": {
+      "id": "asset-medium-65669e3623c5273d5e5125fa943c7bc9",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-65669e3623c5273d5e5125fa943c7bc9.png",
+      "alt": "",
+      "wpId": 666
+    },
+    "asset-medium-24f7c291906ca962c1abdf22acdbbe88": {
+      "id": "asset-medium-24f7c291906ca962c1abdf22acdbbe88",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-24f7c291906ca962c1abdf22acdbbe88.png",
+      "alt": "",
+      "wpId": 667
+    },
+    "asset-medium-3e6103b9aac196c3a9de7e837c8a4959": {
+      "id": "asset-medium-3e6103b9aac196c3a9de7e837c8a4959",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-3e6103b9aac196c3a9de7e837c8a4959.png",
+      "alt": "",
+      "wpId": 668
+    },
+    "asset-medium-113089b98ece4efa9f509be8b936ed5d": {
+      "id": "asset-medium-113089b98ece4efa9f509be8b936ed5d",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-113089b98ece4efa9f509be8b936ed5d.png",
+      "alt": "",
+      "wpId": 669
+    },
+    "asset-medium-16b3f463b5cb7ab1dbda2f8c1e515e71": {
+      "id": "asset-medium-16b3f463b5cb7ab1dbda2f8c1e515e71",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-16b3f463b5cb7ab1dbda2f8c1e515e71.png",
+      "alt": "",
+      "wpId": 670
+    },
+    "asset-medium-69f59fbdba105bef33fb254442b5aba2": {
+      "id": "asset-medium-69f59fbdba105bef33fb254442b5aba2",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-69f59fbdba105bef33fb254442b5aba2.png",
+      "alt": "",
+      "wpId": 671
+    },
+    "asset-medium-a761e94238ec3af107156181a3e2597d": {
+      "id": "asset-medium-a761e94238ec3af107156181a3e2597d",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-a761e94238ec3af107156181a3e2597d.png",
+      "alt": "",
+      "wpId": 672
+    },
+    "asset-medium-b692411dca3e83a5e79c08d672c5b8e9": {
+      "id": "asset-medium-b692411dca3e83a5e79c08d672c5b8e9",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-b692411dca3e83a5e79c08d672c5b8e9.png",
+      "alt": "",
+      "wpId": 673
+    },
+    "asset-medium-2fc156a91a88a868f82e4b6e29433c14": {
+      "id": "asset-medium-2fc156a91a88a868f82e4b6e29433c14",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-2fc156a91a88a868f82e4b6e29433c14.png",
+      "alt": "",
+      "wpId": 674
+    },
+    "asset-medium-dbae4252b273f5cd194542c06de32303": {
+      "id": "asset-medium-dbae4252b273f5cd194542c06de32303",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/03/medium-dbae4252b273f5cd194542c06de32303.png",
+      "alt": "",
+      "wpId": 675
+    }
+  }
+}

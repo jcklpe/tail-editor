@@ -1,0 +1,469 @@
+{
+  "doc": {
+    "schema": "content-graph/0.1",
+    "id": "post-a-brief-review-of-quill-vr-fcb876b2a7df",
+    "kind": "post",
+    "slug": "a-brief-review-of-quill-vr-fcb876b2a7df",
+    "title": "A Brief Review of Quill VR",
+    "excerpt": "A hands-on look at Quill as a VR drawing tool, comparing its feel with other creative apps and examining brush behavior, workflow limitations, and export problems.",
+    "date": "2017-07-30 04:44:11",
+    "featured": "asset-medium-1-xbmnmzvbtvyc-l8qhiouvw",
+    "children": [
+      "p-so-i-finally-tried",
+      "p-ive-written-previously-about",
+      "embed-youtube",
+      "p-ironically-enough-the-reason",
+      "p-tiltbrush-always-felt-like",
+      "embed-sketchfab",
+      "p-but-i-found-it",
+      "embed-youtube-2",
+      "p-quill-seemed-like-a",
+      "embed-youtube-3",
+      "p-which-has-a-more",
+      "p-and",
+      "p-i-bounced-off-it",
+      "p-while-i-could-throw",
+      "p-even-so-i-think",
+      "p-the-nudge-tool-hints",
+      "p-rather-than-homogeneous-clay",
+      "p-you-have-projects-like",
+      "embed-youtube-4",
+      "p-or-the-already-commercially",
+      "embed-youtube-5",
+      "p-if-any-quill-devs",
+      "embed-youtube-6",
+      "p-anyway-the-point-is",
+      "embed-sketchfab-2",
+      "p-this-is-possible-because",
+      "heading-ps",
+      "p-also-wanted-to-link",
+      "embed-sketchfab-3",
+      "heading-pps",
+      "p-oh-yeah-and-i",
+      "embed-youtube-7",
+      "p-i-think-it-actually",
+      "heading-ppps",
+      "p-i-decided-to-give",
+      "image-medium-1-xbmnmzvbtvyc-l8qhiouvwpng",
+      "image-medium-1-pxuv3ljn9auva-vrfws1hwpng",
+      "p-and-heres-the-failed",
+      "embed-sketchfab-4"
+    ]
+  },
+  "nodes": {
+    "p-so-i-finally-tried": {
+      "id": "p-so-i-finally-tried",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "So I finally tried Quill VR for Oculus (though I actually tested it using my HTC Vive using the"
+        },
+        {
+          "text": " ReVive project",
+          "href": "https://github.com/LibreVR/Revive"
+        },
+        {
+          "text": ")."
+        }
+      ]
+    },
+    "p-ive-written-previously-about": {
+      "id": "p-ive-written-previously-about",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "I’ve written previously about my experiences using "
+        },
+        {
+          "text": "Oculus Medium",
+          "href": "https://medium.com/towards-data-science/what-ive-learned-sculpting-in-virtual-reality-oculus-medium-15ba6b16d93a"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "text": "Google Blocks",
+          "href": "https://hackernoon.com/quick-review-of-google-blocks-c04cbbb53fa4"
+        },
+        {
+          "text": ", and thing I was most excited about when pre-ordered the Vive at 8 o’clock in the morning was Google’s Tiltbrush."
+        }
+      ]
+    },
+    "embed-youtube": {
+      "id": "embed-youtube",
+      "type": "embed",
+      "url": "http://www.youtube.com/watch?v=YobyXs8osxM",
+      "provider": "youtube",
+      "kind": "video",
+      "style": {
+        "responsive": true
+      }
+    },
+    "p-ironically-enough-the-reason": {
+      "id": "p-ironically-enough-the-reason",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Ironically enough, the reason I was so excited for VR was because I hoped it would finally open up the world of 3D art creation for me, and it has, in that, wanting to be able to develop for it more fully, I’ve become a pretty decent hobbyist 3D artist on my normal 2D desktop. This has effected my perception of the new VR tools, though I think it has mostly grown the depth in which I have thought about 3D as a medium and user experience."
+        }
+      ]
+    },
+    "p-tiltbrush-always-felt-like": {
+      "id": "p-tiltbrush-always-felt-like",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Tiltbrush always felt like a toy to me. The focus on glowing fiery paint-strokes and glittery particle effects made for a great demo to show my parents, and a peek of what might be ready to come in the future, but I couldn’t personally use it as a tool in the ways I wanted to. Obviously there are super talented people who use it very well like Elizabeth Edwards who I’ve mentioned before in previous articles:"
+        }
+      ]
+    },
+    "embed-sketchfab": {
+      "id": "embed-sketchfab",
+      "type": "embed",
+      "url": "https://sketchfab.com/models/957fbcfff95c4bc0ad2b855af4531564",
+      "provider": "sketchfab",
+      "kind": "rich",
+      "style": {
+        "responsive": true
+      }
+    },
+    "p-but-i-found-it": {
+      "id": "p-but-i-found-it",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "But I found it limited and finicky. When people asked me if I thought of Oculus Medium as Photoshop and Tiltbrush as Microsoft Paint, I said no, as Microsoft Paint is simple in it’s presentation but it nails the fundamentals (A quick shout out of course to the passing of Microsoft Paint this year. Did you know people have done some "
+        },
+        {
+          "text": "absolutely insane speed paints",
+          "href": "https://www.youtube.com/watch?v=v2g5qbvb7F4"
+        },
+        {
+          "text": " with it???) Instead I’d probably relate it to the old Kid Pix art games from the 90s/aughts (no offense to the devs. I loved Kid Pix!):"
+        }
+      ]
+    },
+    "embed-youtube-2": {
+      "id": "embed-youtube-2",
+      "type": "embed",
+      "url": "http://www.youtube.com/watch?v=zehUEikhvIw",
+      "provider": "youtube",
+      "kind": "video",
+      "style": {
+        "responsive": true
+      }
+    },
+    "p-quill-seemed-like-a": {
+      "id": "p-quill-seemed-like-a",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Quill seemed like a much more tool oriented program, and so I was curious dive into it more. Quill seemed serious in it’s presentation. Almost boring, like a *real* application! There were brush shapes you could pick, layers, and it came out with the ability to export almost immediately, while Tiltbrush took awhile to get around to that (and even then doing so is a bit problematic since the presentation of a lot of the brush strokes is highly dependent on the shaders/materials being used on the stroke). Artists like Goro Fujita have done some amazing stuff like this:"
+        }
+      ]
+    },
+    "embed-youtube-3": {
+      "id": "embed-youtube-3",
+      "type": "embed",
+      "url": "http://www.youtube.com/watch?v=dKSeS0R3XFI",
+      "provider": "youtube",
+      "kind": "video",
+      "style": {
+        "responsive": true
+      }
+    },
+    "p-which-has-a-more": {
+      "id": "p-which-has-a-more",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "which has a more painterly look, a style more in line with the kind of art I generally like over the sci-fi Tron-glow of Tiltbrush. So I decided to take a crack at it and see what Quill had to offer!"
+        }
+      ]
+    },
+    "p-and": {
+      "id": "p-and",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "and…"
+        }
+      ]
+    },
+    "p-i-bounced-off-it": {
+      "id": "p-i-bounced-off-it",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "I bounced off it hard."
+        }
+      ]
+    },
+    "p-while-i-could-throw": {
+      "id": "p-while-i-could-throw",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "While I could throw out some critiques on what I think could be done better or differently, I think my bouncing off Quill and Tiltbrush might reveal something interesting about the metaphors that underly these different methods of 3D modeling in VR. In my Oculus Medium article I talked briefly about the difference in metaphor between Tiltbrush and Medium, and in my Google Blocks article I talked about the difference between CAD modeling and vert box modeling. I find it pretty difficult to get what I want out of Quill. Oculus Medium just seems very immediate and obvious. It’s like playing with clay. The voxel based data structure of Oculus Medium, allows for intuitive undifferentiated way of dealing with mass. Quill, unlike Tiltbrush, has more three-dimensionality to your strokes, but like Tiltbrush treats each stroke as a singular object. Using Quill is less like sculpting and more like 3D painting in the air. But I think much more literally it might actually play into a similar approach towards creating art as drawing rather than sculpture. My background is in 2D painting, but I’ve personally always struggled with the clean graceful ideal that figure painting, and animation classes have strived for. I’m a bit clumsy I guess, but I managed to figure out what worked for me and that was largely by being able to pile paint up upon itself and sculpt it down with later refinement. I think that VR art programs like Quill and Tiltbrush might provide an approach to modeling that work better for some people over others, and in particular plays into the skillsets of draftsmen."
+        }
+      ]
+    },
+    "p-even-so-i-think": {
+      "id": "p-even-so-i-think",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Even so, I think the metaphor and ideas of Quill can be pushed farther while at the same time keeping it’s distinctiveness. Treating these strokes as individual objects can get mess fast. Due to the way that color information is stored on the strokes, re-colourizing models can sometimes be a bit hapahazard, because you don’t always know what shape the strokes being interacted with are going to react to the tool. The addition of an eraser is nice. but it only makes parts of the brush stroke mesh created invisible, unlike Medium where the process of selectively carving away at a figure actually deletes the clay."
+        }
+      ]
+    },
+    "p-the-nudge-tool-hints": {
+      "id": "p-the-nudge-tool-hints",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "The Nudge tool hints at a possible avenue that could be pursued. The Nudge tool acts sort of like a 3D smear tool that allows you to edit and move the strokes around after you’ve laid them down. You nudge the strokes, and it feels cool, but you’re basically just deforming a finite tube snake around. I think something mushier and more liminal would be an interesting approach. It would be much more interesting if you were pushing bits of goo up around each other, kind of like that scene in the Robin Williams film What Dreams May Come where he wakes up inside an impressionist painting (between that movie and Hook, and Flubber, there are a lot of Robin Williams joints where he plays with colorful goo, eh? RIP)."
+        }
+      ]
+    },
+    "p-rather-than-homogeneous-clay": {
+      "id": "p-rather-than-homogeneous-clay",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Rather than homogeneous clay, the ability scrape out pats of paint and then smear them together and mix a little would be a powerful tool for creation. I imagine doing something like this would be computationally intensive but I don’t think it’s too bizarre to think that this might be something that opens up eventually."
+        }
+      ]
+    },
+    "p-you-have-projects-like": {
+      "id": "p-you-have-projects-like",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "You have projects like Adobe’s Wetbrush which simulates oil paint in 3D:"
+        }
+      ]
+    },
+    "embed-youtube-4": {
+      "id": "embed-youtube-4",
+      "type": "embed",
+      "url": "http://www.youtube.com/watch?v=S_k7VIiYNDo",
+      "provider": "youtube",
+      "kind": "video",
+      "style": {
+        "responsive": true
+      }
+    },
+    "p-or-the-already-commercially": {
+      "id": "p-or-the-already-commercially",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Or the already commercially available Rebelle Paint which simulates the wetness and diffusion of watercolors using real physics:"
+        }
+      ]
+    },
+    "embed-youtube-5": {
+      "id": "embed-youtube-5",
+      "type": "embed",
+      "url": "http://www.youtube.com/watch?v=cLMETiyra-I",
+      "provider": "youtube",
+      "kind": "video",
+      "style": {
+        "responsive": true
+      }
+    },
+    "p-if-any-quill-devs": {
+      "id": "p-if-any-quill-devs",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "If any Quill devs or designers are reading, I think this"
+        },
+        {
+          "text": " 2015 SIGGRAPH paper ",
+          "href": "https://www.youtube.com/watch?v=-foZ64bIxEw"
+        },
+        {
+          "text": "might be interesting and the basis for the Adobe stuff."
+        }
+      ]
+    },
+    "embed-youtube-6": {
+      "id": "embed-youtube-6",
+      "type": "embed",
+      "url": "http://www.youtube.com/watch?v=-foZ64bIxEw",
+      "provider": "youtube",
+      "kind": "video",
+      "style": {
+        "responsive": true
+      }
+    },
+    "p-anyway-the-point-is": {
+      "id": "p-anyway-the-point-is",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Anyway the point is, I think there are some ways that the distinctive metaphor can be kept but maybe pushed farther. I also want to give a shout-out to the layers system which allows for a much more organized way of dealing with and replicating objects. In fact, so much so that I am unable to upload my painting because I cloned the bluebonnets I made too much! The final FBX was nearly a gig in size, and wouldn’t open up in Blender for some reason (said something about the binary being formatted wrong or something). You have a lot more control over how things are placed into layers and that allows for some very interesting and unexpected techniques. The artist Jamil uses simple lines drawn and duplicated over and over again to create these magical and surreal abstract sculptures:"
+        }
+      ]
+    },
+    "embed-sketchfab-2": {
+      "id": "embed-sketchfab-2",
+      "type": "embed",
+      "url": "https://sketchfab.com/models/777e663090844e4d88f31bbaaff45473",
+      "provider": "sketchfab",
+      "kind": "rich",
+      "style": {
+        "responsive": true
+      }
+    },
+    "p-this-is-possible-because": {
+      "id": "p-this-is-possible-because",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "This is possible because you can easily create a new layer, draw, duplicate, merge it into another layer, duplicate, draw, put that into a layer group, duplicate that a couple of times, merge it together etc etc. I think the clarity of separation of concerns is one of the most powerful features of Quill and really shows a maturity of approach that I think should be expanded on."
+        }
+      ]
+    },
+    "heading-ps": {
+      "id": "heading-ps",
+      "type": "heading",
+      "level": 2,
+      "inline": [
+        {
+          "text": "PS:"
+        }
+      ]
+    },
+    "p-also-wanted-to-link": {
+      "id": "p-also-wanted-to-link",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Also wanted to link Joe Daniels work which seeing it on Sketchfab finally inspired me to buy and try Quill. It’s one thing to see a video but it’s another thing to be able to examine a model up close. Seeing it again is making me think about giving Quill another crack! Even though now, I’ve become so much more accustomed to modeling and sculpting on my desktop. Here’s hoping we see even more sophistication and growth in the VR sculpting applications sphere."
+        }
+      ]
+    },
+    "embed-sketchfab-3": {
+      "id": "embed-sketchfab-3",
+      "type": "embed",
+      "url": "https://sketchfab.com/models/450be8f3dac6424da620612599d180b3",
+      "provider": "sketchfab",
+      "kind": "rich",
+      "style": {
+        "responsive": true
+      }
+    },
+    "heading-pps": {
+      "id": "heading-pps",
+      "type": "heading",
+      "level": 2,
+      "inline": [
+        {
+          "text": "PPS:"
+        }
+      ]
+    },
+    "p-oh-yeah-and-i": {
+      "id": "p-oh-yeah-and-i",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Oh yeah and I don’t have an entire article’s worth to write about this but ya’ll should check out this crazy cool Maya plugin that some guys in Japan are developing:"
+        }
+      ]
+    },
+    "embed-youtube-7": {
+      "id": "embed-youtube-7",
+      "type": "embed",
+      "url": "http://www.youtube.com/watch?v=wZUUlGNMhHw",
+      "provider": "youtube",
+      "kind": "video",
+      "style": {
+        "responsive": true
+      }
+    },
+    "p-i-think-it-actually": {
+      "id": "p-i-think-it-actually",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "I think it actually does an interesting job of demonstrating some of the things that Oculus Medium was really lacking in surface manipulation (rather than pure paint and destroy capabilities). It’s also along the same lines as the Mushy Nudge stuff I mentioned with Quill. I’ve just realized that I think the primary thing that informs Quill’s ability to have valuable “distinctness” in that stroke and color information are used together more tightly and seem to interact between strokes. Oculus Medium also can have the brush color set but it really comes off as multiple lumps of clay that are different colors while the man separated strokes of Quill allow for optical mixing. The distinctiveness of Quill strokes is in fact has the effect of creating a more painterly effect. I think the thing I’d like to see is that it go beyond optical mixing, to actual mixing, as per the mushy nudge stuff."
+        }
+      ]
+    },
+    "heading-ppps": {
+      "id": "heading-ppps",
+      "type": "heading",
+      "level": 2,
+      "inline": [
+        {
+          "text": "PPPS:"
+        }
+      ]
+    },
+    "p-i-decided-to-give": {
+      "id": "p-i-decided-to-give",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "I decided to give it another crack, and got better results when I took into mind the problems I had last time. Would still like some of that gushy stuff but it didn’t come out too bad… well except for the export. Export still didn’t work. But here are some pictures!"
+        }
+      ]
+    },
+    "image-medium-1-xbmnmzvbtvyc-l8qhiouvwpng": {
+      "id": "image-medium-1-xbmnmzvbtvyc-l8qhiouvwpng",
+      "type": "image",
+      "asset": "asset-medium-1-xbmnmzvbtvyc-l8qhiouvw",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "image-medium-1-pxuv3ljn9auva-vrfws1hwpng": {
+      "id": "image-medium-1-pxuv3ljn9auva-vrfws1hwpng",
+      "type": "image",
+      "asset": "asset-medium-1-pxuv3ljn9auva-vrfws1hw",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-and-heres-the-failed": {
+      "id": "p-and-heres-the-failed",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "And here’s the failed export put on Sketchfab. Quill models are meant to displayed shadelessly but I figured if this thing was going to be broken I might as fiddle around with PBR and see how that effected things. Neat effect!"
+        }
+      ]
+    },
+    "embed-sketchfab-4": {
+      "id": "embed-sketchfab-4",
+      "type": "embed",
+      "url": "https://sketchfab.com/models/29381ce3e0e74f18985ee2023e7c0df8",
+      "provider": "sketchfab",
+      "kind": "rich",
+      "style": {
+        "responsive": true
+      }
+    }
+  },
+  "assets": {
+    "asset-medium-1-xbmnmzvbtvyc-l8qhiouvw": {
+      "id": "asset-medium-1-xbmnmzvbtvyc-l8qhiouvw",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2017/07/medium-1_xbMnmZVbTvYC_l8qhiouVw.png",
+      "alt": "",
+      "wpId": 792
+    },
+    "asset-medium-1-pxuv3ljn9auva-vrfws1hw": {
+      "id": "asset-medium-1-pxuv3ljn9auva-vrfws1hw",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2017/07/medium-1_pXuv3ljN9AuvA_vrFwS1Hw.png",
+      "alt": "",
+      "wpId": 793
+    }
+  }
+}

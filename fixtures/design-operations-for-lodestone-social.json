@@ -1,0 +1,737 @@
+{
+  "doc": {
+    "schema": "content-graph/0.1",
+    "id": "case-study-design-operations-for-lodestone-social",
+    "kind": "caseStudy",
+    "slug": "design-operations-for-lodestone-social",
+    "title": "Design Operations for Lodestone Social",
+    "excerpt": "A reusable design system and automated workflow for faster, more consistent client customization.",
+    "date": "2026-05-29 18:41:24",
+    "featured": "asset-untitled-47",
+    "children": [
+      "heading-the-backstory",
+      "p-lodestone-social-acquired-by",
+      "heading-the-initial-design",
+      "p-the-basic-design-for",
+      "heading-the-challenge",
+      "p-the-challenge-of-implementing",
+      "p-the-two-areas-with",
+      "list-static-client-comps-new",
+      "heading-the-solutions",
+      "p-while-i-was-at",
+      "image-untitled-2-7png",
+      "p-while-my-training-in",
+      "p-lets-say-you-write",
+      "megaGallery-megagallery",
+      "p-as-i-was-learning",
+      "megaGallery-megagallery-2",
+      "p-this-change-in-our",
+      "megaGallery-megagallery-3",
+      "p-the-second-challenge-was",
+      "p-what-was-a-unique",
+      "p-balancing-the-bespoke-aspects"
+    ]
+  },
+  "nodes": {
+    "heading-the-backstory": {
+      "id": "heading-the-backstory",
+      "type": "heading",
+      "level": 2,
+      "inline": [
+        {
+          "text": "The Backstory"
+        }
+      ]
+    },
+    "p-lodestone-social-acquired-by": {
+      "id": "p-lodestone-social-acquired-by",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Lodestone Social (acquired by Umbel in 2016) was a sports and live event media marketing company focused on in-person geo-located marketing campaigns using their proprietary CMS and platform."
+        }
+      ]
+    },
+    "heading-the-initial-design": {
+      "id": "heading-the-initial-design",
+      "type": "heading",
+      "level": 3,
+      "inline": [
+        {
+          "text": "The Initial Design"
+        }
+      ]
+    },
+    "p-the-basic-design-for": {
+      "id": "p-the-basic-design-for",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "The basic design for Lodestone’s platform had been established. My day to day tasks were to take those established designs and customize them for various client comps and presentations."
+        }
+      ]
+    },
+    "heading-the-challenge": {
+      "id": "heading-the-challenge",
+      "type": "heading",
+      "level": 3,
+      "inline": [
+        {
+          "text": "The Challenge"
+        }
+      ]
+    },
+    "p-the-challenge-of-implementing": {
+      "id": "p-the-challenge-of-implementing",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "The challenge of implementing the established designs was in two different areas of our client presentation. While the design itself was already set up, I sought to optimize and expand our execution of these designs using componentized and automated processes. Nowadays this approach would be referred to as “Design Systems” or “Atomic Design”, but at the time, I was just an intern trying to get out of doing a bunch of boring grunt work!"
+        }
+      ]
+    },
+    "p-the-two-areas-with": {
+      "id": "p-the-two-areas-with",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "The two areas with which I was tasked in implementing our designs were"
+        }
+      ]
+    },
+    "listItem-static-client-comps-new": {
+      "id": "listItem-static-client-comps-new",
+      "type": "listItem",
+      "inline": [
+        {
+          "text": "Static client comps. New potential client comes in, I change some colors, switch out logos, customize the feature set available in the comp to what the client is looking for etc."
+        }
+      ],
+      "parent": "list-static-client-comps-new",
+      "children": []
+    },
+    "listItem-a-series-of-motion": {
+      "id": "listItem-a-series-of-motion",
+      "type": "listItem",
+      "inline": [
+        {
+          "text": "A series of motion graphics presentations presenting the services that Lodestone could provide clients. In taking on these presentations I needed to translate the existing Lodestone Social brand identity to a motion graphics Adobe After Effects comp, and in the process build my comps in such a way that additional videos would be relatively easy to iterate on. Additionally, while I sought to create a flexible and powerful system for producing presentation videos, I also wanted to make sure that I made our work stand out from the zillions of paint-by-numbers app presentation kits that you could buy online from websites like VideoHive."
+        }
+      ],
+      "parent": "list-static-client-comps-new",
+      "children": []
+    },
+    "list-static-client-comps-new": {
+      "id": "list-static-client-comps-new",
+      "type": "list",
+      "ordered": true,
+      "children": [
+        "listItem-static-client-comps-new",
+        "listItem-a-series-of-motion"
+      ]
+    },
+    "heading-the-solutions": {
+      "id": "heading-the-solutions",
+      "type": "heading",
+      "level": 3,
+      "inline": [
+        {
+          "text": "The Solution/s"
+        }
+      ]
+    },
+    "p-while-i-was-at": {
+      "id": "p-while-i-was-at",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "While I was at Lodestone, I was also just beginning to dip my toes into code for the first time. I was taking online classes in HTML, CSS, and Javascript. One of the things that I found interesting in learning code was the focus on D.R.Y. (Don’t Repeat Yourself) code."
+        }
+      ]
+    },
+    "image-untitled-2-7png": {
+      "id": "image-untitled-2-7png",
+      "type": "image",
+      "asset": "asset-untitled-2-7",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-2-7.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      }
+    },
+    "p-while-my-training-in": {
+      "id": "p-while-my-training-in",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "While my training in art had often emphasized the manual and specific execution of skilled craft, code as a field has an industrialized/automated paradigm at its core worldview. The genius and power of code is its ability to abstract things into functions/objects/libraries, freeing up the programmer to deal with the higher level architecture of the program."
+        }
+      ]
+    },
+    "p-lets-say-you-write": {
+      "id": "p-lets-say-you-write",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Let’s say you write a piece of code that turns a red square into a blue circle. Instead of writing that piece of code over and over again, every place in a program where you need to turn a red square into a blue circle, you abstract that code into a self contained function that can then be invoked everywhere in the program you need that functionality. And this saves a lot of time, because, you can write a function once and then just invoke it wherever needed. Furthermore if later on you decide you want to change the red square into a blue triangle, you can modify you original function and the changes will propagate throughout the entire program!"
+        }
+      ]
+    },
+    "image-untitled-3-7png": {
+      "id": "image-untitled-3-7png",
+      "type": "image",
+      "asset": "asset-untitled-3-7",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-3-7.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery"
+    },
+    "image-untitled-4-7png": {
+      "id": "image-untitled-4-7png",
+      "type": "image",
+      "asset": "asset-untitled-4-7",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-4-7.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery"
+    },
+    "image-untitled-5-7png": {
+      "id": "image-untitled-5-7png",
+      "type": "image",
+      "asset": "asset-untitled-5-7",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-5-7.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery"
+    },
+    "image-untitled-6-7png": {
+      "id": "image-untitled-6-7png",
+      "type": "image",
+      "asset": "asset-untitled-6-7",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-6-7.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery"
+    },
+    "image-untitled-7-7png": {
+      "id": "image-untitled-7-7png",
+      "type": "image",
+      "asset": "asset-untitled-7-7",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-7-7.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery"
+    },
+    "image-untitled-8-7png": {
+      "id": "image-untitled-8-7png",
+      "type": "image",
+      "asset": "asset-untitled-8-7",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-8-7.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery"
+    },
+    "image-untitled-9-7png": {
+      "id": "image-untitled-9-7png",
+      "type": "image",
+      "asset": "asset-untitled-9-7",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-9-7.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery"
+    },
+    "image-untitled-10-7png": {
+      "id": "image-untitled-10-7png",
+      "type": "image",
+      "asset": "asset-untitled-10-7",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-10-7.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery"
+    },
+    "image-untitled-11-7png": {
+      "id": "image-untitled-11-7png",
+      "type": "image",
+      "asset": "asset-untitled-11-7",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-11-7.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery"
+    },
+    "image-untitled-12-7png": {
+      "id": "image-untitled-12-7png",
+      "type": "image",
+      "asset": "asset-untitled-12-7",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-12-7.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery"
+    },
+    "image-untitled-13-6png": {
+      "id": "image-untitled-13-6png",
+      "type": "image",
+      "asset": "asset-untitled-13-6",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-13-6.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery"
+    },
+    "megaGallery-megagallery": {
+      "id": "megaGallery-megagallery",
+      "type": "megaGallery",
+      "style": {
+        "columns": 5,
+        "align": "wide"
+      },
+      "children": [
+        "image-untitled-3-7png",
+        "image-untitled-4-7png",
+        "image-untitled-5-7png",
+        "image-untitled-6-7png",
+        "image-untitled-7-7png",
+        "image-untitled-8-7png",
+        "image-untitled-9-7png",
+        "image-untitled-10-7png",
+        "image-untitled-11-7png",
+        "image-untitled-12-7png",
+        "image-untitled-13-6png"
+      ]
+    },
+    "p-as-i-was-learning": {
+      "id": "p-as-i-was-learning",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "As I was learning this, it occurred to me that the same thing could be done with our PSD comps in Photoshop. By breaking out individual parts into their own components, contained within Photoshop “Smart Objects”, I could speed up my future iteration speed and make it easy to customize things much more quickly. The CTA button needs to be blue? Just open up a smart object and edit it. Save. And the change is proliferated throughout the entire document and screens. This was literally years before I heard of Design Systems. I think it’s actually a fairly obvious leap to make once you become more familiar with code and code thinking, but I have to admit I’m a little proud of hitting upon this way of thinking, even if by accident, that is now so ubiquitous in the design world."
+        }
+      ]
+    },
+    "image-untitled-14-5png": {
+      "id": "image-untitled-14-5png",
+      "type": "image",
+      "asset": "asset-untitled-14-5",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-14-5.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-2"
+    },
+    "image-untitled-15-5png": {
+      "id": "image-untitled-15-5png",
+      "type": "image",
+      "asset": "asset-untitled-15-5",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-15-5.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-2"
+    },
+    "image-untitled-16-5png": {
+      "id": "image-untitled-16-5png",
+      "type": "image",
+      "asset": "asset-untitled-16-5",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-16-5.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-2"
+    },
+    "image-untitled-17-5png": {
+      "id": "image-untitled-17-5png",
+      "type": "image",
+      "asset": "asset-untitled-17-5",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-17-5.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-2"
+    },
+    "image-untitled-18-5png": {
+      "id": "image-untitled-18-5png",
+      "type": "image",
+      "asset": "asset-untitled-18-5",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-18-5.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-2"
+    },
+    "image-untitled-19-5png": {
+      "id": "image-untitled-19-5png",
+      "type": "image",
+      "asset": "asset-untitled-19-5",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-19-5.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-2"
+    },
+    "image-untitled-20-5png": {
+      "id": "image-untitled-20-5png",
+      "type": "image",
+      "asset": "asset-untitled-20-5",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-20-5.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-2"
+    },
+    "megaGallery-megagallery-2": {
+      "id": "megaGallery-megagallery-2",
+      "type": "megaGallery",
+      "style": {
+        "columns": 4,
+        "align": "wide"
+      },
+      "children": [
+        "image-untitled-14-5png",
+        "image-untitled-15-5png",
+        "image-untitled-16-5png",
+        "image-untitled-17-5png",
+        "image-untitled-18-5png",
+        "image-untitled-19-5png",
+        "image-untitled-20-5png"
+      ]
+    },
+    "p-this-change-in-our": {
+      "id": "p-this-change-in-our",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "This change in our workflow greatly speeded up things and also helped to instill a greater level of rigour in our design system language."
+        }
+      ]
+    },
+    "image-untitled-21-5png": {
+      "id": "image-untitled-21-5png",
+      "type": "image",
+      "asset": "asset-untitled-21-5",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-21-5.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-3"
+    },
+    "image-untitled-22-5png": {
+      "id": "image-untitled-22-5png",
+      "type": "image",
+      "asset": "asset-untitled-22-5",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-22-5.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-3"
+    },
+    "image-untitled-23-5png": {
+      "id": "image-untitled-23-5png",
+      "type": "image",
+      "asset": "asset-untitled-23-5",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-23-5.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-3"
+    },
+    "image-untitled-24-5png": {
+      "id": "image-untitled-24-5png",
+      "type": "image",
+      "asset": "asset-untitled-24-5",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-24-5.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-3"
+    },
+    "image-untitled-25-5png": {
+      "id": "image-untitled-25-5png",
+      "type": "image",
+      "asset": "asset-untitled-25-5",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-25-5.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-3"
+    },
+    "image-untitled-26-5png": {
+      "id": "image-untitled-26-5png",
+      "type": "image",
+      "asset": "asset-untitled-26-5",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-26-5.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-3"
+    },
+    "image-untitled-27-5png": {
+      "id": "image-untitled-27-5png",
+      "type": "image",
+      "asset": "asset-untitled-27-5",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-27-5.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-3"
+    },
+    "image-untitled-28-5png": {
+      "id": "image-untitled-28-5png",
+      "type": "image",
+      "asset": "asset-untitled-28-5",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-28-5.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-3"
+    },
+    "megaGallery-megagallery-3": {
+      "id": "megaGallery-megagallery-3",
+      "type": "megaGallery",
+      "style": {
+        "columns": 4,
+        "align": "wide"
+      },
+      "children": [
+        "image-untitled-21-5png",
+        "image-untitled-22-5png",
+        "image-untitled-23-5png",
+        "image-untitled-24-5png",
+        "image-untitled-25-5png",
+        "image-untitled-26-5png",
+        "image-untitled-27-5png",
+        "image-untitled-28-5png"
+      ]
+    },
+    "p-the-second-challenge-was": {
+      "id": "p-the-second-challenge-was",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "The second challenge was to translate our existing branding over to an After Effects comp and to build it in such a way that it was easily iterated on using D.R.Y methodology. The actual D.R.Y. stuff is pretty straightforward, and not all that different from what I did in Photoshop. Adobe owns both programs so there’s a lot of crossover in their approach to things."
+        }
+      ]
+    },
+    "p-what-was-a-unique": {
+      "id": "p-what-was-a-unique",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "What was a unique challenge to this issue was that in presenting our app, I wanted to make sure that we retained a human element. It’s pretty easy to buy a ready made app presentation video comp online and then just plug-in your pictures and render the result. I insisted that we actually film demos of people using our apps. This would be useful, because it would show off the unique features of our applications (which is difficult to do with ready-made comps) but would also humanize and contextualize our applications in the environments and the people who would use those apps."
+        }
+      ]
+    },
+    "p-balancing-the-bespoke-aspects": {
+      "id": "p-balancing-the-bespoke-aspects",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Balancing the bespoke aspects of craft and the scalability of design/dev is the key to creating a brand that is both agile and human."
+        }
+      ]
+    }
+  },
+  "assets": {
+    "asset-untitled-2-7": {
+      "id": "asset-untitled-2-7",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-2-7.png",
+      "alt": "",
+      "wpId": 527
+    },
+    "asset-untitled-3-7": {
+      "id": "asset-untitled-3-7",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-3-7.png",
+      "alt": "",
+      "wpId": 528
+    },
+    "asset-untitled-4-7": {
+      "id": "asset-untitled-4-7",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-4-7.png",
+      "alt": "",
+      "wpId": 529
+    },
+    "asset-untitled-5-7": {
+      "id": "asset-untitled-5-7",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-5-7.png",
+      "alt": "",
+      "wpId": 530
+    },
+    "asset-untitled-6-7": {
+      "id": "asset-untitled-6-7",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-6-7.png",
+      "alt": "",
+      "wpId": 531
+    },
+    "asset-untitled-7-7": {
+      "id": "asset-untitled-7-7",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-7-7.png",
+      "alt": "",
+      "wpId": 532
+    },
+    "asset-untitled-8-7": {
+      "id": "asset-untitled-8-7",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-8-7.png",
+      "alt": "",
+      "wpId": 533
+    },
+    "asset-untitled-9-7": {
+      "id": "asset-untitled-9-7",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-9-7.png",
+      "alt": "",
+      "wpId": 534
+    },
+    "asset-untitled-10-7": {
+      "id": "asset-untitled-10-7",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-10-7.png",
+      "alt": "",
+      "wpId": 535
+    },
+    "asset-untitled-11-7": {
+      "id": "asset-untitled-11-7",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-11-7.png",
+      "alt": "",
+      "wpId": 536
+    },
+    "asset-untitled-12-7": {
+      "id": "asset-untitled-12-7",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-12-7.png",
+      "alt": "",
+      "wpId": 537
+    },
+    "asset-untitled-13-6": {
+      "id": "asset-untitled-13-6",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-13-6.png",
+      "alt": "",
+      "wpId": 538
+    },
+    "asset-untitled-14-5": {
+      "id": "asset-untitled-14-5",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-14-5.png",
+      "alt": "",
+      "wpId": 539
+    },
+    "asset-untitled-15-5": {
+      "id": "asset-untitled-15-5",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-15-5.png",
+      "alt": "",
+      "wpId": 540
+    },
+    "asset-untitled-16-5": {
+      "id": "asset-untitled-16-5",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-16-5.png",
+      "alt": "",
+      "wpId": 541
+    },
+    "asset-untitled-17-5": {
+      "id": "asset-untitled-17-5",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-17-5.png",
+      "alt": "",
+      "wpId": 542
+    },
+    "asset-untitled-18-5": {
+      "id": "asset-untitled-18-5",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-18-5.png",
+      "alt": "",
+      "wpId": 543
+    },
+    "asset-untitled-19-5": {
+      "id": "asset-untitled-19-5",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-19-5.png",
+      "alt": "",
+      "wpId": 544
+    },
+    "asset-untitled-20-5": {
+      "id": "asset-untitled-20-5",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-20-5.png",
+      "alt": "",
+      "wpId": 545
+    },
+    "asset-untitled-21-5": {
+      "id": "asset-untitled-21-5",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-21-5.png",
+      "alt": "",
+      "wpId": 546
+    },
+    "asset-untitled-22-5": {
+      "id": "asset-untitled-22-5",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-22-5.png",
+      "alt": "",
+      "wpId": 547
+    },
+    "asset-untitled-23-5": {
+      "id": "asset-untitled-23-5",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-23-5.png",
+      "alt": "",
+      "wpId": 548
+    },
+    "asset-untitled-24-5": {
+      "id": "asset-untitled-24-5",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-24-5.png",
+      "alt": "",
+      "wpId": 549
+    },
+    "asset-untitled-25-5": {
+      "id": "asset-untitled-25-5",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-25-5.png",
+      "alt": "",
+      "wpId": 550
+    },
+    "asset-untitled-26-5": {
+      "id": "asset-untitled-26-5",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-26-5.png",
+      "alt": "",
+      "wpId": 551
+    },
+    "asset-untitled-27-5": {
+      "id": "asset-untitled-27-5",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-27-5.png",
+      "alt": "",
+      "wpId": 552
+    },
+    "asset-untitled-28-5": {
+      "id": "asset-untitled-28-5",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-28-5.png",
+      "alt": "",
+      "wpId": 553
+    },
+    "asset-untitled-47": {
+      "id": "asset-untitled-47",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-47.png",
+      "alt": ""
+    }
+  }
+}

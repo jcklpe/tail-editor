@@ -1,0 +1,979 @@
+{
+  "doc": {
+    "schema": "content-graph/0.1",
+    "id": "post-maps-of-the-world-in-its-becoming-visual-essay-3b0f5b2faf4d",
+    "kind": "post",
+    "slug": "maps-of-the-world-in-its-becoming-visual-essay-3b0f5b2faf4d",
+    "title": "Maps of the World in Its Becoming: Visual Essay",
+    "excerpt": "A visual essay connecting trout camouflage, Turing patterns, and neural-network imagery, with an artist statement inspired by Cormac McCarthy's The Road.",
+    "date": "2023-12-18 01:36:53",
+    "featured": "asset-medium-f167409a731c3c8c3a6358c6fe765b85",
+    "children": [
+      "p-from-a-recent-group",
+      "mediaText-once-there-were-brook",
+      "heading-artist-statement",
+      "p-i-began-experimenting-with",
+      "p-adding-to-the-formalist",
+      "p-turing-patterns-form-the",
+      "p-this-quote-from-cormac",
+      "heading-miscellaneous-explanations",
+      "heading-what-is-a-reaction",
+      "p-a-reaction-diffusion-system",
+      "p-the-core-concept-of",
+      "quote-the-turing-pattern-is",
+      "image-medium-efc4b91947f00ae84b3f2f912379aba5p",
+      "heading-what-is-art-formalism",
+      "p-art-formalism-is-used",
+      "p-to-me-art-formalism",
+      "image-medium-0f0bc36a338aa6385513bef7f2ddc7a9p",
+      "p-renoir-is-quoted-without",
+      "p-when-i-say-formalist",
+      "p-in-more-traditional-generative",
+      "p-heres-a-fun-interactive",
+      "image-medium-05373756a87a27a035ec37d8bbdeb4bfp",
+      "p-you-can-find-a",
+      "p-this-one-is-also",
+      "p-in-maps-of-the",
+      "p-one-thing-i-like",
+      "heading-related-images",
+      "p-handful-of-example-outputs",
+      "image-medium-26fc88259ecde33c8f63f93bcad2e0afp",
+      "p-more-playing-around-with",
+      "gallery-rainbow-trout-vermiculate-pattern",
+      "gallery-vermiculite-patterns-midjourney-v5",
+      "p-vermiculite-means-full-of",
+      "gallery-brain-coral-neon-pattern",
+      "gallery-brain-coral-neon-light",
+      "gallery-brain-coral-zebra-jaguar",
+      "gallery-oil-slick-venation-tiger",
+      "gallery-jaguar-pattern-brain-coral",
+      "gallery-red-brain-coral-maze",
+      "p-disclaimer-parts-of-the"
+    ]
+  },
+  "nodes": {
+    "p-from-a-recent-group": {
+      "id": "p-from-a-recent-group",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "From "
+        },
+        {
+          "text": "a recent group show",
+          "href": "https://www.instagram.com/reel/CzWWMQ7u5do/?utm_source=ig_web_copy_link&igshid=MzRlODBiNWFlZA=="
+        },
+        {
+          "text": " I was in:"
+        }
+      ]
+    },
+    "p-once-there-were-brook": {
+      "id": "p-once-there-were-brook",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "“Once there were brook trout in the streams in the mountains. You could see them standing in the amber current where the white edges of their fins wimpled softly in the flow. They smelled of moss in your hand. Polished and muscular and torsional. On their backs were vermiculate patterns that were maps of the world in its becoming. Maps and mazes. Of a thing which could not be put back. Not be made right again. In the deep glens where they lived all things were older than man and they hummed of mystery.”"
+        },
+        {
+          "text": "\n— The Road by Cormac McCarthy"
+        }
+      ],
+      "style": {
+        "placeholder": "Content…"
+      },
+      "parent": "mediaText-once-there-were-brook"
+    },
+    "mediaText-once-there-were-brook": {
+      "id": "mediaText-once-there-were-brook",
+      "type": "mediaText",
+      "asset": "asset-medium-f167409a731c3c8c3a6358c6fe765b85-",
+      "style": {
+        "align": "wide",
+        "linkDestination": "none",
+        "mediaWidth": 36
+      },
+      "children": [
+        "p-once-there-were-brook"
+      ]
+    },
+    "heading-artist-statement": {
+      "id": "heading-artist-statement",
+      "type": "heading",
+      "level": 2,
+      "inline": [
+        {
+          "text": "Artist Statement"
+        }
+      ]
+    },
+    "p-i-began-experimenting-with": {
+      "id": "p-i-began-experimenting-with",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "I began experimenting with Turing patterns in my neural network practice as a sort of joke. Reaction-diffusion systems are a common tool in generative art, and I found the idea of recreating these generative patterns using a generative neural network as funny in a formalist pun sort of way."
+        }
+      ]
+    },
+    "p-adding-to-the-formalist": {
+      "id": "p-adding-to-the-formalist",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Adding to the formalist pun is the fact that both neural networks and turing patterns utilize diffusion. Gradient diffusion is a key technique used in backpropagation, the training of neural network models, and diffusion is the process by which Turing patterns operate. Turing patterns and gradient diffusion are related only in the broad sense that they both involve the propagation or diffusion of information, but the specific mechanisms and mathematical frameworks are quite different (or so I’m told, I’m bad at math)."
+        }
+      ]
+    },
+    "p-turing-patterns-form-the": {
+      "id": "p-turing-patterns-form-the",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Turing patterns form the basis of many patterns we see in nature, such as brain coral, the patterns of a leopard’s coat, the molars of a mouse, and yes the vermiculite pattern of a trout’s camouflage."
+        }
+      ]
+    },
+    "p-this-quote-from-cormac": {
+      "id": "p-this-quote-from-cormac",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "This quote from Cormac McCarthy’s The Road has stuck in my head for years. The Narrator muses on the mystery and wonder of the deterministic world. The world is like an impossibly complex reaction-diffusion system, and we are around for a very short slice of its evolution."
+        }
+      ]
+    },
+    "heading-miscellaneous-explanations": {
+      "id": "heading-miscellaneous-explanations",
+      "type": "heading",
+      "level": 2,
+      "inline": [
+        {
+          "text": "Miscellaneous Explanations"
+        }
+      ]
+    },
+    "heading-what-is-a-reaction": {
+      "id": "heading-what-is-a-reaction",
+      "type": "heading",
+      "level": 3,
+      "inline": [
+        {
+          "text": "What is a reaction diffusion system and Turing pattern?"
+        }
+      ]
+    },
+    "p-a-reaction-diffusion-system": {
+      "id": "p-a-reaction-diffusion-system",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "A reaction diffusion system is a mathematical model that describes how the concentrations of one or more chemical substances change over space and time due to both reaction and diffusion. Turing patterns are the resulting patterns from these systems."
+        }
+      ]
+    },
+    "p-the-core-concept-of": {
+      "id": "p-the-core-concept-of",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "The core concept of a reaction-diffusion system is straightforward: it involves two chemicals, one serving as an activator and the other as an inhibitor. The interplay between these activator and inhibitor chemicals gives rise to what is known as the Turing pattern. Unlike a top-down approach seen in human urban planning, where a higher authority dictates the layout of roads, reaction-diffusion systems are decentralized. They generate patterns through the bottom-up interaction of the system, without external guidance. To illustrate, consider the difference between a carefully choreographed musical number and the spontaneous, decentralized dynamics of a dance party."
+        }
+      ]
+    },
+    "p-the-turing-pattern-is": {
+      "id": "p-the-turing-pattern-is",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "“The Turing pattern is a concept introduced by English mathematician Alan Turing in a 1952 paper titled “The Chemical Basis of Morphogenesis” which describes how patterns in nature, such as stripes and spots, can arise naturally and autonomously from a homogeneous, uniform state. The pattern arises due to Turing instability which in turn arises due to the interplay between differential diffusion (i.e., different values of diffusion coefficients) of chemical species and chemical reaction. The instability mechanism is unforeseen because a pure diffusion process would be anticipated to have a stabilizing influence on the system."
+        }
+      ],
+      "parent": "group-the-turing-pattern-is"
+    },
+    "group-the-turing-pattern-is": {
+      "id": "group-the-turing-pattern-is",
+      "type": "group",
+      "style": {
+        "layout": {
+          "type": "flex",
+          "flexWrap": "nowrap"
+        }
+      },
+      "parent": "quote-the-turing-pattern-is",
+      "children": [
+        "p-the-turing-pattern-is"
+      ]
+    },
+    "p-in-his-paper-turing": {
+      "id": "p-in-his-paper-turing",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "In his paper, Turing examined the behaviour of a system in which two diffusible substances interact with each other, and found that such a system is able to generate a spatially periodic pattern even from a random or almost uniform initial condition. Prior to the discovery of this instability mechanism arising due to unequal diffusion coefficients of the two substances, diffusional effects were always presumed to have stabilizing influences on the system."
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "text": "\nTuring hypothesized that the resulting wavelike patterns are the chemical basis of morphogenesis. Turing patterning is often found in combination with other patterns: vertebrate limb development is one of the many phenotypes exhibiting Turing patterning overlapped with a complementary pattern”"
+        }
+      ],
+      "style": {
+        "align": "wide"
+      },
+      "parent": "quote-the-turing-pattern-is"
+    },
+    "p----turing-pattern-on": {
+      "id": "p----turing-pattern-on",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "-- "
+        },
+        {
+          "text": "Turing Pattern on Wikipedia",
+          "href": "https://en.wikipedia.org/wiki/Turing_pattern"
+        }
+      ],
+      "parent": "quote-the-turing-pattern-is"
+    },
+    "quote-the-turing-pattern-is": {
+      "id": "quote-the-turing-pattern-is",
+      "type": "quote",
+      "children": [
+        "group-the-turing-pattern-is",
+        "p-in-his-paper-turing",
+        "p----turing-pattern-on"
+      ]
+    },
+    "image-medium-efc4b91947f00ae84b3f2f912379aba5p": {
+      "id": "image-medium-efc4b91947f00ae84b3f2f912379aba5p",
+      "type": "image",
+      "asset": "asset-medium-efc4b91947f00ae84b3f2f912379aba5",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none",
+        "align": "wide"
+      }
+    },
+    "heading-what-is-art-formalism": {
+      "id": "heading-what-is-art-formalism",
+      "type": "heading",
+      "level": 2,
+      "inline": [
+        {
+          "text": "What is art formalism?"
+        }
+      ]
+    },
+    "p-art-formalism-is-used": {
+      "id": "p-art-formalism-is-used",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Art formalism",
+          "href": "https://en.wikipedia.org/wiki/Formalism_(art)"
+        },
+        {
+          "text": " is used to refer to an approach to analyzing or creating art, which primarily focuses on the “form” of the art. IE: it’s color, shape, composition, size, texture, material, etc"
+        }
+      ]
+    },
+    "p-to-me-art-formalism": {
+      "id": "p-to-me-art-formalism",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "To me, art formalism means thinking about how the material limits of the medium inform its final output. Oil paint acts one way, watercolor another. Ithink most “innovation” in art comes from people testing the limits of new mediums and figuring the boundaries of how things work."
+        }
+      ]
+    },
+    "image-medium-0f0bc36a338aa6385513bef7f2ddc7a9p": {
+      "id": "image-medium-0f0bc36a338aa6385513bef7f2ddc7a9p",
+      "type": "image",
+      "asset": "asset-medium-0f0bc36a338aa6385513bef7f2ddc7a9",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none",
+        "align": "wide"
+      }
+    },
+    "p-renoir-is-quoted-without": {
+      "id": "p-renoir-is-quoted-without",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Renoir is quoted",
+          "href": "https://www.winsornewton.com/na/articles/art-history/history-metal-paint-tube/"
+        },
+        {
+          "text": ": “Without paint in tubes there would have been… nothing of what the journalists were later to call Impressionists.” Pre-mixed colors allowed for more diverse colors, and made paint portable, allowing for painting en plein aire (Outside of the studio in direct observation of the natural world.)."
+        }
+      ]
+    },
+    "p-when-i-say-formalist": {
+      "id": "p-when-i-say-formalist",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "When I say “formalist pun” in my artist statement, I mean that I’m playing around with the limits of the medium. I’m subverting the normal use case for a medium by bending it to fit something else."
+        }
+      ]
+    },
+    "p-in-more-traditional-generative": {
+      "id": "p-in-more-traditional-generative",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "In more traditional generative art a reaction diffusion system is directly simulated."
+        }
+      ]
+    },
+    "p-heres-a-fun-interactive": {
+      "id": "p-heres-a-fun-interactive",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Here’s a fun interactive model of a reaction diffusion system:"
+        }
+      ]
+    },
+    "image-medium-05373756a87a27a035ec37d8bbdeb4bfp": {
+      "id": "image-medium-05373756a87a27a035ec37d8bbdeb4bfp",
+      "type": "image",
+      "asset": "asset-medium-05373756a87a27a035ec37d8bbdeb4bf",
+      "caption": [
+        {
+          "text": "Source",
+          "href": "https://rreusser.github.io/multiscale-turing-patterns"
+        }
+      ],
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none",
+        "align": "wide"
+      }
+    },
+    "p-you-can-find-a": {
+      "id": "p-you-can-find-a",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "You can find "
+        },
+        {
+          "text": "a notebook with code you can explore here",
+          "href": "https://observablehq.com/@rreusser/multiscale-turing-patterns-in-webgl"
+        },
+        {
+          "text": ". "
+        }
+      ]
+    },
+    "p-this-one-is-also": {
+      "id": "p-this-one-is-also",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "This one is also cool and gives a better visual of a reaction diffusion system over time",
+          "href": "https://observablehq.com/@mbostock/gray-scott-reaction-diffusion"
+        },
+        {
+          "text": "."
+        }
+      ]
+    },
+    "p-in-maps-of-the": {
+      "id": "p-in-maps-of-the",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "In “Maps of the World in Its Becoming”, the reaction diffusion system is not simulated. Instead the Turing pattern is generated by a neural network which has been trained on images tagged based on their content. The prompt fed into Midjourney v5 was “Rainbow trout skin pattern seamless”. The neural network model is just making an image based on what it thinks fits that prompt, not actually simulating the underlying chemical process by which the pattern is formed in nature."
+        }
+      ]
+    },
+    "p-one-thing-i-like": {
+      "id": "p-one-thing-i-like",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "One thing I like about “Maps of the World in Its Becoming” is how it helped me understand the Cormac McCarthy quote anew. I’d always liked that bit for its emotive quality but only after playing with trout patterns did I get the intended theme of fatalism/determinism in it. Formalist approaches generally eschew “content”, storytelling, or conceptual meaning, but I think it’s interesting to leverage formal qualities to fill out the a piece’s conceptual intention."
+        }
+      ]
+    },
+    "heading-related-images": {
+      "id": "heading-related-images",
+      "type": "heading",
+      "level": 2,
+      "inline": [
+        {
+          "text": "Related Images"
+        }
+      ]
+    },
+    "p-handful-of-example-outputs": {
+      "id": "p-handful-of-example-outputs",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Handful of example outputs for “Rainbow trout skin pattern seamless” :"
+        }
+      ]
+    },
+    "image-medium-26fc88259ecde33c8f63f93bcad2e0afp": {
+      "id": "image-medium-26fc88259ecde33c8f63f93bcad2e0afp",
+      "type": "image",
+      "asset": "asset-medium-26fc88259ecde33c8f63f93bcad2e0af",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none",
+        "align": "full"
+      }
+    },
+    "p-more-playing-around-with": {
+      "id": "p-more-playing-around-with",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "More playing around with the trout theme:"
+        }
+      ]
+    },
+    "image-medium-707624c106978c3cb5cc5834ab17f4e2p": {
+      "id": "image-medium-707624c106978c3cb5cc5834ab17f4e2p",
+      "type": "image",
+      "asset": "asset-medium-707624c106978c3cb5cc5834ab17f4e2",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "none"
+      },
+      "parent": "gallery-rainbow-trout-vermiculate-pattern"
+    },
+    "image-medium-58ef59e79add27ad441c5a15d4ad09a0p": {
+      "id": "image-medium-58ef59e79add27ad441c5a15d4ad09a0p",
+      "type": "image",
+      "asset": "asset-medium-58ef59e79add27ad441c5a15d4ad09a0",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "none"
+      },
+      "parent": "gallery-rainbow-trout-vermiculate-pattern"
+    },
+    "image-medium-632c4df4cabc1a9a6c122e3852c09f3dp": {
+      "id": "image-medium-632c4df4cabc1a9a6c122e3852c09f3dp",
+      "type": "image",
+      "asset": "asset-medium-632c4df4cabc1a9a6c122e3852c09f3d",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      },
+      "parent": "gallery-rainbow-trout-vermiculate-pattern"
+    },
+    "image-medium-c0ded880e5b71d6ce600bd609c866edfp": {
+      "id": "image-medium-c0ded880e5b71d6ce600bd609c866edfp",
+      "type": "image",
+      "asset": "asset-medium-c0ded880e5b71d6ce600bd609c866edf",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "none"
+      },
+      "parent": "gallery-rainbow-trout-vermiculate-pattern"
+    },
+    "image-medium-62ba0a41f32dd3c63cc6f2a0ae17b496p": {
+      "id": "image-medium-62ba0a41f32dd3c63cc6f2a0ae17b496p",
+      "type": "image",
+      "asset": "asset-medium-62ba0a41f32dd3c63cc6f2a0ae17b496",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "none"
+      },
+      "parent": "gallery-rainbow-trout-vermiculate-pattern"
+    },
+    "gallery-rainbow-trout-vermiculate-pattern": {
+      "id": "gallery-rainbow-trout-vermiculate-pattern",
+      "type": "gallery",
+      "style": {
+        "linkTo": "none",
+        "layout": {
+          "type": "flex",
+          "flexWrap": null
+        }
+      },
+      "children": [
+        "image-medium-707624c106978c3cb5cc5834ab17f4e2p",
+        "image-medium-58ef59e79add27ad441c5a15d4ad09a0p",
+        "image-medium-632c4df4cabc1a9a6c122e3852c09f3dp",
+        "image-medium-c0ded880e5b71d6ce600bd609c866edfp",
+        "image-medium-62ba0a41f32dd3c63cc6f2a0ae17b496p"
+      ]
+    },
+    "image-medium-be6db9fcf1bb4b74b478f8be473cc937p": {
+      "id": "image-medium-be6db9fcf1bb4b74b478f8be473cc937p",
+      "type": "image",
+      "asset": "asset-medium-be6db9fcf1bb4b74b478f8be473cc937",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "none"
+      },
+      "parent": "gallery-vermiculite-patterns-midjourney-v5"
+    },
+    "image-medium-449bc4db008278b7dc2d9e4c5dc6f6d0p": {
+      "id": "image-medium-449bc4db008278b7dc2d9e4c5dc6f6d0p",
+      "type": "image",
+      "asset": "asset-medium-449bc4db008278b7dc2d9e4c5dc6f6d0",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "none"
+      },
+      "parent": "gallery-vermiculite-patterns-midjourney-v5"
+    },
+    "gallery-vermiculite-patterns-midjourney-v5": {
+      "id": "gallery-vermiculite-patterns-midjourney-v5",
+      "type": "gallery",
+      "style": {
+        "linkTo": "none",
+        "layout": {
+          "type": "flex",
+          "flexWrap": null
+        }
+      },
+      "children": [
+        "image-medium-be6db9fcf1bb4b74b478f8be473cc937p",
+        "image-medium-449bc4db008278b7dc2d9e4c5dc6f6d0p"
+      ]
+    },
+    "p-vermiculite-means-full-of": {
+      "id": "p-vermiculite-means-full-of",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Vermiculite means “full of worms” in Latin by the way."
+        }
+      ]
+    },
+    "image-medium-8046a4af930a115583666c5c4944adfep": {
+      "id": "image-medium-8046a4af930a115583666c5c4944adfep",
+      "type": "image",
+      "asset": "asset-medium-8046a4af930a115583666c5c4944adfe",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "none"
+      },
+      "parent": "gallery-brain-coral-neon-pattern"
+    },
+    "image-medium-2efb5ff4414a591727109ba8d1c633aep": {
+      "id": "image-medium-2efb5ff4414a591727109ba8d1c633aep",
+      "type": "image",
+      "asset": "asset-medium-2efb5ff4414a591727109ba8d1c633ae",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "none"
+      },
+      "parent": "gallery-brain-coral-neon-pattern"
+    },
+    "image-medium-bf453c98a0fc7a7dc3e554b3627e24adp": {
+      "id": "image-medium-bf453c98a0fc7a7dc3e554b3627e24adp",
+      "type": "image",
+      "asset": "asset-medium-bf453c98a0fc7a7dc3e554b3627e24ad",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "none"
+      },
+      "parent": "gallery-brain-coral-neon-pattern"
+    },
+    "gallery-brain-coral-neon-pattern": {
+      "id": "gallery-brain-coral-neon-pattern",
+      "type": "gallery",
+      "style": {
+        "linkTo": "none",
+        "align": "wide",
+        "layout": {
+          "type": "flex",
+          "flexWrap": null
+        }
+      },
+      "children": [
+        "image-medium-8046a4af930a115583666c5c4944adfep",
+        "image-medium-2efb5ff4414a591727109ba8d1c633aep",
+        "image-medium-bf453c98a0fc7a7dc3e554b3627e24adp"
+      ]
+    },
+    "image-medium-7c28f751e8bd4373593295a4f8557fa0p": {
+      "id": "image-medium-7c28f751e8bd4373593295a4f8557fa0p",
+      "type": "image",
+      "asset": "asset-medium-7c28f751e8bd4373593295a4f8557fa0",
+      "caption": [
+        {
+          "text": "“Brain coral neon light cyberpunk zebra pattern” Midjourney v3"
+        }
+      ],
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "none"
+      },
+      "parent": "gallery-brain-coral-neon-light"
+    },
+    "gallery-brain-coral-neon-light": {
+      "id": "gallery-brain-coral-neon-light",
+      "type": "gallery",
+      "style": {
+        "linkTo": "none",
+        "layout": {
+          "type": "flex",
+          "flexWrap": null
+        }
+      },
+      "children": [
+        "image-medium-7c28f751e8bd4373593295a4f8557fa0p"
+      ]
+    },
+    "image-medium-a4158ef3e048f516ce4b1b2fc6d52824p": {
+      "id": "image-medium-a4158ef3e048f516ce4b1b2fc6d52824p",
+      "type": "image",
+      "asset": "asset-medium-a4158ef3e048f516ce4b1b2fc6d52824",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "none"
+      },
+      "parent": "gallery-brain-coral-zebra-jaguar"
+    },
+    "image-medium-6d02c433e45f6a51079018b536cb0c9fp": {
+      "id": "image-medium-6d02c433e45f6a51079018b536cb0c9fp",
+      "type": "image",
+      "asset": "asset-medium-6d02c433e45f6a51079018b536cb0c9f",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "none"
+      },
+      "parent": "gallery-brain-coral-zebra-jaguar"
+    },
+    "image-medium-900980b56290fe274f78bb20e114b2bep": {
+      "id": "image-medium-900980b56290fe274f78bb20e114b2bep",
+      "type": "image",
+      "asset": "asset-medium-900980b56290fe274f78bb20e114b2be",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "none"
+      },
+      "parent": "gallery-brain-coral-zebra-jaguar"
+    },
+    "image-medium-8009da544fedb4799560198680b4dd8ap": {
+      "id": "image-medium-8009da544fedb4799560198680b4dd8ap",
+      "type": "image",
+      "asset": "asset-medium-8009da544fedb4799560198680b4dd8a",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "none",
+        "className": "is-style-default"
+      },
+      "parent": "gallery-brain-coral-zebra-jaguar"
+    },
+    "gallery-brain-coral-zebra-jaguar": {
+      "id": "gallery-brain-coral-zebra-jaguar",
+      "type": "gallery",
+      "style": {
+        "columns": 2,
+        "imageCrop": false,
+        "linkTo": "none",
+        "layout": {
+          "type": "flex",
+          "flexWrap": null
+        }
+      },
+      "children": [
+        "image-medium-a4158ef3e048f516ce4b1b2fc6d52824p",
+        "image-medium-6d02c433e45f6a51079018b536cb0c9fp",
+        "image-medium-900980b56290fe274f78bb20e114b2bep",
+        "image-medium-8009da544fedb4799560198680b4dd8ap"
+      ]
+    },
+    "image-medium-b7b803e51163c82e384d5acaf693f8ccp": {
+      "id": "image-medium-b7b803e51163c82e384d5acaf693f8ccp",
+      "type": "image",
+      "asset": "asset-medium-b7b803e51163c82e384d5acaf693f8cc",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "none"
+      },
+      "parent": "gallery-oil-slick-venation-tiger"
+    },
+    "image-medium-97dc6536cee7e2794adb74966efc8374p": {
+      "id": "image-medium-97dc6536cee7e2794adb74966efc8374p",
+      "type": "image",
+      "asset": "asset-medium-97dc6536cee7e2794adb74966efc8374",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "none"
+      },
+      "parent": "gallery-oil-slick-venation-tiger"
+    },
+    "gallery-oil-slick-venation-tiger": {
+      "id": "gallery-oil-slick-venation-tiger",
+      "type": "gallery",
+      "style": {
+        "linkTo": "none",
+        "layout": {
+          "type": "flex",
+          "flexWrap": null
+        }
+      },
+      "children": [
+        "image-medium-b7b803e51163c82e384d5acaf693f8ccp",
+        "image-medium-97dc6536cee7e2794adb74966efc8374p"
+      ]
+    },
+    "image-medium-c14466fe537ca1334810d96721b8047bp": {
+      "id": "image-medium-c14466fe537ca1334810d96721b8047bp",
+      "type": "image",
+      "asset": "asset-medium-c14466fe537ca1334810d96721b8047b",
+      "caption": [
+        {
+          "text": "“Jaguar pattern brain coral tiger stripes warm pastel marble” Midjourney v3"
+        }
+      ],
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "none"
+      },
+      "parent": "gallery-jaguar-pattern-brain-coral"
+    },
+    "image-medium-1844739702efaa0ef2fd6475f099535bp": {
+      "id": "image-medium-1844739702efaa0ef2fd6475f099535bp",
+      "type": "image",
+      "asset": "asset-medium-1844739702efaa0ef2fd6475f099535b",
+      "caption": [
+        {
+          "text": "“Jaguar fur pattern brain coral tiger stripes rainbow pastel” Midjourney v3"
+        }
+      ],
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "none"
+      },
+      "parent": "gallery-jaguar-pattern-brain-coral"
+    },
+    "gallery-jaguar-pattern-brain-coral": {
+      "id": "gallery-jaguar-pattern-brain-coral",
+      "type": "gallery",
+      "style": {
+        "linkTo": "none",
+        "layout": {
+          "type": "flex",
+          "flexWrap": null
+        }
+      },
+      "children": [
+        "image-medium-c14466fe537ca1334810d96721b8047bp",
+        "image-medium-1844739702efaa0ef2fd6475f099535bp"
+      ]
+    },
+    "image-medium-6625ce65d02f5af7c3db4d8a525447b6p": {
+      "id": "image-medium-6625ce65d02f5af7c3db4d8a525447b6p",
+      "type": "image",
+      "asset": "asset-medium-6625ce65d02f5af7c3db4d8a525447b6",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "none"
+      },
+      "parent": "gallery-red-brain-coral-maze"
+    },
+    "image-medium-eb4a00e34100b32f47232aa459672d54p": {
+      "id": "image-medium-eb4a00e34100b32f47232aa459672d54p",
+      "type": "image",
+      "asset": "asset-medium-eb4a00e34100b32f47232aa459672d54",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "none"
+      },
+      "parent": "gallery-red-brain-coral-maze"
+    },
+    "gallery-red-brain-coral-maze": {
+      "id": "gallery-red-brain-coral-maze",
+      "type": "gallery",
+      "style": {
+        "linkTo": "none",
+        "layout": {
+          "type": "flex",
+          "flexWrap": null
+        }
+      },
+      "children": [
+        "image-medium-6625ce65d02f5af7c3db4d8a525447b6p",
+        "image-medium-eb4a00e34100b32f47232aa459672d54p"
+      ]
+    },
+    "p-disclaimer-parts-of-the": {
+      "id": "p-disclaimer-parts-of-the",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Disclaimer: Parts of the above text have been written in conjunction with ChatGPT and human readers, as writing partners."
+        }
+      ]
+    }
+  },
+  "assets": {
+    "asset-medium-f167409a731c3c8c3a6358c6fe765b85-": {
+      "id": "asset-medium-f167409a731c3c8c3a6358c6fe765b85-",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/12/medium-f167409a731c3c8c3a6358c6fe765b85-1021x1024.png",
+      "alt": "",
+      "wpId": 730
+    },
+    "asset-medium-efc4b91947f00ae84b3f2f912379aba5": {
+      "id": "asset-medium-efc4b91947f00ae84b3f2f912379aba5",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/12/medium-efc4b91947f00ae84b3f2f912379aba5.png",
+      "alt": "",
+      "wpId": 731
+    },
+    "asset-medium-0f0bc36a338aa6385513bef7f2ddc7a9": {
+      "id": "asset-medium-0f0bc36a338aa6385513bef7f2ddc7a9",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/12/medium-0f0bc36a338aa6385513bef7f2ddc7a9.png",
+      "alt": "",
+      "wpId": 732
+    },
+    "asset-medium-05373756a87a27a035ec37d8bbdeb4bf": {
+      "id": "asset-medium-05373756a87a27a035ec37d8bbdeb4bf",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/12/medium-05373756a87a27a035ec37d8bbdeb4bf.png",
+      "alt": "",
+      "wpId": 733
+    },
+    "asset-medium-26fc88259ecde33c8f63f93bcad2e0af": {
+      "id": "asset-medium-26fc88259ecde33c8f63f93bcad2e0af",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/12/medium-26fc88259ecde33c8f63f93bcad2e0af.png",
+      "alt": "",
+      "wpId": 734
+    },
+    "asset-medium-707624c106978c3cb5cc5834ab17f4e2": {
+      "id": "asset-medium-707624c106978c3cb5cc5834ab17f4e2",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/12/medium-707624c106978c3cb5cc5834ab17f4e2.png",
+      "alt": "",
+      "wpId": 735
+    },
+    "asset-medium-58ef59e79add27ad441c5a15d4ad09a0": {
+      "id": "asset-medium-58ef59e79add27ad441c5a15d4ad09a0",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/12/medium-58ef59e79add27ad441c5a15d4ad09a0.png",
+      "alt": "",
+      "wpId": 737
+    },
+    "asset-medium-632c4df4cabc1a9a6c122e3852c09f3d": {
+      "id": "asset-medium-632c4df4cabc1a9a6c122e3852c09f3d",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/12/medium-632c4df4cabc1a9a6c122e3852c09f3d.png",
+      "alt": "",
+      "wpId": 738
+    },
+    "asset-medium-c0ded880e5b71d6ce600bd609c866edf": {
+      "id": "asset-medium-c0ded880e5b71d6ce600bd609c866edf",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/12/medium-c0ded880e5b71d6ce600bd609c866edf.png",
+      "alt": "",
+      "wpId": 736
+    },
+    "asset-medium-62ba0a41f32dd3c63cc6f2a0ae17b496": {
+      "id": "asset-medium-62ba0a41f32dd3c63cc6f2a0ae17b496",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/12/medium-62ba0a41f32dd3c63cc6f2a0ae17b496.png",
+      "alt": "",
+      "wpId": 739
+    },
+    "asset-medium-be6db9fcf1bb4b74b478f8be473cc937": {
+      "id": "asset-medium-be6db9fcf1bb4b74b478f8be473cc937",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/12/medium-be6db9fcf1bb4b74b478f8be473cc937.png",
+      "alt": "",
+      "wpId": 740
+    },
+    "asset-medium-449bc4db008278b7dc2d9e4c5dc6f6d0": {
+      "id": "asset-medium-449bc4db008278b7dc2d9e4c5dc6f6d0",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/12/medium-449bc4db008278b7dc2d9e4c5dc6f6d0.png",
+      "alt": "",
+      "wpId": 741
+    },
+    "asset-medium-8046a4af930a115583666c5c4944adfe": {
+      "id": "asset-medium-8046a4af930a115583666c5c4944adfe",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/12/medium-8046a4af930a115583666c5c4944adfe.png",
+      "alt": "",
+      "wpId": 743
+    },
+    "asset-medium-2efb5ff4414a591727109ba8d1c633ae": {
+      "id": "asset-medium-2efb5ff4414a591727109ba8d1c633ae",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/12/medium-2efb5ff4414a591727109ba8d1c633ae.png",
+      "alt": "",
+      "wpId": 744
+    },
+    "asset-medium-bf453c98a0fc7a7dc3e554b3627e24ad": {
+      "id": "asset-medium-bf453c98a0fc7a7dc3e554b3627e24ad",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/12/medium-bf453c98a0fc7a7dc3e554b3627e24ad.png",
+      "alt": "",
+      "wpId": 745
+    },
+    "asset-medium-7c28f751e8bd4373593295a4f8557fa0": {
+      "id": "asset-medium-7c28f751e8bd4373593295a4f8557fa0",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/12/medium-7c28f751e8bd4373593295a4f8557fa0.png",
+      "alt": "",
+      "wpId": 742
+    },
+    "asset-medium-a4158ef3e048f516ce4b1b2fc6d52824": {
+      "id": "asset-medium-a4158ef3e048f516ce4b1b2fc6d52824",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/12/medium-a4158ef3e048f516ce4b1b2fc6d52824.png",
+      "alt": "",
+      "wpId": 746
+    },
+    "asset-medium-6d02c433e45f6a51079018b536cb0c9f": {
+      "id": "asset-medium-6d02c433e45f6a51079018b536cb0c9f",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/12/medium-6d02c433e45f6a51079018b536cb0c9f.png",
+      "alt": "",
+      "wpId": 749
+    },
+    "asset-medium-900980b56290fe274f78bb20e114b2be": {
+      "id": "asset-medium-900980b56290fe274f78bb20e114b2be",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/12/medium-900980b56290fe274f78bb20e114b2be.png",
+      "alt": "",
+      "wpId": 747
+    },
+    "asset-medium-8009da544fedb4799560198680b4dd8a": {
+      "id": "asset-medium-8009da544fedb4799560198680b4dd8a",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/12/medium-8009da544fedb4799560198680b4dd8a.png",
+      "alt": "",
+      "wpId": 748
+    },
+    "asset-medium-b7b803e51163c82e384d5acaf693f8cc": {
+      "id": "asset-medium-b7b803e51163c82e384d5acaf693f8cc",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/12/medium-b7b803e51163c82e384d5acaf693f8cc.png",
+      "alt": "",
+      "wpId": 752
+    },
+    "asset-medium-97dc6536cee7e2794adb74966efc8374": {
+      "id": "asset-medium-97dc6536cee7e2794adb74966efc8374",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/12/medium-97dc6536cee7e2794adb74966efc8374.png",
+      "alt": "",
+      "wpId": 751
+    },
+    "asset-medium-c14466fe537ca1334810d96721b8047b": {
+      "id": "asset-medium-c14466fe537ca1334810d96721b8047b",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/12/medium-c14466fe537ca1334810d96721b8047b.png",
+      "alt": "",
+      "wpId": 753
+    },
+    "asset-medium-1844739702efaa0ef2fd6475f099535b": {
+      "id": "asset-medium-1844739702efaa0ef2fd6475f099535b",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/12/medium-1844739702efaa0ef2fd6475f099535b.png",
+      "alt": "",
+      "wpId": 750
+    },
+    "asset-medium-6625ce65d02f5af7c3db4d8a525447b6": {
+      "id": "asset-medium-6625ce65d02f5af7c3db4d8a525447b6",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/12/medium-6625ce65d02f5af7c3db4d8a525447b6.png",
+      "alt": "",
+      "wpId": 754
+    },
+    "asset-medium-eb4a00e34100b32f47232aa459672d54": {
+      "id": "asset-medium-eb4a00e34100b32f47232aa459672d54",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/12/medium-eb4a00e34100b32f47232aa459672d54.png",
+      "alt": "",
+      "wpId": 755
+    },
+    "asset-medium-f167409a731c3c8c3a6358c6fe765b85": {
+      "id": "asset-medium-f167409a731c3c8c3a6358c6fe765b85",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2023/12/medium-f167409a731c3c8c3a6358c6fe765b85.png",
+      "alt": ""
+    }
+  }
+}

@@ -1,0 +1,972 @@
+{
+  "doc": {
+    "schema": "content-graph/0.1",
+    "id": "post-tutorial-for-artists-on-how-to-use-a-neural-network-part-2-4e94e1d2cbe9",
+    "kind": "post",
+    "slug": "tutorial-for-artists-on-how-to-use-a-neural-network-part-2-4e94e1d2cbe9",
+    "title": "Tutorial for Artists on how to use a Neural Network — Part 2",
+    "excerpt": "An introduction to the command line for artists, followed by the original DeepStyle installation workflow using Torch7, loadcaffe, and CUDA on Ubuntu.",
+    "date": "2018-04-30 07:32:18",
+    "featured": "asset-medium-1-hjngdnhdgdof9rwfmnhvaa",
+    "children": [
+      "p-originally-published-at-wwwjackalopetech",
+      "p-okay-so-weve-installed",
+      "heading-what-is-a-cli",
+      "p-when-you-use-a",
+      "p-a-big-advantage-of",
+      "p-there-are-some-people",
+      "p-if-you-feel-up",
+      "image-medium-0-g9mmtpkvdwhlftkqpng",
+      "p-to-access-a-cli",
+      "image-medium-0-dnlgt7zyno7g9ewjpng",
+      "p-sometimes-throughout-these-tutorials",
+      "heading-the-big-picture",
+      "p-here-are-the-broad",
+      "list-install-the-dependencies-for",
+      "heading-what-that-means",
+      "p-dependencies-are-pieces-of",
+      "p-the-main-dependencies-we",
+      "p-finally-cuda-is-a",
+      "p-the-important-take-away",
+      "heading-how-to-get-help",
+      "p-nobody-can-do-this",
+      "heading-ways-you-can-get",
+      "list-you-can-message-me",
+      "p-important-information-i-dont",
+      "p-you-dont-have-to",
+      "p-when-you-post-a",
+      "p-you-can-post-much",
+      "p-i-also-think-that",
+      "heading-time-to-install",
+      "heading-install-torch7",
+      "p-open-the-terminal-and",
+      "code-code",
+      "p-cd-stands-for-change",
+      "p-next-type",
+      "code-code-2",
+      "p-the-cli-will-then",
+      "p-if-you-had-to",
+      "p-once-its-done-type",
+      "code-code-3",
+      "p-you-might-also-have",
+      "p-that-will-download-the",
+      "code-code-4",
+      "p-that-will-change-your",
+      "p-hopefully-no-problems-so",
+      "heading-install-loadcaffe",
+      "p-okay-first-thing-is",
+      "code-code-5",
+      "p-now-you-just-got",
+      "code-code-6",
+      "p-presto-now-its-time",
+      "heading-install-deepstyle",
+      "p-okay-now-its-time",
+      "p-first",
+      "code-code-7",
+      "p-second",
+      "code-code-8",
+      "p-third",
+      "code-code-9",
+      "p-fourth",
+      "code-code-10",
+      "p-this-downloads-the-learning",
+      "p-now-test",
+      "code-code-11",
+      "p-if-it-works-properly",
+      "code-code-12",
+      "p-woo",
+      "p-but-you-arent-done",
+      "heading-install-cuda",
+      "p-to-install-cuda-youre",
+      "p-youll-want-to-use",
+      "image-medium-0-vz4h9v-ha-9gx2tzpng",
+      "p-download-and-run-both",
+      "code-code-13",
+      "p-that-is-to-check",
+      "code-code-14",
+      "p-now-youre-going-to",
+      "p-run-this-command",
+      "code-code-15",
+      "p-and-then-this",
+      "code-code-16",
+      "p-run-this-to-check",
+      "code-code-17",
+      "p-and-then-youll-see",
+      "code-code-18",
+      "p-finally-you-can-use",
+      "p-check-it-using-this",
+      "code-code-19",
+      "p-if-that-doesnt-work",
+      "p-last-week-was-how",
+      "p-ive-also-got-a"
+    ]
+  },
+  "nodes": {
+    "p-originally-published-at-wwwjackalopetech": {
+      "id": "p-originally-published-at-wwwjackalopetech",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Originally published at ",
+          "marks": [
+            "em"
+          ]
+        },
+        {
+          "text": "www.jackalope.tech",
+          "marks": [
+            "em"
+          ],
+          "href": "https://www.jackalope.tech/how-artists-can-set-up-their-own-neural-network-part-2-neural-network-install/"
+        },
+        {
+          "text": " on April 30, 2018.",
+          "marks": [
+            "em"
+          ]
+        }
+      ]
+    },
+    "p-okay-so-weve-installed": {
+      "id": "p-okay-so-weve-installed",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Okay so we’ve "
+        },
+        {
+          "text": "installed the Ubuntu partition last week",
+          "href": "http://cms.my-website.localhost/how-artists-can-set-up-their-own-neural-network-part-1-installation-5dddac1ca331/"
+        },
+        {
+          "text": ", and now we’re going to install the neural network Deep Style. This is where stuff is probably the most difficult. I’m going to equip you with the tools to solve those problems."
+        }
+      ]
+    },
+    "heading-what-is-a-cli": {
+      "id": "heading-what-is-a-cli",
+      "type": "heading",
+      "level": 2,
+      "inline": [
+        {
+          "text": "What is a CLI?"
+        }
+      ]
+    },
+    "p-when-you-use-a": {
+      "id": "p-when-you-use-a",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "When you use a program such as your internet browser, or Photoshop you are using a Graphical User Interface. "
+        },
+        {
+          "text": "GUI",
+          "marks": [
+            "strong"
+          ]
+        },
+        {
+          "text": ". Before GUI there were "
+        },
+        {
+          "text": "CLI",
+          "marks": [
+            "strong"
+          ]
+        },
+        {
+          "text": " . Command Line Interface. A GUI allows you to control a program using buttons. A command line interface allows you to control it using written commands. When you tell Siri to navigate you to your friends house, you are in a way using a modern version of a CLI. Siri is much more sophisticated though. It can listen to your voice and translate that into written words. It can ask for clarification, or intelligently make assumptions about what you actually want. A CLI is much more simple. It’s very literal and strict in how you give it commands. In a way using a CLI is a lot like using a programming language. FEAR NOT! It’s also a lot like asking Siri to do something for you. It’s not really all that hard."
+        }
+      ]
+    },
+    "p-a-big-advantage-of": {
+      "id": "p-a-big-advantage-of",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "A big advantage of a CLI is that you can create “batch scripts”. Batch scripts are where you automate a bunch of tedious jobs using a programming pattern. I’ll be covering batch scripts more in Part 3 but for now what you need to know is that the name of the language that you write scripts in Linux is called Bash."
+        }
+      ]
+    },
+    "p-there-are-some-people": {
+      "id": "p-there-are-some-people",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "There are some people who spend their entire careers mastering Bash. You won’t need to know very much to use the neural network deepstyle though. What you will need to do is use Bash to install the neural network. I’ll explain every step along in the process for you."
+        }
+      ]
+    },
+    "p-if-you-feel-up": {
+      "id": "p-if-you-feel-up",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "If you feel up to it, I highly recommend "
+        },
+        {
+          "text": "this interactive tutorial",
+          "href": "https://www.codecademy.com/learn/learn-the-command-line"
+        },
+        {
+          "text": " on Codecademy. It’s actually a lot of fun! You use Bash to do things like edit or write poetry. This is not necessary though."
+        }
+      ]
+    },
+    "image-medium-0-g9mmtpkvdwhlftkqpng": {
+      "id": "image-medium-0-g9mmtpkvdwhlftkqpng",
+      "type": "image",
+      "asset": "asset-medium-0-g9mmtpkvdwhlftkq",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-to-access-a-cli": {
+      "id": "p-to-access-a-cli",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "To access a CLI program you need to open your terminal. Ubuntu you can do this by clicking on the start/programs button, and then typing “terminal”. It will search for the default terminal application. Then just press Enter and you’ve got it!"
+        }
+      ]
+    },
+    "image-medium-0-dnlgt7zyno7g9ewjpng": {
+      "id": "image-medium-0-dnlgt7zyno7g9ewjpng",
+      "type": "image",
+      "asset": "asset-medium-0-dnlgt7zyno7g9ewj",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-sometimes-throughout-these-tutorials": {
+      "id": "p-sometimes-throughout-these-tutorials",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Sometimes throughout these tutorials you’ll see me using a weird looking terminal that looks like an old computer screen. It’s called CRT: "
+        },
+        {
+          "text": "Cool Retro Terminal",
+          "href": "https://github.com/Swordfish90/cool-retro-term"
+        },
+        {
+          "text": " and I decided to use it because I wanted something cool looking for the tutorials but the default terminal as picture above is all you really need and they function basically the same."
+        }
+      ]
+    },
+    "heading-the-big-picture": {
+      "id": "heading-the-big-picture",
+      "type": "heading",
+      "level": 2,
+      "inline": [
+        {
+          "text": "The Big Picture"
+        }
+      ]
+    },
+    "p-here-are-the-broad": {
+      "id": "p-here-are-the-broad",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Here are the broad strokes of what we are going to do."
+        }
+      ]
+    },
+    "list-install-the-dependencies-for": {
+      "id": "list-install-the-dependencies-for",
+      "type": "list",
+      "ordered": true,
+      "children": []
+    },
+    "heading-what-that-means": {
+      "id": "heading-what-that-means",
+      "type": "heading",
+      "level": 2,
+      "inline": [
+        {
+          "text": "What that means:"
+        }
+      ]
+    },
+    "p-dependencies-are-pieces-of": {
+      "id": "p-dependencies-are-pieces-of",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Dependencies are pieces of code that a programmer uses to help build their own code. Good code is like lego blocks. You can snap them in and out. You can think of dependencies like standardized auto parts. If I wanted to build a car I wouldn’t make my own tires or bolts or even the engine from scratch. Programming is all about standing on the backs of giants."
+        }
+      ]
+    },
+    "p-the-main-dependencies-we": {
+      "id": "p-the-main-dependencies-we",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "The main dependencies we will download are Torch7, and loadcaffe. They also have their own dependencies. Torch7 will need LuaJIT and LuaRocks. Loadcaffe will need the Google Protocol Buffers. You don’t really need to know what any of these things are, just like you don’t need to know how exactly the spark plug works to install it. In the broad strokes Torch7 is a framework for people to build their neural networks upon. Loadcaffe is an implementation of the Caffe framework in Torch7. Caffe is a neural network framework made by UC Berkley to do image classification and segmentation."
+        }
+      ]
+    },
+    "p-finally-cuda-is-a": {
+      "id": "p-finally-cuda-is-a",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Finally CUDA is a framework by Nvidia that allows programmers to use the GPU to do CPU type work. GPUs are great for doing calculations when they have to process large chunks of data at the same time. Without CUDA your computer will only be able to use the CPU to process the neural network. That will limit the size of images you can produce, and it will take much much much longer to process."
+        }
+      ]
+    },
+    "p-the-important-take-away": {
+      "id": "p-the-important-take-away",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "The important take away here is that there is A LOT of people working together to make this stuff possible!"
+        }
+      ]
+    },
+    "heading-how-to-get-help": {
+      "id": "heading-how-to-get-help",
+      "type": "heading",
+      "level": 2,
+      "inline": [
+        {
+          "text": "How to get help"
+        }
+      ]
+    },
+    "p-nobody-can-do-this": {
+      "id": "p-nobody-can-do-this",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Nobody can do this stuff alone. One of the most important skills in programming is being able to ask for help. Stuff is fixing to get pretty technical, so you’re going to need the tools to troubleshoot problems when (not if) they arrive."
+        }
+      ]
+    },
+    "heading-ways-you-can-get": {
+      "id": "heading-ways-you-can-get",
+      "type": "heading",
+      "level": 2,
+      "inline": [
+        {
+          "text": "Ways you can get help:"
+        }
+      ]
+    },
+    "list-you-can-message-me": {
+      "id": "list-you-can-message-me",
+      "type": "list",
+      "ordered": true,
+      "children": []
+    },
+    "p-important-information-i-dont": {
+      "id": "p-important-information-i-dont",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "IMPORTANT INFORMATION:",
+          "marks": [
+            "strong"
+          ]
+        },
+        {
+          "text": " I don’t want to just tell you where to get help. I want to help you know how to best ask for it. Programming is a technology but it’s also a cultural construct. These aren’t robots you’re sending your questions out to on the internet. They’re communities of people and that means that you want to be respectful of them. Programming communities have their own cultural norms and expectations. You’ll get more help if you prepare for it."
+        }
+      ]
+    },
+    "p-you-dont-have-to": {
+      "id": "p-you-dont-have-to",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "You don’t have to worry too much about messaging me, I’m asking people to do that so I can see what ways I can improve these tutorials. I will say that I’m still early in my developer journey and I’m certainly not a Machine Learning dev, but I’ll help where I can. 🙂"
+        }
+      ]
+    },
+    "p-when-you-post-a": {
+      "id": "p-when-you-post-a",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "When you post a question on StackExchange, it is important that you make your question concise and to the point. It needs to be a specific question. A good question would be “What hex wrench size do I need to change out the wheel on my Huffy Bike?”. A bad question would be “HELP!??? WHAT DO I DO? IS THIS BROKEN?” "
+        },
+        {
+          "text": "Here’s a great guide",
+          "href": "https://stackoverflow.com/help/how-to-ask"
+        },
+        {
+          "text": " that goes into further detail."
+        }
+      ]
+    },
+    "p-you-can-post-much": {
+      "id": "p-you-can-post-much",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "You can post much more freeform questions to the Github page, but you’ll also want to try and provide as much information as possible. Be prepared to provide a detailed conversation on what you’ve tried, how you’ve tried it etc. Posting screenshots of your terminal results can be really helpful."
+        }
+      ]
+    },
+    "p-i-also-think-that": {
+      "id": "p-i-also-think-that",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "I also think that in general it’s a good idea to let people know at the beginning of your request for help your background as an artist etc. This is important because it will let people know your familiarity with the terms they might need to use, but it also means that you’re someone who wants to learn. Programmers love programming. It excites them! They want to share that love with others. Programming isn’t easy though. Programmers know that, so they love it when someone is willing to try and learn something new. Don’t be ashamed! We all started at the same place, and we all get where we are because of the people who went before us."
+        }
+      ]
+    },
+    "heading-time-to-install": {
+      "id": "heading-time-to-install",
+      "type": "heading",
+      "level": 2,
+      "inline": [
+        {
+          "text": "Time to Install"
+        }
+      ]
+    },
+    "heading-install-torch7": {
+      "id": "heading-install-torch7",
+      "type": "heading",
+      "level": 2,
+      "inline": [
+        {
+          "text": "Install Torch7"
+        }
+      ]
+    },
+    "p-open-the-terminal-and": {
+      "id": "p-open-the-terminal-and",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Open the terminal and type this in exactly:"
+        }
+      ]
+    },
+    "code-code": {
+      "id": "code-code",
+      "type": "code",
+      "text": "cd ~/"
+    },
+    "p-cd-stands-for-change": {
+      "id": "p-cd-stands-for-change",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "CD stands for “change directory. The ~/ stands for “root folder”. That’s the highest level folder of your computer’s memory system."
+        }
+      ]
+    },
+    "p-next-type": {
+      "id": "p-next-type",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Next type:"
+        }
+      ]
+    },
+    "code-code-2": {
+      "id": "code-code-2",
+      "type": "code",
+      "text": "curl -s https://raw.githubusercontent.com/torch/ezinstall/master/install-deps | bash"
+    },
+    "p-the-cli-will-then": {
+      "id": "p-the-cli-will-then",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "The CLI will then try to use the “curl” command to grab the installation file. Curl is a program for grabbing a file from a url. It’s short for “see url”. Curl. :/ Your computer probably won’t have curl on it by default. The CLI will give you a prompt asking if you want to install it. Say yes and then let it do it’s thing."
+        }
+      ]
+    },
+    "p-if-you-had-to": {
+      "id": "p-if-you-had-to",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "If you had to install curl try running that command again to then actually run the curl process etc."
+        }
+      ]
+    },
+    "p-once-its-done-type": {
+      "id": "p-once-its-done-type",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Once it’s done type in this:"
+        }
+      ]
+    },
+    "code-code-3": {
+      "id": "code-code-3",
+      "type": "code",
+      "text": "git clone https://github.com/torch/distro.git ~/torch --recursive"
+    },
+    "p-you-might-also-have": {
+      "id": "p-you-might-also-have",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "You might also have to install git. Just do like curl before, install git, and then when it’s done, re-run the command from above. Git is a neat way for programmers to collaborate on projects together. You don’t really need to know anything about it to use this DeepStyle neural network but if you’re curious I highly recommend this "
+        },
+        {
+          "text": "short interactive lesson",
+          "href": "https://www.codecademy.com/learn/learn-git"
+        },
+        {
+          "text": " on Codecademy. Similar to the "
+        },
+        {
+          "text": "CLI tutorial",
+          "href": "https://www.codecademy.com/learn/learn-the-command-line"
+        },
+        {
+          "text": " mentioned earlier, it’s really cool, and actually teaches you the concepts of git using natural language stuff like poetry and prose editing instead of code."
+        }
+      ]
+    },
+    "p-that-will-download-the": {
+      "id": "p-that-will-download-the",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "That will download the newest torch distro from the internet. When it’s done type in this:"
+        }
+      ]
+    },
+    "code-code-4": {
+      "id": "code-code-4",
+      "type": "code",
+      "text": "cd ~/torch; ./install.sh"
+    },
+    "p-that-will-change-your": {
+      "id": "p-that-will-change-your",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "That will change your directory to the torch directory and then open a Bash scripting file that someone made to help install the files now that they are on your computer."
+        }
+      ]
+    },
+    "p-hopefully-no-problems-so": {
+      "id": "p-hopefully-no-problems-so",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Hopefully no problems so far."
+        }
+      ]
+    },
+    "heading-install-loadcaffe": {
+      "id": "heading-install-loadcaffe",
+      "type": "heading",
+      "level": 2,
+      "inline": [
+        {
+          "text": "Install loadcaffe"
+        }
+      ]
+    },
+    "p-okay-first-thing-is": {
+      "id": "p-okay-first-thing-is",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Okay first thing is installing the loadcaffe depencies"
+        }
+      ]
+    },
+    "code-code-5": {
+      "id": "code-code-5",
+      "type": "code",
+      "text": "sudo apt-get install libprotobuf-dev protobuf-compiler"
+    },
+    "p-now-you-just-got": {
+      "id": "p-now-you-just-got",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Now you just got to install loadcaffe"
+        }
+      ]
+    },
+    "code-code-6": {
+      "id": "code-code-6",
+      "type": "code",
+      "text": "luarocks install loadcaffe"
+    },
+    "p-presto-now-its-time": {
+      "id": "p-presto-now-its-time",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Presto! Now it’s time for DeepStyle."
+        }
+      ]
+    },
+    "heading-install-deepstyle": {
+      "id": "heading-install-deepstyle",
+      "type": "heading",
+      "level": 2,
+      "inline": [
+        {
+          "text": "Install DeepStyle"
+        }
+      ]
+    },
+    "p-okay-now-its-time": {
+      "id": "p-okay-now-its-time",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Okay, now it’s time to do the real deal!"
+        }
+      ]
+    },
+    "p-first": {
+      "id": "p-first",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "First:"
+        }
+      ]
+    },
+    "code-code-7": {
+      "id": "code-code-7",
+      "type": "code",
+      "text": "cd ~/"
+    },
+    "p-second": {
+      "id": "p-second",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Second:"
+        }
+      ]
+    },
+    "code-code-8": {
+      "id": "code-code-8",
+      "type": "code",
+      "text": "git clone https://github.com/jcjohnson/neural-style.git"
+    },
+    "p-third": {
+      "id": "p-third",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Third:"
+        }
+      ]
+    },
+    "code-code-9": {
+      "id": "code-code-9",
+      "type": "code",
+      "text": "cd neural-style"
+    },
+    "p-fourth": {
+      "id": "p-fourth",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Fourth:"
+        }
+      ]
+    },
+    "code-code-10": {
+      "id": "code-code-10",
+      "type": "code",
+      "text": "sh models/download_models.sh"
+    },
+    "p-this-downloads-the-learning": {
+      "id": "p-this-downloads-the-learning",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "This downloads the learning model. It’s using a Bash script to do this."
+        }
+      ]
+    },
+    "p-now-test": {
+      "id": "p-now-test",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Now Test!"
+        }
+      ]
+    },
+    "code-code-11": {
+      "id": "code-code-11",
+      "type": "code",
+      "text": "th neural_style.lua -gpu -1 -print_iter 1"
+    },
+    "p-if-it-works-properly": {
+      "id": "p-if-it-works-properly",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "If it works properly then you’ll see some output like this:"
+        }
+      ]
+    },
+    "code-code-12": {
+      "id": "code-code-12",
+      "type": "code",
+      "text": "[libprotobuf WARNING google/protobuf/io/coded_stream.cc:505] Reading dangerously large protocol message.  If the message turns out to be larger than 1073741824 bytes, parsing will be halted for security reasons.  To increase the limit (or to disable these warnings), see CodedInputStream::SetTotalBytesLimit() in google/protobuf/io/coded_stream.h.\n[libprotobuf WARNING google/protobuf/io/coded_stream.cc:78] The total number of bytes read was 574671192\nSuccessfully loaded models/VGG_ILSVRC_19_layers.caffemodel\nconv1_1: 64 3 3 3\nconv1_2: 64 64 3 3\nconv2_1: 128 64 3 3\nconv2_2: 128 128 3 3\nconv3_1: 256 128 3 3\nconv3_2: 256 256 3 3\nconv3_3: 256 256 3 3\nconv3_4: 256 256 3 3\nconv4_1: 512 256 3 3\nconv4_2: 512 512 3 3\nconv4_3: 512 512 3 3\nconv4_4: 512 512 3 3\nconv5_1: 512 512 3 3\nconv5_2: 512 512 3 3\nconv5_3: 512 512 3 3\nconv5_4: 512 512 3 3\nfc6: 1 1 25088 4096\nfc7: 1 1 4096 4096\nfc8: 1 1 4096 1000\nWARNING: Skipping content loss\t\nIteration 1 / 1000\t\n  Content 1 loss: 2091178.593750\t\n  Style 1 loss: 30021.292114\t\n  Style 2 loss: 700349.560547\t\n  Style 3 loss: 153033.203125\t\n  Style 4 loss: 12404635.156250\t\n  Style 5 loss: 656.860304\t\n  Total loss: 15379874.666090\t\nIteration 2 / 1000\t\n  Content 1 loss: 2091177.343750\t\n  Style 1 loss: 30021.292114\t\n  Style 2 loss: 700349.560547\t\n  Style 3 loss: 153033.203125\t\n  Style 4 loss: 12404633.593750\t\n  Style 5 loss: 656.860304\t\n  Total loss: 15379871.853590"
+    },
+    "p-woo": {
+      "id": "p-woo",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "WOO!"
+        }
+      ]
+    },
+    "p-but-you-arent-done": {
+      "id": "p-but-you-arent-done",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "But you aren’t done yet! Now you have to install CUDA. Like I said earlier, if you don’t install CUDA, then you can only use your CPU and that will take foreeeeeeeever."
+        }
+      ]
+    },
+    "heading-install-cuda": {
+      "id": "heading-install-cuda",
+      "type": "heading",
+      "level": 2,
+      "inline": [
+        {
+          "text": "Install CUDA"
+        }
+      ]
+    },
+    "p-to-install-cuda-youre": {
+      "id": "p-to-install-cuda-youre",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "To install CUDA you’re going to need to download the right installer. If you followed the first tutorial then you probably installed Ubuntu 16. That means you need CUDA 8. You can find that "
+        },
+        {
+          "text": "here",
+          "href": "https://developer.nvidia.com/cuda-80-ga2-download-archive"
+        },
+        {
+          "text": "."
+        }
+      ]
+    },
+    "p-youll-want-to-use": {
+      "id": "p-youll-want-to-use",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "You’ll want to use these options when picking your installer:"
+        }
+      ]
+    },
+    "image-medium-0-vz4h9v-ha-9gx2tzpng": {
+      "id": "image-medium-0-vz4h9v-ha-9gx2tzpng",
+      "type": "image",
+      "asset": "asset-medium-0-vz4h9v-ha-9gx2tz",
+      "style": {
+        "sizeSlug": "full",
+        "linkDestination": "none"
+      }
+    },
+    "p-download-and-run-both": {
+      "id": "p-download-and-run-both",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Download and run both of the installers. Reboot the machine. Open the CLI terminal and run"
+        }
+      ]
+    },
+    "code-code-13": {
+      "id": "code-code-13",
+      "type": "code",
+      "text": "nvidia-smi;"
+    },
+    "p-that-is-to-check": {
+      "id": "p-that-is-to-check",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "That is to check to make sure everything is installed correctly. It should look something like this:"
+        }
+      ]
+    },
+    "code-code-14": {
+      "id": "code-code-14",
+      "type": "code",
+      "text": "Sun Sep  6 14:02:59 2015       \n+------------------------------------------------------+                       \n| NVIDIA-SMI 346.96     Driver Version: 346.96         |                       \n|-------------------------------+----------------------+----------------------+\n| GPU  Name        Persistence-M| Bus-Id        Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp  Perf  Pwr:Usage/Cap|         Memory-Usage | GPU-Util  Compute M. |\n|===============================+======================+======================|\n|   0  GeForce GTX TIT...  Off  | 0000:01:00.0      On |                  N/A |\n| 22%   49C    P8    18W / 250W |   1091MiB / 12287MiB |      3%      Default |\n+-------------------------------+----------------------+----------------------+\n|   1  GeForce GTX TIT...  Off  | 0000:04:00.0     Off |                  N/A |\n| 29%   44C    P8    27W / 189W |     15MiB /  6143MiB |      0%      Default |\n+-------------------------------+----------------------+----------------------+\n|   2  GeForce GTX TIT...  Off  | 0000:05:00.0     Off |                  N/A |\n| 30%   45C    P8    33W / 189W |     15MiB /  6143MiB |      0%      Default |\n+-------------------------------+----------------------+----------------------+\n                                                                               \n+-----------------------------------------------------------------------------+\n| Processes:                                                       GPU Memory |\n|  GPU       PID  Type  Process name                               Usage      |\n|=============================================================================|\n|    0      1277    G   /usr/bin/X                                     631MiB |\n|    0      2290    G   compiz                                         256MiB |\n|    0      2489    G   ...s-passed-by-fd --v8-snapshot-passed-by-fd   174MiB |\n+-----------------------------------------------------------------------------+"
+    },
+    "p-now-youre-going-to": {
+      "id": "p-now-youre-going-to",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Now you’re going to install the CUDA backend for torch."
+        }
+      ]
+    },
+    "p-run-this-command": {
+      "id": "p-run-this-command",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Run this command:"
+        }
+      ]
+    },
+    "code-code-15": {
+      "id": "code-code-15",
+      "type": "code",
+      "text": "luarocks install cutorch"
+    },
+    "p-and-then-this": {
+      "id": "p-and-then-this",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "and then this:"
+        }
+      ]
+    },
+    "code-code-16": {
+      "id": "code-code-16",
+      "type": "code",
+      "text": "luarocks install cunn"
+    },
+    "p-run-this-to-check": {
+      "id": "p-run-this-to-check",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Run this to check and see if the installation has worked:"
+        }
+      ]
+    },
+    "code-code-17": {
+      "id": "code-code-17",
+      "type": "code",
+      "text": "th -e \"require 'cutorch'; require 'cunn'; print(cutorch)\""
+    },
+    "p-and-then-youll-see": {
+      "id": "p-and-then-youll-see",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "And then you’ll see an output sorta like this:"
+        }
+      ]
+    },
+    "code-code-18": {
+      "id": "code-code-18",
+      "type": "code",
+      "text": "{\n  getStream : function: 0x40d40ce8\n  getDeviceCount : function: 0x40d413d8\n  setHeapTracking : function: 0x40d41a78\n  setRNGState : function: 0x40d41a00\n  getBlasHandle : function: 0x40d40ae0\n  reserveBlasHandles : function: 0x40d40980\n  setDefaultStream : function: 0x40d40f08\n  getMemoryUsage : function: 0x40d41480\n  getNumStreams : function: 0x40d40c48\n  manualSeed : function: 0x40d41960\n  synchronize : function: 0x40d40ee0\n  reserveStreams : function: 0x40d40bf8\n  getDevice : function: 0x40d415b8\n  seed : function: 0x40d414d0\n  deviceReset : function: 0x40d41608\n  streamWaitFor : function: 0x40d40a00\n  withDevice : function: 0x40d41630\n  initialSeed : function: 0x40d41938\n  CudaHostAllocator : torch.Allocator\n  test : function: 0x40ce5368\n  getState : function: 0x40d41a50\n  streamBarrier : function: 0x40d40b58\n  setStream : function: 0x40d40c98\n  streamBarrierMultiDevice : function: 0x40d41538\n  streamWaitForMultiDevice : function: 0x40d40b08\n  createCudaHostTensor : function: 0x40d41670\n  setBlasHandle : function: 0x40d40a90\n  streamSynchronize : function: 0x40d41590\n  seedAll : function: 0x40d414f8\n  setDevice : function: 0x40d414a8\n  getNumBlasHandles : function: 0x40d409d8\n  getDeviceProperties : function: 0x40d41430\n  getRNGState : function: 0x40d419d8\n  manualSeedAll : function: 0x40d419b0\n  _state : userdata: 0x022fe750\n}"
+    },
+    "p-finally-you-can-use": {
+      "id": "p-finally-you-can-use",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Finally you can use GPU to run the neural network!"
+        }
+      ]
+    },
+    "p-check-it-using-this": {
+      "id": "p-check-it-using-this",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Check it using this command:"
+        }
+      ]
+    },
+    "code-code-19": {
+      "id": "code-code-19",
+      "type": "code",
+      "text": "th neural_style.lua -gpu 0 -print_iter 1"
+    },
+    "p-if-that-doesnt-work": {
+      "id": "p-if-that-doesnt-work",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "if that doesn’t work then…. well something went wrong. Never fear! remember the lessons I wrote above on asking for help. Reach out to people!"
+        }
+      ]
+    },
+    "p-last-week-was-how": {
+      "id": "p-last-week-was-how",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Last week was "
+        },
+        {
+          "text": "how to install Ubuntu",
+          "href": "http://cms.my-website.localhost/how-artists-can-set-up-their-own-neural-network-part-1-installation-5dddac1ca331/"
+        },
+        {
+          "text": ". Next week will be how to run the bash scripts to use DeepStyle. The week after that I’ll go over the actual process I have for taking the imagery created by the program and painting new paintings using Photoshop."
+        }
+      ]
+    },
+    "p-ive-also-got-a": {
+      "id": "p-ive-also-got-a",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "I’ve also got a couple of spin off articles I want to write going over more specific aspects of the process, and some even further afield spinoffs on the meaning this technology has for art at large. If you have any questions or requests for articles let me know! And don’t forget to "
+        },
+        {
+          "text": "subscribe to the newsletter!",
+          "marks": [
+            "strong"
+          ],
+          "href": "https://mailchi.mp/f75162f1141a/design-x-code_newsletter"
+        }
+      ]
+    }
+  },
+  "assets": {
+    "asset-medium-0-g9mmtpkvdwhlftkq": {
+      "id": "asset-medium-0-g9mmtpkvdwhlftkq",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2018/04/medium-0_g9MMtPKvDWhlFtKQ.png",
+      "alt": "",
+      "wpId": 816
+    },
+    "asset-medium-0-dnlgt7zyno7g9ewj": {
+      "id": "asset-medium-0-dnlgt7zyno7g9ewj",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2018/04/medium-0_dnLGT7zyNo7g9EWJ.png",
+      "alt": "",
+      "wpId": 817
+    },
+    "asset-medium-0-vz4h9v-ha-9gx2tz": {
+      "id": "asset-medium-0-vz4h9v-ha-9gx2tz",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2018/04/medium-0_vz4h9V-ha-9GX2Tz.png",
+      "alt": "",
+      "wpId": 818
+    },
+    "asset-medium-1-hjngdnhdgdof9rwfmnhvaa": {
+      "id": "asset-medium-1-hjngdnhdgdof9rwfmnhvaa",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2018/04/medium-1_HJnGDnhdgDOf9RWfMNhVAA.jpg",
+      "alt": ""
+    }
+  }
+}

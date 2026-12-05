@@ -1,0 +1,578 @@
+{
+  "doc": {
+    "schema": "content-graph/0.1",
+    "id": "case-study-design-operations-at-travis-county",
+    "kind": "caseStudy",
+    "slug": "design-operations-at-travis-county",
+    "title": "Design Operations at Travis County",
+    "excerpt": "UX operations and coded prototypes aligning two county departments around one shared application.",
+    "date": "2026-05-29 18:44:23",
+    "featured": "asset-untitled-44",
+    "children": [
+      "heading-the-backstory",
+      "p-travis-county-its-is",
+      "heading-the-initial-design",
+      "p-there-was-no-initial",
+      "heading-the-challenge",
+      "p-travis-county-its-had",
+      "heading-the-solutions",
+      "p-the-solution-to-this",
+      "heading-1-define-and-document",
+      "p-there-were-no-established",
+      "gallery-gallery",
+      "p-i-made-extensive-notes",
+      "image-untitled-3-4png",
+      "p-i-shared-this-wiki",
+      "image-untitled-4-4png",
+      "p-second-i-researched-the",
+      "heading-2-implement-hi-fidelity-ui",
+      "p-this-is-often-my",
+      "video-video",
+      "p-one-can-debate-this",
+      "p-so-that-meant-knocking",
+      "image-untitled-5-4png",
+      "video-video-2",
+      "heading-3-build-angular-6",
+      "p-once-we-had-buy",
+      "image-untitled-6-4png",
+      "p-along-the-way-i",
+      "megaGallery-megagallery",
+      "p-theres-not-much-of",
+      "megaGallery-megagallery-2",
+      "p-as-for-me-ive"
+    ]
+  },
+  "nodes": {
+    "heading-the-backstory": {
+      "id": "heading-the-backstory",
+      "type": "heading",
+      "level": 2,
+      "inline": [
+        {
+          "text": "The Backstory"
+        }
+      ]
+    },
+    "p-travis-county-its-is": {
+      "id": "p-travis-county-its-is",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Travis County ITS is the branch of the local government responsible for the county IT infrastructure. So anything that doesn’t fall under the City of Austin, or State/Federal is covered by them. County park services, sheriff’s department, local elections, marriage licenses, wildfire firefighters and more. They’re kind of the glue that holds together all the things in between."
+        }
+      ]
+    },
+    "heading-the-initial-design": {
+      "id": "heading-the-initial-design",
+      "type": "heading",
+      "level": 3,
+      "inline": [
+        {
+          "text": "The Initial Design",
+          "marks": [
+            "strong"
+          ]
+        }
+      ]
+    },
+    "p-there-was-no-initial": {
+      "id": "p-there-was-no-initial",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "There was no initial design. I was brought in fresh. They wanted someone to to shake things up and do things differently than had been traditionally done before. I was given pretty much full reign on my initial UX research and design process, and played a major role in deciding the specifics of the final implementation. There were of course waypoints that the project needed to fit within, such as the use of existing vendor technologies, which would be utilized as microservices and piped through a custom Mulesoft middleware API that would then be consumed by our web app frontend, but I was hired in part largely to define processes which the department did not have any formal experience with."
+        }
+      ]
+    },
+    "heading-the-challenge": {
+      "id": "heading-the-challenge",
+      "type": "heading",
+      "level": 3,
+      "inline": [
+        {
+          "text": "The Challenge",
+          "marks": [
+            "strong"
+          ]
+        }
+      ]
+    },
+    "p-travis-county-its-had": {
+      "id": "p-travis-county-its-had",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Travis County ITS had two departments that they wanted to begin to integrate and possibly merge in the future. The Web Team was a team primarily concerned with social media and internet marketing. They built and maintained brochure style websites in the Joomla CMS for various other departments of the county. While they had great graphic design experience, and had begun dipping their toe into intranet sites for county documentation, they did not have any formal UX processes. The other department, the App Development team, were the group responsible for building internal tools for the county, primarily using technologies like C# for the apps and Visual Basic for UI. They also did not have a formal UX design process, instead leaving the process of designing UI to the individual developers building the apps. The challenge here was to define and introduce a set of UX design processes that could be taken up by the Web Team and  integrate with the App Development pipeline. I had begun thinking about this sort of issue at my previous contract at "
+        },
+        {
+          "text": "the Department of Labor",
+          "href": "http://cms.my-website.localhost/case-studies/website-redesign-for-job-corps/"
+        },
+        {
+          "text": ". While there I had 1) strove to push as much as my design directly into code as possible and 2) attempted to push for documentation and standardization of our designers work into a living Design System. It seems to me increasingly necessary for designers to be able to scale and integrate their work into the tools of developers, and to not merely design individual parts but to design the relationships between those parts. (this thinking has been recently validated by the Design lead of Airbnb in what he calls "
+        },
+        {
+          "text": "“DesignOps”",
+          "href": "https://airbnb.design/designops-airbnb/"
+        },
+        {
+          "text": ")."
+        }
+      ]
+    },
+    "heading-the-solutions": {
+      "id": "heading-the-solutions",
+      "type": "heading",
+      "level": 3,
+      "inline": [
+        {
+          "text": "The Solution/s"
+        }
+      ]
+    },
+    "p-the-solution-to-this": {
+      "id": "p-the-solution-to-this",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "The solution to this challenge can be divided into 3 basic points of attack"
+        }
+      ]
+    },
+    "heading-1-define-and-document": {
+      "id": "heading-1-define-and-document",
+      "type": "heading",
+      "level": 3,
+      "inline": [
+        {
+          "text": "1. Define and Document UX design processes"
+        }
+      ]
+    },
+    "p-there-were-no-established": {
+      "id": "p-there-were-no-established",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "There were no established formal processes to UX design at Travis County ITS. There were ideas about it, but defining and documenting the process was a luxury that the county hadn’t been able to afford till now. I divided my UX research process into a couple of different approaches. First, I began with user interviews. I interviewed as many people as I could. I observed them use their daily processes, asked them questions about what pain points bothered them, and logged all additional documentation given to me by team leaders ."
+        }
+      ]
+    },
+    "image-untitled-1-4png": {
+      "id": "image-untitled-1-4png",
+      "type": "image",
+      "asset": "asset-untitled-1-4",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-1-4.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "gallery-gallery"
+    },
+    "image-untitled-2-4png": {
+      "id": "image-untitled-2-4png",
+      "type": "image",
+      "asset": "asset-untitled-2-4",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-2-4.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "gallery-gallery"
+    },
+    "gallery-gallery": {
+      "id": "gallery-gallery",
+      "type": "gallery",
+      "style": {
+        "columns": 2,
+        "imageCrop": false,
+        "linkTo": "media",
+        "align": "wide"
+      },
+      "children": [
+        "image-untitled-1-4png",
+        "image-untitled-2-4png"
+      ]
+    },
+    "p-i-made-extensive-notes": {
+      "id": "p-i-made-extensive-notes",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "I made extensive notes which I organized in a private wiki. I recorded all these conversations for later review. I cross referenced these notes extensively and tried to draw out patterns and common themes between them."
+        }
+      ]
+    },
+    "image-untitled-3-4png": {
+      "id": "image-untitled-3-4png",
+      "type": "image",
+      "asset": "asset-untitled-3-4",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-3-4.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      }
+    },
+    "p-i-shared-this-wiki": {
+      "id": "p-i-shared-this-wiki",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "I shared this wiki with the department and encouraged people to add their own input, add comments/questions. I have always been a fan of wikis, but I had first started fiddling with wikis for documentation when I was at the DoL. To me this seemed like a much smarter, more approachable way to document software projects. Developers have lots of very fancy documentation frameworks (such as "
+        },
+        {
+          "text": "Atomic Design’s Pattern Lab",
+          "href": "https://patternlab.io/"
+        },
+        {
+          "text": "), and while these frameworks provide some very smart automation features, civic tech orgs often have a wide diversity of stakeholders who might not be as familiar with as much code as necessary. I settled on using "
+        },
+        {
+          "text": "Nuclino",
+          "href": "https://www.nuclino.com/"
+        },
+        {
+          "text": " to document my UX research and processes because of it’s clean simple design, speedy "
+        },
+        {
+          "text": "SPA",
+          "href": "https://en.wikipedia.org/wiki/Single-page_application"
+        },
+        {
+          "text": " frontend, and it’s markdown influenced input scheme that allowed for fast keyboard centric documentation formatting that was then also reflected in it’s flat file backend which could then be easily exported as txt files to basically any machine environment conceivable."
+        }
+      ]
+    },
+    "image-untitled-4-4png": {
+      "id": "image-untitled-4-4png",
+      "type": "image",
+      "asset": "asset-untitled-4-4",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-4-4.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      }
+    },
+    "p-second-i-researched-the": {
+      "id": "p-second-i-researched-the",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Second I  researched the vendor technologies that would be used. I poured the MuleSoft, Team Foundation Server, and ChangeGear documentation. These were the 3 vendors that we would start with as a proof of concept. I tried to map as many commonalities between these systems and discussed with stakeholders in what ways they used different parts of these systems together. The purpose after all was to integrate these systems together into a single frontend using the MuleSoft middleware API. What kind of information was useful in one app that was relevant to another app’s? What data-fields were repeated? What data-fields contradicted? Identifying the disjointed parts between these pieces would be necessary in order to build a system which properly filled in the cracks.   Lastly, I began wire-framing. I like wire-framing with paper and pencil. Sure I can use wire-framing apps like Sketch or Figma, but I think that’s unnecessary considering the second step in this process."
+        }
+      ]
+    },
+    "heading-2-implement-hi-fidelity-ui": {
+      "id": "heading-2-implement-hi-fidelity-ui",
+      "type": "heading",
+      "level": 3,
+      "inline": [
+        {
+          "text": "2. Implement hi-fidelity UI mock-ups directly in static code using preexisting code libraries."
+        }
+      ]
+    },
+    "p-this-is-often-my": {
+      "id": "p-this-is-often-my",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "This is often my preferred way of working nowadays but this was also out of necessity. I came into work bright one Monday morning and was told I needed an interactive prototype delivered within 2 weeks for the CIO presentation. Our department needed to justify the existence of this project and it was thought that the best way to do that was to give something that could actually be clicked on."
+        }
+      ]
+    },
+    "video-video": {
+      "id": "video-video",
+      "type": "video",
+      "asset": "asset-adminpanel-1"
+    },
+    "p-one-can-debate-this": {
+      "id": "p-one-can-debate-this",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "One can debate this approach to design all day, but one of the realities of working in civic tech is that you are often working up against strong internal political constraints. Private orgs also meet these sort of difficulties, but while designers/developers can often make a profit-motive argument in favor of better approaches, it’s often more difficult or even impossible to argue with the structure of the civic org itself. Civic orgs pretty much all predate modern information technology, they were set up in the days of paper records, and horse drawn carriages. Imagine how different the United States Constitution would have been had it been written in the day and age in which a literal physical representative jumping on a horse to Washington DC was no longer needed!"
+        }
+      ]
+    },
+    "p-so-that-meant-knocking": {
+      "id": "p-so-that-meant-knocking",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "So that meant knocking out a basic mock-up in 2 weeks. Here’s the great thing about code. It scales, and it’s often cheap or free, and easy to copy and paste. I purchased a static HTML/CSS/Javascript framework for 15 bucks and started mocking up the visuals for the wire-frames. Fully animated, built using the most up to date and modern frontend specs like CSS Grid and Flexbox, componentized functional SCSS and heavy use of variables for visual design scheming. It was a no-brainer. I delivered on time."
+        }
+      ]
+    },
+    "image-untitled-5-4png": {
+      "id": "image-untitled-5-4png",
+      "type": "image",
+      "asset": "asset-untitled-5-4",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-5-4.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      }
+    },
+    "video-video-2": {
+      "id": "video-video-2",
+      "type": "video",
+      "asset": "asset-metricsgraph-1"
+    },
+    "heading-3-build-angular-6": {
+      "id": "heading-3-build-angular-6",
+      "type": "heading",
+      "level": 3,
+      "inline": [
+        {
+          "text": "3. Build Angular 6 components in code to be handed off for developer use."
+        }
+      ]
+    },
+    "p-once-we-had-buy": {
+      "id": "p-once-we-had-buy",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Once we had buy in from the powers that be, we needed to actually start building the project. Our frontend developers had selected Angular 6 as their frontend of choice.  Like many other new client-side SPA frameworks such as React or Vue, Angular 6 has a focus on componentizing UI. My goal then was to further define the layout and design of the application UI, and do so in a way that fit into the developer’s pipeline. I had already started learning a little React.js on the side, so I decided to take a class on Angular 6 and actually convert over the static components from the UI mock-up into Angular components. This repo of code would be a living design system, code named: Limestone."
+        }
+      ]
+    },
+    "image-untitled-6-4png": {
+      "id": "image-untitled-6-4png",
+      "type": "image",
+      "asset": "asset-untitled-6-4",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-6-4.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      }
+    },
+    "p-along-the-way-i": {
+      "id": "p-along-the-way-i",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Along the way I also partnered with the Web Team to utilize their burgeoning Travis County ITS visual design language. While this had a bit some high up front technical requirements for me as a designer, I am convinced that this is a necessary step for the future of designers in our modern tech industry, and civic orgs can not be left behind in this paradigm shift. It wasn’t so long ago that code and design were handled by a single “webmaster” and I think we are going to see an evolution of that relationship between design and code. Can you paint without ever touching a brush? Well I won’t pretend to answer that question fully for you here (the internet already has it’s fill of "
+        },
+        {
+          "text": "those kinds of articles",
+          "href": "https://www.google.com/search?client=firefox-b-1-ab&q=should+designers+code&spell=1&sa=X&ved=0ahUKEwiStKPXk87eAhWQyIMKHSU7DIgQBQgvKAA&biw=2052&bih=1232"
+        },
+        {
+          "text": "), but I am personally convinced that the design of a thing is necessarily situated in it’s medium, and if you want to design something, you have to get your hands a little bit dirty."
+        }
+      ]
+    },
+    "image-untitled-7-4png": {
+      "id": "image-untitled-7-4png",
+      "type": "image",
+      "asset": "asset-untitled-7-4",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-7-4.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery"
+    },
+    "image-untitled-8-4png": {
+      "id": "image-untitled-8-4png",
+      "type": "image",
+      "asset": "asset-untitled-8-4",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-8-4.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery"
+    },
+    "image-untitled-9-4png": {
+      "id": "image-untitled-9-4png",
+      "type": "image",
+      "asset": "asset-untitled-9-4",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-9-4.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery"
+    },
+    "megaGallery-megagallery": {
+      "id": "megaGallery-megagallery",
+      "type": "megaGallery",
+      "style": {
+        "columns": 4,
+        "align": "wide"
+      },
+      "children": [
+        "image-untitled-7-4png",
+        "image-untitled-8-4png",
+        "image-untitled-9-4png"
+      ]
+    },
+    "p-theres-not-much-of": {
+      "id": "p-theres-not-much-of",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "There’s not much of an ending to this. My contract ran it’s course, the project was not continued after I left due to a lack of funding, but the processes that I laid out stayed and I hope have continued to help guide the ITS department on their new projects."
+        }
+      ]
+    },
+    "image-untitled-10-4png": {
+      "id": "image-untitled-10-4png",
+      "type": "image",
+      "asset": "asset-untitled-10-4",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-10-4.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-2"
+    },
+    "image-untitled-11-4png": {
+      "id": "image-untitled-11-4png",
+      "type": "image",
+      "asset": "asset-untitled-11-4",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-11-4.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-2"
+    },
+    "image-untitled-12-4png": {
+      "id": "image-untitled-12-4png",
+      "type": "image",
+      "asset": "asset-untitled-12-4",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-12-4.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-2"
+    },
+    "megaGallery-megagallery-2": {
+      "id": "megaGallery-megagallery-2",
+      "type": "megaGallery",
+      "style": {
+        "columns": 4,
+        "align": "wide"
+      },
+      "children": [
+        "image-untitled-10-4png",
+        "image-untitled-11-4png",
+        "image-untitled-12-4png"
+      ]
+    },
+    "p-as-for-me-ive": {
+      "id": "p-as-for-me-ive",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "As for me, I’ve continued to study and up my development/design skills. Following working at Travis County I stood up my own "
+        },
+        {
+          "text": "cloud server system",
+          "href": "https://cloud.jackalope.tech/"
+        },
+        {
+          "text": " and built an extensive set of processes for automating and containerizing my development/design processes. I’m currently digesting what I’ve learned and trying to integrate these things into a hackable design/development/non-technical-stakeholder deployable tool-set that can be adapted and used by many different civic orgs. I’m also looking for my next contract, and am particularly interested in working with civic orgs who are seeking to build smart scalable, well design systems that can be open sourced and shared with everyone."
+        }
+      ]
+    }
+  },
+  "assets": {
+    "asset-untitled-1-4": {
+      "id": "asset-untitled-1-4",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-1-4.png",
+      "alt": "",
+      "wpId": 424
+    },
+    "asset-untitled-2-4": {
+      "id": "asset-untitled-2-4",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-2-4.png",
+      "alt": "",
+      "wpId": 425
+    },
+    "asset-untitled-3-4": {
+      "id": "asset-untitled-3-4",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-3-4.png",
+      "alt": "",
+      "wpId": 426
+    },
+    "asset-untitled-4-4": {
+      "id": "asset-untitled-4-4",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-4-4.png",
+      "alt": "",
+      "wpId": 427
+    },
+    "asset-adminpanel-1": {
+      "id": "asset-adminpanel-1",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/adminpanel-1.mp4",
+      "alt": "",
+      "kind": "video",
+      "wpId": 428
+    },
+    "asset-untitled-5-4": {
+      "id": "asset-untitled-5-4",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-5-4.png",
+      "alt": "",
+      "wpId": 429
+    },
+    "asset-metricsgraph-1": {
+      "id": "asset-metricsgraph-1",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/metricsgraph-1.mp4",
+      "alt": "",
+      "kind": "video",
+      "wpId": 430
+    },
+    "asset-untitled-6-4": {
+      "id": "asset-untitled-6-4",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-6-4.png",
+      "alt": "",
+      "wpId": 431
+    },
+    "asset-untitled-7-4": {
+      "id": "asset-untitled-7-4",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-7-4.png",
+      "alt": "",
+      "wpId": 432
+    },
+    "asset-untitled-8-4": {
+      "id": "asset-untitled-8-4",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-8-4.png",
+      "alt": "",
+      "wpId": 433
+    },
+    "asset-untitled-9-4": {
+      "id": "asset-untitled-9-4",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-9-4.png",
+      "alt": "",
+      "wpId": 434
+    },
+    "asset-untitled-10-4": {
+      "id": "asset-untitled-10-4",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-10-4.png",
+      "alt": "",
+      "wpId": 435
+    },
+    "asset-untitled-11-4": {
+      "id": "asset-untitled-11-4",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-11-4.png",
+      "alt": "",
+      "wpId": 436
+    },
+    "asset-untitled-12-4": {
+      "id": "asset-untitled-12-4",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-12-4.png",
+      "alt": "",
+      "wpId": 437
+    },
+    "asset-untitled-44": {
+      "id": "asset-untitled-44",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-44.png",
+      "alt": ""
+    }
+  }
+}

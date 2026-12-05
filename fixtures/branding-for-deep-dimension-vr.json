@@ -1,0 +1,1126 @@
+{
+  "doc": {
+    "schema": "content-graph/0.1",
+    "id": "case-study-branding-for-deep-dimension-vr",
+    "kind": "caseStudy",
+    "slug": "branding-for-deep-dimension-vr",
+    "title": "Branding for Deep Dimension VR",
+    "excerpt": "A modular identity system for an Austin virtual-reality company, built through atomic design principles.",
+    "date": "2026-05-29 18:42:24",
+    "featured": "asset-untitled-46",
+    "children": [
+      "heading-the-backstory",
+      "p-deep-dimension-is-a",
+      "heading-the-initial-design",
+      "p-i-was-originally-approached",
+      "image-untitled-1-6png",
+      "p-the-initial-brand-design",
+      "heading-the-challenge",
+      "p-ive-done-my-fair",
+      "image-untitled-2-6png",
+      "p-i-see-visual-design",
+      "heading-the-solutions",
+      "p-in-order-to-systematize",
+      "p-initial-meetingi-met-with",
+      "gallery-gallery",
+      "p-researchi-set-up-a",
+      "megaGallery-megagallery",
+      "p-logo-sketchesrather-than-go",
+      "megaGallery-megagallery-2",
+      "p-testingi-then-took-these",
+      "megaGallery-megagallery-3",
+      "p-iterationonce-i-had-taken",
+      "megaGallery-megagallery-4",
+      "p-finalizing-the-bw-and",
+      "image-untitled-36-3png",
+      "p-color-and-type-palettesnow",
+      "gallery-gallery-2",
+      "p-final-color-illustration-of",
+      "gallery-gallery-3",
+      "p-brand-identity-packageas-part",
+      "image-untitled-41-3png",
+      "p-while-i-enjoyed-my"
+    ]
+  },
+  "nodes": {
+    "heading-the-backstory": {
+      "id": "heading-the-backstory",
+      "type": "heading",
+      "level": 2,
+      "inline": [
+        {
+          "text": "The Backstory"
+        }
+      ]
+    },
+    "p-deep-dimension-is-a": {
+      "id": "p-deep-dimension-is-a",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Deep Dimension is a Virtual Reality company started here in Austin TX and they are creating a next generation Project Scheduler application allow project managers to display, research, and interact with project data in new and innovative ways."
+        }
+      ]
+    },
+    "heading-the-initial-design": {
+      "id": "heading-the-initial-design",
+      "type": "heading",
+      "level": 3,
+      "inline": [
+        {
+          "text": "The Initial Design"
+        }
+      ]
+    },
+    "p-i-was-originally-approached": {
+      "id": "p-i-was-originally-approached",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "I was originally approached to work as a UX designer prototyping the application in Unity. The project was intended to be a hybrid application using both web and native application, and therefore I suggested that we improve the branding and web presence so as to start the UX design out on the right foot (by establishing from the beginning an "
+        },
+        {
+          "text": " atomic design system ",
+          "href": "http://atomicdesign.bradfrost.com/table-of-contents/"
+        },
+        {
+          "text": "that could easily be expanded over time) and hopefully recruit a more heavy duty architect to deal with the networking and online aspects of the service."
+        }
+      ]
+    },
+    "image-untitled-1-6png": {
+      "id": "image-untitled-1-6png",
+      "type": "image",
+      "asset": "asset-untitled-1-6",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-1-6.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      }
+    },
+    "p-the-initial-brand-design": {
+      "id": "p-the-initial-brand-design",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "The initial brand design was…. lacking. This was the business card being used at the time. But that was easy for me to fix!"
+        }
+      ]
+    },
+    "heading-the-challenge": {
+      "id": "heading-the-challenge",
+      "type": "heading",
+      "level": 3,
+      "inline": [
+        {
+          "text": "The Challenge"
+        }
+      ]
+    },
+    "p-ive-done-my-fair": {
+      "id": "p-ive-done-my-fair",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "I’ve done my fair share of logos and illustrations and doodles over the years but after having dipped my toes into Systemic Design Components with "
+        },
+        {
+          "text": " Lodestone Social ",
+          "href": "/case-studies/design-operations-for-lodestone-social"
+        },
+        {
+          "text": "and afterwards reading  "
+        },
+        {
+          "text": " Atomic Design Systems by Brad Frost ",
+          "href": "http://atomicdesign.bradfrost.com/table-of-contents/"
+        },
+        {
+          "text": ", I wanted to approach my visual design in as systematic and organized a way as I had my UI design. This meant creating not just a logo, but a brand identity. Brand identity is a modular system which can be adapted to any number of possible contexts and allows for consistent presentation of a brand that appropriately relays semantic information about the brand."
+        }
+      ]
+    },
+    "image-untitled-2-6png": {
+      "id": "image-untitled-2-6png",
+      "type": "image",
+      "asset": "asset-untitled-2-6",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-2-6.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      }
+    },
+    "p-i-see-visual-design": {
+      "id": "p-i-see-visual-design",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "I see visual design and in particular brand identity not as separate “aesthetic” decorations to UX and interaction design, but as a pillar in its development. Users see the product’s branding before they use it, and the system that underlies the branding will also underlie the visual presentation of the interaction design system. I wanted to push my visual design further through well documented and consistent execution of deliverables to the client, and I wanted those visuals design to be integrated together in an overarching visual brand system, that would then lay the groundwork for our atomic systems design components."
+        }
+      ]
+    },
+    "heading-the-solutions": {
+      "id": "heading-the-solutions",
+      "type": "heading",
+      "level": 3,
+      "inline": [
+        {
+          "text": "The Solution/s"
+        }
+      ]
+    },
+    "p-in-order-to-systematize": {
+      "id": "p-in-order-to-systematize",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "In order to systematize my deliverables for the client, I set up a series of milestones."
+        }
+      ]
+    },
+    "p-initial-meetingi-met-with": {
+      "id": "p-initial-meetingi-met-with",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Initial meeting:",
+          "marks": [
+            "strong"
+          ]
+        },
+        {
+          "text": "I met with the client and took extensive notes on what kinds of influences, styles, etc that they wanted to evoke with their brand. It was a pretty fun conversation and interview, with a focus on building as many reference points aesthetically as possible. I generated a word cloud and mind map based on my notes in order to visualize for myself what I saw as aesthetic and semantic connections."
+        }
+      ]
+    },
+    "image-untitled-3-6png": {
+      "id": "image-untitled-3-6png",
+      "type": "image",
+      "asset": "asset-untitled-3-6",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-3-6.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "gallery-gallery"
+    },
+    "image-untitled-4-6png": {
+      "id": "image-untitled-4-6png",
+      "type": "image",
+      "asset": "asset-untitled-4-6",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-4-6.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "gallery-gallery"
+    },
+    "gallery-gallery": {
+      "id": "gallery-gallery",
+      "type": "gallery",
+      "style": {
+        "columns": 2,
+        "imageCrop": false,
+        "linkTo": "media",
+        "align": "wide"
+      },
+      "children": [
+        "image-untitled-3-6png",
+        "image-untitled-4-6png"
+      ]
+    },
+    "p-researchi-set-up-a": {
+      "id": "p-researchi-set-up-a",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Research:",
+          "marks": [
+            "strong"
+          ]
+        },
+        {
+          "text": "I set up "
+        },
+        {
+          "text": " a moodboard ",
+          "href": "https://www.pinterest.com/thedonquixotic/deep-dimensions-branding-moodboard/"
+        },
+        {
+          "text": "to catalogue a broad set of ideas about the brand and its aesthetic. I showed these to the client and we talked about how these thematic ideas could be presented in the final brand identity."
+        }
+      ]
+    },
+    "image-untitled-5-6png": {
+      "id": "image-untitled-5-6png",
+      "type": "image",
+      "asset": "asset-untitled-5-6",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-5-6.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery"
+    },
+    "image-untitled-6-6png": {
+      "id": "image-untitled-6-6png",
+      "type": "image",
+      "asset": "asset-untitled-6-6",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-6-6.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery"
+    },
+    "image-untitled-7-6png": {
+      "id": "image-untitled-7-6png",
+      "type": "image",
+      "asset": "asset-untitled-7-6",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-7-6.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery"
+    },
+    "image-untitled-8-6png": {
+      "id": "image-untitled-8-6png",
+      "type": "image",
+      "asset": "asset-untitled-8-6",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-8-6.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery"
+    },
+    "image-untitled-9-6png": {
+      "id": "image-untitled-9-6png",
+      "type": "image",
+      "asset": "asset-untitled-9-6",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-9-6.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery"
+    },
+    "image-untitled-10-6png": {
+      "id": "image-untitled-10-6png",
+      "type": "image",
+      "asset": "asset-untitled-10-6",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-10-6.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery"
+    },
+    "image-untitled-11-6png": {
+      "id": "image-untitled-11-6png",
+      "type": "image",
+      "asset": "asset-untitled-11-6",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-11-6.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery"
+    },
+    "image-untitled-12-6png": {
+      "id": "image-untitled-12-6png",
+      "type": "image",
+      "asset": "asset-untitled-12-6",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-12-6.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery"
+    },
+    "image-untitled-13-5png": {
+      "id": "image-untitled-13-5png",
+      "type": "image",
+      "asset": "asset-untitled-13-5",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-13-5.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery"
+    },
+    "image-untitled-14-4png": {
+      "id": "image-untitled-14-4png",
+      "type": "image",
+      "asset": "asset-untitled-14-4",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-14-4.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery"
+    },
+    "image-untitled-15-4png": {
+      "id": "image-untitled-15-4png",
+      "type": "image",
+      "asset": "asset-untitled-15-4",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-15-4.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery"
+    },
+    "megaGallery-megagallery": {
+      "id": "megaGallery-megagallery",
+      "type": "megaGallery",
+      "style": {
+        "columns": 5,
+        "align": "wide"
+      },
+      "children": [
+        "image-untitled-5-6png",
+        "image-untitled-6-6png",
+        "image-untitled-7-6png",
+        "image-untitled-8-6png",
+        "image-untitled-9-6png",
+        "image-untitled-10-6png",
+        "image-untitled-11-6png",
+        "image-untitled-12-6png",
+        "image-untitled-13-5png",
+        "image-untitled-14-4png",
+        "image-untitled-15-4png"
+      ]
+    },
+    "p-logo-sketchesrather-than-go": {
+      "id": "p-logo-sketchesrather-than-go",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Logo sketches:",
+          "marks": [
+            "strong"
+          ]
+        },
+        {
+          "text": "Rather than go with the first idea that came to mind, I chose to force myself to evolve ideas through an agile sketching method, focusing on rapidly experimenting with ideas."
+        }
+      ]
+    },
+    "image-untitled-16-4png": {
+      "id": "image-untitled-16-4png",
+      "type": "image",
+      "asset": "asset-untitled-16-4",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-16-4.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-2"
+    },
+    "image-untitled-17-4png": {
+      "id": "image-untitled-17-4png",
+      "type": "image",
+      "asset": "asset-untitled-17-4",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-17-4.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-2"
+    },
+    "image-untitled-18-4png": {
+      "id": "image-untitled-18-4png",
+      "type": "image",
+      "asset": "asset-untitled-18-4",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-18-4.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-2"
+    },
+    "image-untitled-19-4png": {
+      "id": "image-untitled-19-4png",
+      "type": "image",
+      "asset": "asset-untitled-19-4",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-19-4.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-2"
+    },
+    "image-untitled-20-4png": {
+      "id": "image-untitled-20-4png",
+      "type": "image",
+      "asset": "asset-untitled-20-4",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-20-4.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-2"
+    },
+    "megaGallery-megagallery-2": {
+      "id": "megaGallery-megagallery-2",
+      "type": "megaGallery",
+      "style": {
+        "columns": 4,
+        "align": "wide"
+      },
+      "children": [
+        "image-untitled-16-4png",
+        "image-untitled-17-4png",
+        "image-untitled-18-4png",
+        "image-untitled-19-4png",
+        "image-untitled-20-4png"
+      ]
+    },
+    "p-testingi-then-took-these": {
+      "id": "p-testingi-then-took-these",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Testing:",
+          "marks": [
+            "strong"
+          ]
+        },
+        {
+          "text": "I then took these ideas and surveyed a wide variety of expert/non-expert opinion. I had friends, family, anonymous users on the internet, fellow designers, and people working in the target industry look at the sketches and pick out their favorites. I tallied up the results, narrowed my preferences down, and discussed the results with my client."
+        }
+      ]
+    },
+    "image-untitled-21-4png": {
+      "id": "image-untitled-21-4png",
+      "type": "image",
+      "asset": "asset-untitled-21-4",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-21-4.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-3"
+    },
+    "image-untitled-22-4png": {
+      "id": "image-untitled-22-4png",
+      "type": "image",
+      "asset": "asset-untitled-22-4",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-22-4.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-3"
+    },
+    "image-untitled-23-4png": {
+      "id": "image-untitled-23-4png",
+      "type": "image",
+      "asset": "asset-untitled-23-4",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-23-4.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-3"
+    },
+    "image-untitled-24-4png": {
+      "id": "image-untitled-24-4png",
+      "type": "image",
+      "asset": "asset-untitled-24-4",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-24-4.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-3"
+    },
+    "megaGallery-megagallery-3": {
+      "id": "megaGallery-megagallery-3",
+      "type": "megaGallery",
+      "style": {
+        "columns": 4,
+        "align": "wide"
+      },
+      "children": [
+        "image-untitled-21-4png",
+        "image-untitled-22-4png",
+        "image-untitled-23-4png",
+        "image-untitled-24-4png"
+      ]
+    },
+    "p-iterationonce-i-had-taken": {
+      "id": "p-iterationonce-i-had-taken",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Iteration:",
+          "marks": [
+            "strong"
+          ]
+        },
+        {
+          "text": "Once I had taken in feedback from people and decided which I liked best I started iterating higher fidelity versions of the final contenders. This point of iteration was also interesting for me because I had just begun learning 3D modeling and used my knowledge to mock up the brandmarks in 3D. From there I could procedurally generate a lot of different versions of the logos by adjusting the camera angle, location, and lens length (which shifts the size of the field of distortion in a camera’s viewport)"
+        }
+      ]
+    },
+    "image-untitled-25-4png": {
+      "id": "image-untitled-25-4png",
+      "type": "image",
+      "asset": "asset-untitled-25-4",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-25-4.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-4"
+    },
+    "image-untitled-26-4png": {
+      "id": "image-untitled-26-4png",
+      "type": "image",
+      "asset": "asset-untitled-26-4",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-26-4.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-4"
+    },
+    "image-untitled-27-4png": {
+      "id": "image-untitled-27-4png",
+      "type": "image",
+      "asset": "asset-untitled-27-4",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-27-4.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-4"
+    },
+    "image-untitled-28-4png": {
+      "id": "image-untitled-28-4png",
+      "type": "image",
+      "asset": "asset-untitled-28-4",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-28-4.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-4"
+    },
+    "image-untitled-29-3png": {
+      "id": "image-untitled-29-3png",
+      "type": "image",
+      "asset": "asset-untitled-29-3",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-29-3.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-4"
+    },
+    "image-untitled-30-3png": {
+      "id": "image-untitled-30-3png",
+      "type": "image",
+      "asset": "asset-untitled-30-3",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-30-3.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-4"
+    },
+    "image-untitled-31-3png": {
+      "id": "image-untitled-31-3png",
+      "type": "image",
+      "asset": "asset-untitled-31-3",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-31-3.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-4"
+    },
+    "image-untitled-32-3png": {
+      "id": "image-untitled-32-3png",
+      "type": "image",
+      "asset": "asset-untitled-32-3",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-32-3.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-4"
+    },
+    "image-untitled-33-3png": {
+      "id": "image-untitled-33-3png",
+      "type": "image",
+      "asset": "asset-untitled-33-3",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-33-3.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-4"
+    },
+    "image-untitled-34-3png": {
+      "id": "image-untitled-34-3png",
+      "type": "image",
+      "asset": "asset-untitled-34-3",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-34-3.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-4"
+    },
+    "image-untitled-35-3png": {
+      "id": "image-untitled-35-3png",
+      "type": "image",
+      "asset": "asset-untitled-35-3",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-35-3.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "megaGallery-megagallery-4"
+    },
+    "megaGallery-megagallery-4": {
+      "id": "megaGallery-megagallery-4",
+      "type": "megaGallery",
+      "style": {
+        "columns": 5,
+        "align": "wide"
+      },
+      "children": [
+        "image-untitled-25-4png",
+        "image-untitled-26-4png",
+        "image-untitled-27-4png",
+        "image-untitled-28-4png",
+        "image-untitled-29-3png",
+        "image-untitled-30-3png",
+        "image-untitled-31-3png",
+        "image-untitled-32-3png",
+        "image-untitled-33-3png",
+        "image-untitled-34-3png",
+        "image-untitled-35-3png"
+      ]
+    },
+    "p-finalizing-the-bw-and": {
+      "id": "p-finalizing-the-bw-and",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Finalizing the B/W and W/B logo and brandmark:",
+          "marks": [
+            "strong"
+          ]
+        },
+        {
+          "text": "I discussed the iterations with my client and after some discussion he decided on 2 final designs which I then translated into final B/W flat vector logos. I also made a W/B version due to the way that white objects appears differently over dark backgrounds."
+        }
+      ]
+    },
+    "image-untitled-36-3png": {
+      "id": "image-untitled-36-3png",
+      "type": "image",
+      "asset": "asset-untitled-36-3",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-36-3.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      }
+    },
+    "p-color-and-type-palettesnow": {
+      "id": "p-color-and-type-palettesnow",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Color and Type Palettes:",
+          "marks": [
+            "strong"
+          ]
+        },
+        {
+          "text": "Now that the black and white logos had be determined I set up a color and type palette to inform the rest of the brand identity. Colors were chosen based on their cohesion and balance and their relationship with the general color palette that had evolved from the earlier research."
+        }
+      ]
+    },
+    "image-untitled-37-3png": {
+      "id": "image-untitled-37-3png",
+      "type": "image",
+      "asset": "asset-untitled-37-3",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-37-3.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "gallery-gallery-2"
+    },
+    "image-untitled-38-3png": {
+      "id": "image-untitled-38-3png",
+      "type": "image",
+      "asset": "asset-untitled-38-3",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-38-3.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "gallery-gallery-2"
+    },
+    "gallery-gallery-2": {
+      "id": "gallery-gallery-2",
+      "type": "gallery",
+      "style": {
+        "columns": 2,
+        "imageCrop": false,
+        "linkTo": "media",
+        "align": "wide"
+      },
+      "children": [
+        "image-untitled-37-3png",
+        "image-untitled-38-3png"
+      ]
+    },
+    "p-final-color-illustration-of": {
+      "id": "p-final-color-illustration-of",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Final color illustration of the logos:",
+          "marks": [
+            "strong"
+          ]
+        },
+        {
+          "text": "I now needed to integrate the colors and type palettes with the brandmark into a single color logo. I went with a highly illustrative rendition of the Monuments logo for the business cards, and a simpler color logo for the company’s general use."
+        }
+      ]
+    },
+    "image-untitled-39-3png": {
+      "id": "image-untitled-39-3png",
+      "type": "image",
+      "asset": "asset-untitled-39-3",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-39-3.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "gallery-gallery-3"
+    },
+    "image-untitled-40-3png": {
+      "id": "image-untitled-40-3png",
+      "type": "image",
+      "asset": "asset-untitled-40-3",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-40-3.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      },
+      "parent": "gallery-gallery-3"
+    },
+    "gallery-gallery-3": {
+      "id": "gallery-gallery-3",
+      "type": "gallery",
+      "style": {
+        "columns": 2,
+        "imageCrop": false,
+        "linkTo": "media",
+        "align": "wide"
+      },
+      "children": [
+        "image-untitled-39-3png",
+        "image-untitled-40-3png"
+      ]
+    },
+    "p-brand-identity-packageas-part": {
+      "id": "p-brand-identity-packageas-part",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Brand identity package:",
+          "marks": [
+            "strong"
+          ]
+        },
+        {
+          "text": "As part of the package for the logo, I designed branded stationery letterhead and envelopes for company use."
+        }
+      ]
+    },
+    "image-untitled-41-3png": {
+      "id": "image-untitled-41-3png",
+      "type": "image",
+      "asset": "asset-untitled-41-3",
+      "href": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-41-3.png",
+      "style": {
+        "sizeSlug": "large",
+        "linkDestination": "media"
+      }
+    },
+    "p-while-i-enjoyed-my": {
+      "id": "p-while-i-enjoyed-my",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "While I enjoyed my time working in the world of VR, it’s still a really up and down sort of place, so I’m afraid to say that I had to leave the company before their project was able to come to market. I took a job at  Department of Labor on a very different sort of project, but one that nevertheless allowed me to continue and expand on my process towards systemic design in interaction and visual design."
+        }
+      ]
+    }
+  },
+  "assets": {
+    "asset-untitled-1-6": {
+      "id": "asset-untitled-1-6",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-1-6.png",
+      "alt": "",
+      "wpId": 483
+    },
+    "asset-untitled-2-6": {
+      "id": "asset-untitled-2-6",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-2-6.png",
+      "alt": "",
+      "wpId": 484
+    },
+    "asset-untitled-3-6": {
+      "id": "asset-untitled-3-6",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-3-6.png",
+      "alt": "",
+      "wpId": 485
+    },
+    "asset-untitled-4-6": {
+      "id": "asset-untitled-4-6",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-4-6.png",
+      "alt": "",
+      "wpId": 486
+    },
+    "asset-untitled-5-6": {
+      "id": "asset-untitled-5-6",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-5-6.png",
+      "alt": "",
+      "wpId": 487
+    },
+    "asset-untitled-6-6": {
+      "id": "asset-untitled-6-6",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-6-6.png",
+      "alt": "",
+      "wpId": 488
+    },
+    "asset-untitled-7-6": {
+      "id": "asset-untitled-7-6",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-7-6.png",
+      "alt": "",
+      "wpId": 489
+    },
+    "asset-untitled-8-6": {
+      "id": "asset-untitled-8-6",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-8-6.png",
+      "alt": "",
+      "wpId": 490
+    },
+    "asset-untitled-9-6": {
+      "id": "asset-untitled-9-6",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-9-6.png",
+      "alt": "",
+      "wpId": 491
+    },
+    "asset-untitled-10-6": {
+      "id": "asset-untitled-10-6",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-10-6.png",
+      "alt": "",
+      "wpId": 492
+    },
+    "asset-untitled-11-6": {
+      "id": "asset-untitled-11-6",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-11-6.png",
+      "alt": "",
+      "wpId": 493
+    },
+    "asset-untitled-12-6": {
+      "id": "asset-untitled-12-6",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-12-6.png",
+      "alt": "",
+      "wpId": 494
+    },
+    "asset-untitled-13-5": {
+      "id": "asset-untitled-13-5",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-13-5.png",
+      "alt": "",
+      "wpId": 495
+    },
+    "asset-untitled-14-4": {
+      "id": "asset-untitled-14-4",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-14-4.png",
+      "alt": "",
+      "wpId": 496
+    },
+    "asset-untitled-15-4": {
+      "id": "asset-untitled-15-4",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-15-4.png",
+      "alt": "",
+      "wpId": 497
+    },
+    "asset-untitled-16-4": {
+      "id": "asset-untitled-16-4",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-16-4.png",
+      "alt": "",
+      "wpId": 498
+    },
+    "asset-untitled-17-4": {
+      "id": "asset-untitled-17-4",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-17-4.png",
+      "alt": "",
+      "wpId": 499
+    },
+    "asset-untitled-18-4": {
+      "id": "asset-untitled-18-4",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-18-4.png",
+      "alt": "",
+      "wpId": 500
+    },
+    "asset-untitled-19-4": {
+      "id": "asset-untitled-19-4",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-19-4.png",
+      "alt": "",
+      "wpId": 501
+    },
+    "asset-untitled-20-4": {
+      "id": "asset-untitled-20-4",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-20-4.png",
+      "alt": "",
+      "wpId": 502
+    },
+    "asset-untitled-21-4": {
+      "id": "asset-untitled-21-4",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-21-4.png",
+      "alt": "",
+      "wpId": 503
+    },
+    "asset-untitled-22-4": {
+      "id": "asset-untitled-22-4",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-22-4.png",
+      "alt": "",
+      "wpId": 504
+    },
+    "asset-untitled-23-4": {
+      "id": "asset-untitled-23-4",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-23-4.png",
+      "alt": "",
+      "wpId": 505
+    },
+    "asset-untitled-24-4": {
+      "id": "asset-untitled-24-4",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-24-4.png",
+      "alt": "",
+      "wpId": 506
+    },
+    "asset-untitled-25-4": {
+      "id": "asset-untitled-25-4",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-25-4.png",
+      "alt": "",
+      "wpId": 507
+    },
+    "asset-untitled-26-4": {
+      "id": "asset-untitled-26-4",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-26-4.png",
+      "alt": "",
+      "wpId": 508
+    },
+    "asset-untitled-27-4": {
+      "id": "asset-untitled-27-4",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-27-4.png",
+      "alt": "",
+      "wpId": 509
+    },
+    "asset-untitled-28-4": {
+      "id": "asset-untitled-28-4",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-28-4.png",
+      "alt": "",
+      "wpId": 510
+    },
+    "asset-untitled-29-3": {
+      "id": "asset-untitled-29-3",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-29-3.png",
+      "alt": "",
+      "wpId": 511
+    },
+    "asset-untitled-30-3": {
+      "id": "asset-untitled-30-3",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-30-3.png",
+      "alt": "",
+      "wpId": 512
+    },
+    "asset-untitled-31-3": {
+      "id": "asset-untitled-31-3",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-31-3.png",
+      "alt": "",
+      "wpId": 513
+    },
+    "asset-untitled-32-3": {
+      "id": "asset-untitled-32-3",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-32-3.png",
+      "alt": "",
+      "wpId": 514
+    },
+    "asset-untitled-33-3": {
+      "id": "asset-untitled-33-3",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-33-3.png",
+      "alt": "",
+      "wpId": 515
+    },
+    "asset-untitled-34-3": {
+      "id": "asset-untitled-34-3",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-34-3.png",
+      "alt": "",
+      "wpId": 516
+    },
+    "asset-untitled-35-3": {
+      "id": "asset-untitled-35-3",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-35-3.png",
+      "alt": "",
+      "wpId": 517
+    },
+    "asset-untitled-36-3": {
+      "id": "asset-untitled-36-3",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-36-3.png",
+      "alt": "",
+      "wpId": 518
+    },
+    "asset-untitled-37-3": {
+      "id": "asset-untitled-37-3",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-37-3.png",
+      "alt": "",
+      "wpId": 519
+    },
+    "asset-untitled-38-3": {
+      "id": "asset-untitled-38-3",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-38-3.png",
+      "alt": "",
+      "wpId": 520
+    },
+    "asset-untitled-39-3": {
+      "id": "asset-untitled-39-3",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-39-3.png",
+      "alt": "",
+      "wpId": 521
+    },
+    "asset-untitled-40-3": {
+      "id": "asset-untitled-40-3",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-40-3.png",
+      "alt": "",
+      "wpId": 522
+    },
+    "asset-untitled-41-3": {
+      "id": "asset-untitled-41-3",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-41-3.png",
+      "alt": "",
+      "wpId": 523
+    },
+    "asset-untitled-46": {
+      "id": "asset-untitled-46",
+      "src": "http://cms.my-website.localhost/wp-content/uploads/2026/05/Untitled-46.png",
+      "alt": ""
+    }
+  }
+}

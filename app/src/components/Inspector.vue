@@ -2,7 +2,7 @@
   // Settings for the selected block (plus Document metadata tab). Every control writes a store operation.
   import { computed, ref, watch } from 'vue';
   import { convertibleTargets, type BlockKind } from '../blocks';
-  import { TEXT_TYPES } from '../graph';
+  import { plainText, TEXT_TYPES, type GraphNode } from '../graph';
   import {
     GROUP_ROLE_PRESETS,
     addBlockToContainer,
@@ -64,6 +64,48 @@
   });
   const textRangeCount = computed(() => (state.graph && state.textRange ? (orderedTextRange(state.graph, state.textRange)?.textBlocks.length ?? 0) : 0));
   const targets = computed(() => (node.value ? convertibleTargets(node.value) : []));
+  const ancestors = computed<GraphNode[]>(() => {
+    const graph = state.graph;
+    if (!graph || !node.value) return [];
+    const chain: GraphNode[] = [];
+    let parentId = node.value.parent;
+    while (parentId) {
+      const parent = graph.nodes[parentId];
+      if (!parent) break;
+      chain.unshift(parent);
+      parentId = parent.parent;
+    }
+    return chain;
+  });
+  const childNodes = computed<GraphNode[]>(() => {
+    const graph = state.graph;
+    if (!graph || !node.value?.children?.length) return [];
+    return node.value.children
+      .map((childId) => graph.nodes[childId])
+      .filter((child): child is GraphNode => Boolean(child));
+  });
+
+  function nodeSummaryLabel(candidate: GraphNode): string {
+    if (candidate.type === 'group') {
+      const candidateStyle = (candidate.style ?? {}) as Record<string, unknown>;
+      const role = typeof candidateStyle.role === 'string' && candidateStyle.role ? candidateStyle.role : '';
+      const cls =
+        typeof candidateStyle.className === 'string' && candidateStyle.className
+          ? candidateStyle.className
+              .split(/\s+/)
+              .find((c) => c && c !== 'is-layout-flex')
+              ?.replace(/^is-style-/, '') ?? ''
+          : '';
+      const hint = role || cls;
+      return hint ? `group · ${hint}` : 'group';
+    }
+    if (TEXT_TYPES.has(candidate.type)) {
+      const snippet = plainText(candidate.inline).trim().slice(0, 20);
+      return snippet ? `${candidate.type}: ${snippet}` : candidate.type;
+    }
+    return candidate.type;
+  }
+
   function copyId() {
     if (node.value) void navigator.clipboard?.writeText(node.value.id);
   }
@@ -127,8 +169,62 @@
     </template>
 
     <template v-else-if="node">
-      <p class="inspector-label">Block</p>
-      <p class="inspector-meta">{{ node.type }}<template v-if="node.parent"> · <button type="button" class="btn-with-icon inline-action-btn" @click="select(node.parent)"><Icon name="arrow-up" :size="14" />Select parent</button></template></p>
+      <div class="inspector-block-head">
+        <div class="inspector-block-title">
+          <p class="inspector-label">Block</p>
+          <p class="inspector-meta">{{ node.type }}</p>
+        </div>
+        <div v-if="node.parent || childNodes.length" class="inspector-step-btns" role="group" aria-label="Nested block navigation">
+          <button
+            type="button"
+            class="btn-with-icon inspector-step-btn"
+            :disabled="!node.parent"
+            :title="node.parent ? 'Select parent block (Esc)' : 'At top level'"
+            aria-label="Go up to parent block"
+            @click="node.parent && select(node.parent)"
+          >
+            <Icon name="arrow-up" :size="14" />Up
+          </button>
+          <button
+            type="button"
+            class="btn-with-icon inspector-step-btn"
+            :disabled="!childNodes.length"
+            :title="childNodes.length ? 'Select first child block' : 'No child blocks'"
+            aria-label="Go down into child block"
+            @click="childNodes[0] && select(childNodes[0].id)"
+          >
+            <Icon name="arrow-down" :size="14" />Down
+          </button>
+        </div>
+      </div>
+
+      <div v-if="ancestors.length || childNodes.length" class="inspector-hierarchy">
+        <div v-if="ancestors.length" class="inspector-breadcrumbs" aria-label="Parent hierarchy">
+          <template v-for="(anc, idx) in ancestors" :key="anc.id">
+            <span v-if="idx > 0" class="inspector-crumb-sep" aria-hidden="true">›</span>
+            <button type="button" class="inspector-crumb" :title="anc.id" @click="select(anc.id)">
+              {{ nodeSummaryLabel(anc) }}
+            </button>
+          </template>
+          <span class="inspector-crumb-sep" aria-hidden="true">›</span>
+          <span class="inspector-crumb-current">{{ nodeSummaryLabel(node) }}</span>
+        </div>
+        <div v-if="childNodes.length" class="inspector-children">
+          <span class="inspector-hierarchy-label">Inside ({{ childNodes.length }})</span>
+          <div class="inspector-child-list">
+            <button
+              v-for="child in childNodes"
+              :key="child.id"
+              type="button"
+              class="inspector-child-chip"
+              :title="child.id"
+              @click="select(child.id)"
+            >
+              {{ nodeSummaryLabel(child) }}
+            </button>
+          </div>
+        </div>
+      </div>
 
       <div v-if="targets.length" class="inspector-field">
         <span class="inspector-field-title">Turn into</span>

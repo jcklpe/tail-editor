@@ -464,6 +464,35 @@ h6.text-block { font-size: 0.92rem; }
 .inline-row input, .inline-row textarea { flex: 1; min-width: 0; }
 .doc-featured-preview { width: 100%; max-height: 140px; object-fit: cover; border-radius: 4px; border: 1px solid var(--line); }
 .inspector-label { margin: 0; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.6; }
+.inspector-block-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.inspector-block-title { min-width: 0; }
+.inspector-step-btns { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.inspector-step-btn {
+  min-width: 44px; min-height: 32px; padding: 3px 8px;
+  border: 1px solid var(--line); border-radius: 5px; background: var(--paper); cursor: pointer; font-size: 12px;
+}
+.inspector-step-btn:hover:not(:disabled) { background: var(--line); }
+.inspector-step-btn:disabled { opacity: 0.35; cursor: default; }
+.inspector-hierarchy {
+  display: grid; gap: 6px; padding: 8px; border: 1px solid var(--line); border-radius: 6px;
+  background: color-mix(in srgb, var(--paper) 65%, transparent); font-size: 11.5px;
+}
+.inspector-breadcrumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+.inspector-crumb {
+  border: 0; border-radius: 4px; padding: 2px 5px; min-height: 24px; background: none; color: var(--accent);
+  cursor: pointer; font: inherit; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.inspector-crumb:hover { background: var(--line); }
+.inspector-crumb-sep { opacity: 0.45; }
+.inspector-crumb-current { font-weight: 600; opacity: 0.85; padding: 2px 4px; }
+.inspector-children { display: grid; gap: 4px; }
+.inspector-hierarchy-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.6; }
+.inspector-child-list { display: flex; flex-wrap: wrap; gap: 4px; }
+.inspector-child-chip {
+  border: 1px solid var(--line); border-radius: 4px; padding: 3px 7px; min-height: 28px; background: var(--paper);
+  cursor: pointer; font: inherit; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left;
+}
+.inspector-child-chip:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); background: var(--line); }
 .node-id { padding: 4px 6px; border: 0; background: none; text-align: left; font: 13px/1.4 'IBM Plex Mono', ui-monospace, monospace; overflow-wrap: anywhere; cursor: copy; min-height: 24px; min-width: 24px; }
 .inspector-meta { margin: 0; opacity: 0.7; }
 .inline-action-btn { padding: 4px 10px; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); cursor: pointer; min-height: 44px; }

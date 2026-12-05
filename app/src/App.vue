@@ -4,6 +4,7 @@
   import { FRAGMENT_TYPE, parseFragment } from './clipboard';
   import { parseRichPaste } from './paste';
   import {
+    appendParagraphAtEnd,
     collapseTextSelection,
     copySelection,
     deleteDoc,
@@ -51,6 +52,93 @@
   const search = ref('');
   const kindFilter = ref('all');
   const newKind = ref('post');
+  const bottomComposerEl = ref<HTMLElement | null>(null);
+  let lastModABlockId: string | null = null;
+
+  function loadBool(key: string, fallback: boolean): boolean {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw === null ? fallback : raw === 'true';
+    } catch {
+      return fallback;
+    }
+  }
+  function loadNum(key: string, fallback: number, min: number, max: number): number {
+    try {
+      const n = Number(localStorage.getItem(key));
+      return Number.isFinite(n) && n >= min && n <= max ? n : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+  function savePref(key: string, val: string) {
+    try {
+      localStorage.setItem(key, val);
+    } catch {}
+  }
+
+  const leftOpen = ref(loadBool('tailless.leftOpen', true));
+  const rightOpen = ref(loadBool('tailless.rightOpen', true));
+  const leftWidth = ref(loadNum('tailless.leftWidth', 260, 180, 420));
+  const rightWidth = ref(loadNum('tailless.rightWidth', 300, 240, 480));
+
+  function setLeftOpen(open: boolean) {
+    leftOpen.value = open;
+    savePref('tailless.leftOpen', String(open));
+  }
+  function setRightOpen(open: boolean) {
+    rightOpen.value = open;
+    savePref('tailless.rightOpen', String(open));
+  }
+  function startSidebarResize(side: 'left' | 'right', event: MouseEvent) {
+    const startX = event.clientX;
+    const startWidth = side === 'left' ? leftWidth.value : rightWidth.value;
+    const onMove = (moveEvent: MouseEvent) => {
+      const dx = moveEvent.clientX - startX;
+      if (side === 'left') leftWidth.value = Math.max(180, Math.min(420, Math.round(startWidth + dx)));
+      else rightWidth.value = Math.max(240, Math.min(480, Math.round(startWidth - dx)));
+    };
+    const onUp = () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      savePref(side === 'left' ? 'tailless.leftWidth' : 'tailless.rightWidth', String(side === 'left' ? leftWidth.value : rightWidth.value));
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  }
+
+  function onBottomComposerInput() {
+    const el = bottomComposerEl.value;
+    if (!el) return;
+    const text = (el.textContent ?? '').replace(/\n/g, '');
+    if (!text) return;
+    const rect = el.getBoundingClientRect();
+    el.textContent = '';
+    el.blur();
+    if (text.startsWith('/')) {
+      appendParagraphAtEnd({ slashAt: { x: rect.left, y: rect.bottom } });
+    } else {
+      appendParagraphAtEnd({ text });
+    }
+  }
+  function onBottomComposerEnter() {
+    const el = bottomComposerEl.value;
+    if (!el) return;
+    el.textContent = '';
+    el.blur();
+    appendParagraphAtEnd();
+  }
+  function onBottomComposerBlur() {
+    const el = bottomComposerEl.value;
+    if (el && !(el.textContent ?? '').trim()) el.textContent = '';
+  }
+
+  watch(
+    () => state.selected,
+    (id) => {
+      if (id !== lastModABlockId) lastModABlockId = null;
+    },
+  );
 
   const normalizeKind = (kind: string) => (kind === 'case-study' ? 'caseStudy' : kind);
 
@@ -152,7 +240,16 @@
     if (isEditable(event.target)) return;
     if (mod && event.key.toLowerCase() === 'a') {
       event.preventDefault();
-      selectAllBlocks();
+      if (!state.range.length && state.selected) {
+        if (lastModABlockId !== state.selected) {
+          lastModABlockId = state.selected;
+        } else {
+          lastModABlockId = null;
+          selectAllBlocks();
+        }
+      } else {
+        selectAllBlocks();
+      }
     } else if (event.shiftKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
       event.preventDefault();
       extendSelection(event.key === 'ArrowUp' ? -1 : 1);
@@ -223,7 +320,7 @@
   function onMouseDown(event: MouseEvent) {
     const target = event.target as Element;
     if (state.blockMenu && !target.closest('.block-menu, .handle')) state.blockMenu = null;
-    if (event.button !== 0 || target.closest('.handle, .insert-btn, .block-menu, .format-toolbar, input, textarea, select, button')) return;
+    if (event.button !== 0 || target.closest('.handle, .insert-btn, .gutter-move-btn, .block-delete, .block-menu, .format-toolbar, .sidebar-resizer, .sidebar-reveal, .sidebar-hide-btn, .bottom-composer, input, textarea, select, button')) return;
     const textId = textBlockAt(target);
     const id = blockAt(target);
     const cursor = getLastCursor();
@@ -317,63 +414,91 @@
 </script>
 
 <template>
-  <div class="shell">
-    <nav class="documents">
-      <button class="folder" :title="state.dir" @click="pickFolder">{{ state.dir ? state.dir.split('/').slice(-2).join('/') : 'Open folder…' }}</button>
-
-      <div class="sidebar-tabs">
-        <button :class="{ 'is-active': navTab === 'docs' }" @click="navTab = 'docs'">Docs ({{ state.docs.length }})</button>
-        <button :class="{ 'is-active': navTab === 'outline' }" @click="navTab = 'outline'">Outline</button>
-      </div>
-
-      <template v-if="navTab === 'docs'">
-        <div v-if="state.dir" class="doc-filters">
-          <input v-model="search" class="doc-search" placeholder="Filter documents…" />
-          <select v-model="kindFilter" class="doc-kind-filter">
-            <option value="all">All kinds</option>
-            <option value="post">post</option>
-            <option value="caseStudy">caseStudy</option>
-            <option value="page">page</option>
-            <option value="settings">settings</option>
-          </select>
+  <div
+    class="shell"
+    :style="{
+      '--left-w': leftOpen ? `${leftWidth}px` : '0px',
+      '--right-w': rightOpen ? `${rightWidth}px` : '0px',
+    }"
+  >
+    <div v-if="leftOpen" class="documents-shell">
+      <nav class="documents">
+        <div class="sidebar-top">
+          <button class="folder" :title="state.dir" @click="pickFolder">{{ state.dir ? state.dir.split('/').slice(-2).join('/') : 'Open folder…' }}</button>
+          <button type="button" class="sidebar-hide-btn" title="Hide left sidebar" @click="setLeftOpen(false)">«</button>
         </div>
 
-        <ul>
-          <li v-for="doc in filteredDocs" :key="doc.path" class="doc-row">
-            <button class="doc-btn" :class="{ 'is-open': doc.path === state.path }" @click="openDocument(doc.path)">
-              <span>{{ doc.title || doc.slug }}</span>
-              <small>{{ doc.kind }}</small>
-            </button>
-            <span class="doc-row-actions">
-              <button type="button" title="Duplicate" @click.stop="duplicateDoc(doc.path)">⧉</button>
-              <button type="button" class="danger" title="Delete" @click.stop="confirmDelete(doc.path, doc.title)">×</button>
-            </span>
-          </li>
-        </ul>
-
-        <div v-if="state.dir" class="new-doc-row">
-          <button class="new-document" @click="newDocument(newKind)">+ New {{ newKind }}</button>
-          <select v-model="newKind" class="new-doc-kind" title="Kind for new document">
-            <option value="post">post</option>
-            <option value="caseStudy">caseStudy</option>
-            <option value="page">page</option>
-          </select>
+        <div class="sidebar-tabs">
+          <button :class="{ 'is-active': navTab === 'docs' }" @click="navTab = 'docs'">Docs ({{ state.docs.length }})</button>
+          <button :class="{ 'is-active': navTab === 'outline' }" @click="navTab = 'outline'">Page outline</button>
         </div>
-      </template>
 
-      <OutlinePanel v-else />
-    </nav>
+        <template v-if="navTab === 'docs'">
+          <div v-if="state.dir" class="doc-filters">
+            <input v-model="search" class="doc-search" placeholder="Filter documents…" />
+            <select v-model="kindFilter" class="doc-kind-filter" aria-label="Content type filter">
+              <option value="all">All types</option>
+              <option value="post">post</option>
+              <option value="caseStudy">caseStudy</option>
+              <option value="page">page</option>
+              <option value="settings">settings</option>
+            </select>
+          </div>
+
+          <ul>
+            <li v-for="doc in filteredDocs" :key="doc.path" class="doc-row">
+              <button class="doc-btn" :class="{ 'is-open': doc.path === state.path }" @click="openDocument(doc.path)">
+                <span>{{ doc.title || doc.slug }}</span>
+                <small>{{ doc.kind }}</small>
+              </button>
+              <span class="doc-row-actions">
+                <button type="button" title="Duplicate" @click.stop="duplicateDoc(doc.path)">⧉</button>
+                <button type="button" class="danger" title="Delete" @click.stop="confirmDelete(doc.path, doc.title)">×</button>
+              </span>
+            </li>
+          </ul>
+
+          <div v-if="state.dir" class="new-doc-row">
+            <button class="new-document" @click="newDocument(newKind)">+ New {{ newKind }}</button>
+            <select v-model="newKind" class="new-doc-kind" title="Content type for new document">
+              <option value="post">post</option>
+              <option value="caseStudy">caseStudy</option>
+              <option value="page">page</option>
+            </select>
+          </div>
+        </template>
+
+        <OutlinePanel v-else />
+      </nav>
+      <div class="sidebar-resizer sidebar-resizer--left" title="Resize left sidebar" @mousedown.prevent="startSidebarResize('left', $event)" />
+    </div>
 
     <main class="canvas" @click="select(null)">
+      <button v-if="!leftOpen" type="button" class="sidebar-reveal sidebar-reveal--left" title="Show left sidebar" @click.stop="setLeftOpen(true)">»</button>
+      <button v-if="!rightOpen" type="button" class="sidebar-reveal sidebar-reveal--right" title="Show right sidebar" @click.stop="setRightOpen(true)">«</button>
       <FindBar />
       <article v-if="state.graph" class="document">
         <DocumentTitle :key="state.path" />
         <BlockItem v-for="id in state.graph.doc.children" :id="id" :key="id" />
+        <div
+          v-if="state.graph.doc.kind !== 'settings'"
+          ref="bottomComposerEl"
+          class="bottom-composer"
+          contenteditable="true"
+          data-placeholder="+ Write a paragraph or type / for blocks…"
+          @input="onBottomComposerInput"
+          @keydown.enter.prevent="onBottomComposerEnter"
+          @blur="onBottomComposerBlur"
+          @click.stop
+        />
       </article>
       <p v-else class="empty">Open a folder of content graphs, then pick a document.</p>
     </main>
 
-    <Inspector />
+    <div v-if="rightOpen" class="inspector-shell">
+      <div class="sidebar-resizer sidebar-resizer--right" title="Resize right sidebar" @mousedown.prevent="startSidebarResize('right', $event)" />
+      <Inspector @close="setRightOpen(false)" />
+    </div>
     <FormatToolbar />
     <BlockMenu />
     <SlashMenu />

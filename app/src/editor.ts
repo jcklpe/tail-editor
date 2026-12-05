@@ -51,6 +51,8 @@ export const state = reactive({
   toolbar: null as ToolbarState | null,
   blockMenu: null as BlockMenuState | null,
   findOpen: false,
+  hoveredBlock: null as string | null,
+  hoveredGutter: null as string | null,
   saving: false,
   status: '',
   error: '',
@@ -551,6 +553,26 @@ export function convertNodeToKind(id: string, kind: BlockKind) {
   const spans = TEXT_TYPES.has(node.type) ? currentSpans(id) : [];
   if (convertBlock(id, kind, spans)) return;
   insertKindAfter(id, kind);
+}
+
+export function appendParagraphAtEnd(options: { text?: string; slashAt?: { x: number; y: number } } = {}) {
+  const graph = state.graph;
+  if (!graph) return;
+  const text = options.text ?? '';
+  const fresh: GraphNode = {
+    id: newNodeId(graph, 'paragraph', text),
+    type: 'paragraph',
+    inline: options.slashAt ? [{ text: '/' }] : text ? [{ text }] : [],
+  };
+  void commit([{ op: 'insert', node: fresh, parent: null, index: graph.doc.children.length }]);
+  if (!state.graph?.nodes[fresh.id]) return;
+  if (options.slashAt) {
+    focusBlock({ id: fresh.id, pos: 1 });
+    state.slash = { id: fresh.id, from: 0, query: '', x: options.slashAt.x, y: options.slashAt.y, index: 0 };
+    setSlashPicker((kind) => chooseBlockKind(fresh.id, kind, []));
+  } else {
+    focusBlock({ id: fresh.id, pos: 'end' });
+  }
 }
 
 export function openInsertPickerAfter(id: string, x: number, y: number) {

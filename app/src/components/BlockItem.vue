@@ -9,6 +9,7 @@
     addGalleryImage,
     addGalleryVideo,
     convertBlock,
+    deleteBlock,
     embedPreviewUrl,
     focusNeighbour,
     isBlockInCrossRange,
@@ -66,6 +67,14 @@
   const galleryCols = computed(() => {
     const raw = Number(style.value.columns);
     return Number.isFinite(raw) && raw >= 1 ? Math.min(6, Math.round(raw)) : 3;
+  });
+  const masonryColumns = computed(() => {
+    const count = galleryCols.value;
+    const cols: { child: string; index: number }[][] = Array.from({ length: count }, () => []);
+    children.value.forEach((child, index) => {
+      cols[index % count]!.push({ child, index });
+    });
+    return cols;
   });
   const galleryCropped = computed(() => galleryLayout.value === 'grid' && style.value.isCropped !== false && style.value.imageCrop !== false);
   const isSolution = computed(() => node.value?.type === 'group' && String(style.value.className ?? '').split(/\s+/).includes('solution'));
@@ -162,6 +171,23 @@
   watch(() => state.focus, applyCodeFocus, { flush: 'post' });
   onBeforeUnmount(() => window.clearTimeout(codeTimer));
 
+  function onGutterHover() {
+    state.hoveredGutter = props.id;
+    state.hoveredBlock = props.id;
+  }
+
+  function onGutterLeave() {
+    if (state.hoveredGutter === props.id) state.hoveredGutter = null;
+  }
+
+  function onBlockHover() {
+    if (!isGalleryChild.value) state.hoveredBlock = props.id;
+  }
+
+  function onBlockLeave() {
+    if (state.hoveredBlock === props.id) state.hoveredBlock = null;
+  }
+
   async function onPickFile(event: Event, target: { kind: 'node'; id: string } | { kind: 'gallery'; id: string }) {
     const input = event.target as HTMLInputElement;
     const files = [...(input.files ?? [])];
@@ -206,6 +232,8 @@
       (isFloat || isWidthAlign) && `align-${align}`,
       {
         'is-selected': state.selected === id,
+        'is-hovered': state.hoveredBlock === id && !isGalleryChild,
+        'is-gutter-hovered': state.hoveredGutter === id && !isGalleryChild,
         'in-range': state.range.includes(id),
         'in-cross-range': isBlockInCrossRange(id),
         'drop-before': dropAt === 'before',
@@ -215,20 +243,43 @@
     :style="isFloat && !isGalleryChild && imageWidth ? { width: imageWidth } : undefined"
     :data-node="id"
     @click.stop="select(id)"
+    @mouseover.stop="onBlockHover"
+    @mouseleave.stop="onBlockLeave"
     @dragover.stop.prevent="onDragOver"
     @dragleave.stop="dropAt = ''"
     @drop.stop.prevent="onDrop"
   >
-    <span class="block-gutter">
+    <span
+      v-if="!isGalleryChild"
+      class="block-gutter"
+      @mouseenter.stop="onGutterHover"
+      @mouseleave.stop="onGutterLeave"
+    >
       <button class="insert-btn" type="button" title="Insert block below" @click.stop="onInsertClick">+</button>
-      <span
-        class="handle"
-        draggable="true"
-        title="Drag to move; click for block menu"
-        @dragstart.stop="onDragStart"
-        @dragend="draggedHandle = false"
-        @click.stop="onHandleClick"
-      >⠿</span>
+      <span class="gutter-handle-stack">
+        <button
+          v-if="state.hoveredGutter === id"
+          class="gutter-move-btn gutter-move-up"
+          type="button"
+          title="Move block up"
+          @click.stop="moveBy(id, -1)"
+        >↑</button>
+        <span
+          class="handle"
+          draggable="true"
+          title="Drag to move; click for block menu"
+          @dragstart.stop="onDragStart"
+          @dragend="draggedHandle = false"
+          @click.stop="onHandleClick"
+        >⠿</span>
+        <button
+          v-if="state.hoveredGutter === id"
+          class="gutter-move-btn gutter-move-down"
+          type="button"
+          title="Move block down"
+          @click.stop="moveBy(id, 1)"
+        >↓</button>
+      </span>
     </span>
 
     <TextBlock v-if="node.type === 'paragraph'" :node="node" tag="p" />
@@ -299,8 +350,25 @@
 
     <template v-else-if="node.type === 'gallery' || node.type === 'megaGallery'">
       <div
-        class="gallery"
-        :class="[galleryLayout === 'masonry' ? 'gallery--masonry' : 'gallery--grid', galleryCropped && 'is-cropped']"
+        v-if="galleryLayout === 'masonry'"
+        class="gallery gallery--masonry"
+        :style="{ '--gallery-cols': String(galleryCols) }"
+      >
+        <div v-for="(col, colIdx) in masonryColumns" :key="colIdx" class="gallery-masonry-col">
+          <div v-for="entry in col" :key="entry.child" class="gallery-item">
+            <BlockItem :id="entry.child" />
+            <div class="gallery-item-actions" @click.stop>
+              <button v-if="entry.index > 0" type="button" title="Move earlier" @click="moveBy(entry.child, -1)">←</button>
+              <button v-if="entry.index < children.length - 1" type="button" title="Move later" @click="moveBy(entry.child, 1)">→</button>
+              <button type="button" class="danger" title="Remove from gallery" @click="removeGalleryItem(id, entry.child)">×</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div
+        v-else
+        class="gallery gallery--grid"
+        :class="[galleryCropped && 'is-cropped']"
         :style="{ '--gallery-cols': String(galleryCols) }"
       >
         <div v-for="(child, idx) in children" :key="child" class="gallery-item">
@@ -428,5 +496,12 @@
     </div>
 
     <div v-else class="preview">{{ node.type }}</div>
+    <button
+      v-if="state.hoveredBlock === id && !isGalleryChild"
+      class="block-delete"
+      type="button"
+      title="Delete block"
+      @click.stop="deleteBlock(id)"
+    >Delete</button>
   </component>
 </template>

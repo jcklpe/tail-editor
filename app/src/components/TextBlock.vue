@@ -30,7 +30,6 @@
     registerEditorView,
     registerToolbarHandler,
     select,
-    selectAllBlocks,
     setHeadingLevel,
     setLastCursor,
     setSlashPicker,
@@ -240,8 +239,15 @@
           // Shift-↑/↓ on the first or last line extends a cross-block text selection; whole-block ranges start via Esc then Shift-↑/↓.
           'Shift-ArrowUp': (s, _d, v) => (v?.endOfTextblock('up') ? extendTextSelection(props.node.id, canonicalCursorPos(s, s.selection.anchor), -1) : false),
           'Shift-ArrowDown': (s, _d, v) => (v?.endOfTextblock('down') ? extendTextSelection(props.node.id, canonicalCursorPos(s, s.selection.anchor), 1) : false),
-          // A second ⌘A, once all of this block's text is selected, selects every block.
-          'Mod-a': (s) => (s.selection.from === 0 && s.selection.to === s.doc.content.size ? (selectAllBlocks(), true) : false),
+          // A second ⌘A, once all of this block's text is selected, selects the whole block itself so ⌘C/⌘V duplicates it cleanly.
+          'Mod-a': (s) => {
+            if (s.selection.from === 0 && s.selection.to === s.doc.content.size) {
+              view?.dom.blur();
+              select(props.node.id);
+              return true;
+            }
+            return false;
+          },
           ArrowUp: (s) => (atStart(s) ? (focusNeighbour(props.node.id, -1), true) : false),
           ArrowLeft: (s) => (atStart(s) ? (focusNeighbour(props.node.id, -1), true) : false),
           ArrowDown: (s) => (atEnd(s) ? (focusNeighbour(props.node.id, 1), true) : false),

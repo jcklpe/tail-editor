@@ -9,10 +9,6 @@
     addGalleryImage,
     addGalleryVideo,
     convertNodeToKind,
-    deleteBlock,
-    duplicateBlocks,
-    insertParagraphAfter,
-    moveBy,
     select,
     setEmbedUrl,
     setFields,
@@ -27,6 +23,8 @@
   } from '../editor';
   import { orderedTextRange } from '../selection';
   import DocSettings from './DocSettings.vue';
+
+  const emit = defineEmits<{ close: [] }>();
 
   const WIDE_TYPES = new Set(['image', 'gallery', 'megaGallery', 'video', 'embed', 'quote', 'pullquote', 'group', 'columns', 'mediaText', 'separator']);
   const IMAGE_WIDTH_PRESETS = [
@@ -96,9 +94,13 @@
 
 <template>
   <aside class="inspector">
-    <div v-if="state.graph" class="inspector-tabs">
-      <button :class="{ 'is-active': tab === 'block' }" @click="tab = 'block'">Block</button>
-      <button :class="{ 'is-active': tab === 'doc' }" @click="tab = 'doc'">Document</button>
+    <div class="inspector-top">
+      <div v-if="state.graph" class="inspector-tabs">
+        <button :class="{ 'is-active': tab === 'block' }" @click="tab = 'block'">Block</button>
+        <button :class="{ 'is-active': tab === 'doc' }" @click="tab = 'doc'">Document</button>
+      </div>
+      <span v-else class="inspector-label">Inspector</span>
+      <button type="button" class="sidebar-hide-btn" title="Hide right sidebar" @click="emit('close')">»</button>
     </div>
 
     <DocSettings v-if="tab === 'doc' && state.graph" />
@@ -111,9 +113,8 @@
     <template v-else-if="state.range.length">
       <p class="inspector-label">{{ state.range.length }} blocks selected</p>
       <p class="inspector-meta">Delete removes them, ⌘C and ⌘X copy and cut, ⇧↑/↓ change the selection, ⌘⇧↑/↓ move them.</p>
-      <div class="inspector-actions">
-        <button v-if="canGroupBlocks(state.range)" @click="groupBlocks(state.range)">Group selection</button>
-        <button @click="duplicateBlocks()">Duplicate</button>
+      <div v-if="canGroupBlocks(state.range)" class="inspector-actions">
+        <button @click="groupBlocks(state.range)">Group selection</button>
       </div>
     </template>
 
@@ -291,14 +292,6 @@
         Language
         <input :value="node.language ?? ''" @change="setFields(node.id, { language: ($event.target as HTMLInputElement).value.trim() || null })" />
       </label>
-
-      <div class="inspector-actions">
-        <button title="Move up (⌘⇧↑)" @click="moveBy(node.id, -1)">↑</button>
-        <button title="Move down (⌘⇧↓)" @click="moveBy(node.id, 1)">↓</button>
-        <button title="Duplicate block" @click="duplicateBlocks([node.id])">Dup</button>
-        <button title="Add a paragraph after" @click="insertParagraphAfter(node.id)">+ ¶</button>
-        <button class="danger" title="Delete block" @click="deleteBlock(node.id)">Delete</button>
-      </div>
 
       <details>
         <summary>Stored node</summary>

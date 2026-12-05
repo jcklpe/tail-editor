@@ -30,13 +30,11 @@
   const featuredUpload = ref<HTMLInputElement | null>(null);
   const heroUpload = ref<HTMLInputElement | null>(null);
 
-  const isCaseStudy = computed(() => doc.value?.kind === 'caseStudy' || doc.value?.kind === 'case-study');
-  const selectedWork = computed(() => ((doc.value?.selectedWork as Record<string, unknown> | undefined) ?? {}));
-  const swLayout = computed(() => String(selectedWork.value.layout ?? doc.value?.selectedWorkLayout ?? 'auto'));
-  const swTextAlign = computed(() => String(selectedWork.value.textAlign ?? doc.value?.selectedWorkTextAlign ?? 'auto'));
-  const swPractice = computed(() => String(selectedWork.value.practice ?? doc.value?.selectedWorkPractice ?? ''));
-  const swEngagement = computed(() => String(selectedWork.value.engagementContext ?? doc.value?.selectedWorkEngagementContext ?? ''));
-  const swTreatment = computed(() => String(selectedWork.value.photoTreatment ?? doc.value?.selectedWorkPhotoTreatment ?? 'auto'));
+  const dateInputValue = computed(() => {
+    const raw = typeof doc.value?.date === 'string' ? doc.value.date.trim() : '';
+    const match = /^\d{4}-\d{2}-\d{2}/.exec(raw);
+    return match ? match[0] : '';
+  });
 
   const sideProjectsHeading = computed(() => String(doc.value?.sideProjectsHeading ?? doc.value?.homepageSideProjectsHeading ?? ''));
   const testimonialsTexture = computed(() => String(doc.value?.testimonialsTexture ?? doc.value?.homepageTestimonialsTexture ?? 'dots'));
@@ -102,26 +100,6 @@
     if (file) void uploadMediaFile(file, { kind: 'heroPortrait' });
   }
 
-  function setSelectedWorkField(key: string, value: string | null) {
-    const next = {
-      layout: swLayout.value,
-      textAlign: swTextAlign.value,
-      practice: swPractice.value || null,
-      engagementContext: swEngagement.value || null,
-      photoTreatment: swTreatment.value,
-      ...selectedWork.value,
-      [key]: value || null,
-    };
-    setDocFields({
-      selectedWork: next,
-      selectedWorkLayout: null,
-      selectedWorkTextAlign: null,
-      selectedWorkPractice: null,
-      selectedWorkEngagementContext: null,
-      selectedWorkPhotoTreatment: null,
-    });
-  }
-
   function moveRow<T>(list: T[], index: number, delta: -1 | 1): T[] {
     const nextIndex = index + delta;
     if (nextIndex < 0 || nextIndex >= list.length) return list;
@@ -147,10 +125,23 @@
 <template>
   <div v-if="doc" class="doc-settings">
     <p class="inspector-label">Document</p>
-    <p class="inspector-meta">{{ doc.id }}</p>
 
     <label>
-      Kind
+      Slug &amp; file name
+      <div class="inline-row">
+        <textarea
+          class="slug-input"
+          rows="2"
+          :value="slugDraft || doc.slug"
+          @input="slugDraft = ($event.target as HTMLTextAreaElement).value"
+          @keydown.enter.prevent="renameCurrentSlug(slugDraft || doc.slug); slugDraft = ''"
+        />
+        <button type="button" @click="renameCurrentSlug(slugDraft || doc.slug); slugDraft = ''">Rename</button>
+      </div>
+    </label>
+
+    <label>
+      Content type
       <select :value="doc.kind" @change="setDocFields({ kind: ($event.target as HTMLSelectElement).value })">
         <option value="post">post</option>
         <option value="case-study">case-study</option>
@@ -160,18 +151,14 @@
       </select>
     </label>
 
-    <label>
-      Slug &amp; file name
-      <div class="inline-row">
-        <input :value="slugDraft || doc.slug" @input="slugDraft = ($event.target as HTMLInputElement).value" />
-        <button type="button" @click="renameCurrentSlug(slugDraft || doc.slug); slugDraft = ''">Rename</button>
-      </div>
-    </label>
-
     <template v-if="doc.kind !== 'settings'">
       <label>
         Date
-        <input :value="String(doc.date ?? '')" placeholder="YYYY-MM-DD or ISO timestamp" @change="setDocFields({ date: ($event.target as HTMLInputElement).value.trim() || null })" />
+        <input
+          type="date"
+          :value="dateInputValue"
+          @change="setDocFields({ date: ($event.target as HTMLInputElement).value || null })"
+        />
       </label>
 
       <label>
@@ -184,62 +171,19 @@
         />
       </label>
 
-      <label>
-        Featured image URL
-        <input :value="featuredAsset?.src ?? ''" placeholder="https://… or media/…" @change="setDocAssetUrl('featured', ($event.target as HTMLInputElement).value)" />
-      </label>
-      <button class="upload-btn" type="button" @click="featuredUpload?.click()">Upload featured image…</button>
-      <input ref="featuredUpload" type="file" accept="image/*" hidden @change="onFeaturedFile" />
+      <p class="inspector-label">Featured Image</p>
       <img v-if="featuredAsset" class="doc-featured-preview" :src="mediaSrc(featuredAsset.src)" :alt="featuredAsset.alt ?? ''" />
+      <div class="inline-row">
+        <button class="upload-btn" type="button" @click="featuredUpload?.click()">{{ featuredAsset ? 'Replace image…' : 'Upload featured image…' }}</button>
+        <button v-if="featuredAsset" class="upload-btn" type="button" @click="setDocFields({ featured: null })">Remove</button>
+      </div>
+      <input ref="featuredUpload" type="file" accept="image/*" hidden @change="onFeaturedFile" />
     </template>
 
     <template v-if="doc.kind === 'post'">
       <label>
         Canonical URL
         <input :value="String(doc.canonicalUrl ?? '')" type="url" placeholder="Cross-post URL (optional)" @change="setDocFields({ canonicalUrl: ($event.target as HTMLInputElement).value.trim() || null })" />
-      </label>
-    </template>
-
-    <template v-if="isCaseStudy">
-      <p class="inspector-label">Case Study Card</p>
-      <label>
-        Row layout
-        <select :value="swLayout" @change="setSelectedWorkField('layout', ($event.target as HTMLSelectElement).value)">
-          <option value="auto">auto</option>
-          <option value="banner">banner</option>
-          <option value="narrow_photo_left">narrow_photo_left</option>
-          <option value="narrow_photo_right">narrow_photo_right</option>
-          <option value="wide_photo_left">wide_photo_left</option>
-          <option value="wide_photo_right">wide_photo_right</option>
-        </select>
-      </label>
-      <label>
-        Text alignment
-        <select :value="swTextAlign" @change="setSelectedWorkField('textAlign', ($event.target as HTMLSelectElement).value)">
-          <option value="auto">auto</option>
-          <option value="left">left</option>
-          <option value="right">right</option>
-        </select>
-      </label>
-      <label>
-        Practice / Discipline
-        <input :value="swPractice" @change="setSelectedWorkField('practice', ($event.target as HTMLInputElement).value.trim() || null)" />
-      </label>
-      <label>
-        Engagement Context
-        <input :value="swEngagement" @change="setSelectedWorkField('engagementContext', ($event.target as HTMLInputElement).value.trim() || null)" />
-      </label>
-      <label>
-        Photo treatment
-        <select :value="swTreatment" @change="setSelectedWorkField('photoTreatment', ($event.target as HTMLSelectElement).value)">
-          <option value="auto">auto</option>
-          <option value="bleed_blue_cream">bleed_blue_cream</option>
-          <option value="direct_ink_blue">direct_ink_blue</option>
-          <option value="direct_tritone">direct_tritone</option>
-          <option value="direct_blue_cream">direct_blue_cream</option>
-          <option value="crisp_ink_blue">crisp_ink_blue</option>
-          <option value="bleed_tritone">bleed_tritone</option>
-        </select>
       </label>
     </template>
 

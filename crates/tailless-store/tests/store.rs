@@ -50,7 +50,7 @@ fn insert_move_delete_keep_the_tree_consistent() {
     let next = apply(&graph, &[
         Op::Insert { node: paragraph("p-new", "Hello"), parent: None, index: 1 },
         Op::Move { node: "p-new".into(), parent: Some("group-impact-panel-impact".into()), index: 0 },
-        Op::Delete { node: "columns-impact".into() },
+        Op::Delete { node: "group-impact".into() },
     ]).unwrap();
     assert_eq!(next.doc.children[0], first);
     assert_eq!(next.nodes["p-new"].parent.as_deref(), Some("group-impact-panel-impact"));
@@ -62,7 +62,7 @@ fn insert_move_delete_keep_the_tree_consistent() {
 #[test]
 fn bad_operations_change_nothing() {
     let graph = uscis();
-    assert!(matches!(apply(&graph, &[Op::Move { node: "group-impact-panel-impact".into(), parent: Some("column-impact-copy-impact".into()), index: 0 }]), Err(StoreError::Op { .. })));
+    assert!(matches!(apply(&graph, &[Op::Move { node: "group-impact-panel-impact".into(), parent: Some("group-impact-copy-impact".into()), index: 0 }]), Err(StoreError::Op { .. })));
     assert!(matches!(apply(&graph, &[Op::Insert { node: paragraph("p-x", "x"), parent: Some("heading-starting-small".into()), index: 0 }]), Err(StoreError::Op { .. })));
     assert!(matches!(apply(&graph, &[Op::SetInline { node: "heading-starting-small".into(), inline: json!([{ "text": "x", "marks": ["blink"] }]) }]), Err(StoreError::Invalid(_))));
     assert!(matches!(apply(&graph, &[Op::SetFields { node: "heading-starting-small".into(), fields: serde_json::from_value(json!({ "id": "other" })).unwrap() }]), Err(StoreError::Op { .. })));

@@ -4,7 +4,6 @@
   import { plainText, siblingsOf, type GraphNode, type Span } from '../graph';
   import {
     addChildParagraph,
-    addColumn,
     addGalleryImage,
     addGalleryVideo,
     addRichFootnote,
@@ -41,7 +40,7 @@
   defineOptions({ name: 'BlockItem' });
   const props = defineProps<{ id: string }>();
 
-  const WIDE_TYPES = new Set(['image', 'gallery', 'megaGallery', 'video', 'embed', 'quote', 'pullquote', 'group', 'columns', 'mediaText', 'separator']);
+  const WIDE_TYPES = new Set(['image', 'gallery', 'megaGallery', 'video', 'embed', 'quote', 'pullquote', 'group', 'mediaText', 'separator']);
 
   const node = computed<GraphNode | undefined>(() => state.graph?.nodes[props.id]);
   const parentNode = computed(() => (node.value?.parent ? state.graph?.nodes[node.value.parent] : undefined));
@@ -488,15 +487,6 @@
       </div>
     </template>
 
-    <template v-else-if="node.type === 'columns'">
-      <div class="columns-grid">
-        <BlockItem v-for="child in children" :id="child" :key="child" />
-      </div>
-      <div v-if="state.selected === id" class="container-actions" @click.stop>
-        <button type="button" class="btn-with-icon" @click="addColumn(id)"><Icon name="plus" />Add column</button>
-      </div>
-    </template>
-
     <template v-else-if="node.type === 'mediaText'">
       <div>
         <div class="media-text-media">
@@ -534,11 +524,8 @@
       </cite>
     </blockquote>
 
-    <template v-else-if="node.type === 'group' || node.type === 'column'">
-      <div v-if="node.type === 'column'" class="container-header">
-        <button type="button" class="entry-label btn-mini btn-ghost" @click.stop="select(id)">Column</button>
-      </div>
-      <div v-else-if="groupRole || groupVisualLayout === 'horizontal' || state.selected === id || state.hoveredBlock === id" class="container-header">
+    <template v-else-if="node.type === 'group'">
+      <div v-if="groupRole || groupVisualLayout === 'horizontal' || state.selected === id || state.hoveredBlock === id" class="container-header">
         <button type="button" class="entry-label btn-mini btn-ghost" @click.stop="select(id)">
           <Icon name="group" :size="12" />Group{{ groupRole ? ` · ${groupRole}` : '' }}
         </button>
@@ -552,7 +539,7 @@
           {{ groupVisualLayout === 'horizontal' ? 'Preview: Side-by-side' : 'Preview: Stacked' }}
         </button>
       </div>
-      <div :class="node.type === 'group' ? ['group-body', { 'is-horizontal': groupVisualLayout === 'horizontal' }] : 'column-body'">
+      <div class="group-body" :class="{ 'is-horizontal': groupVisualLayout === 'horizontal' }">
         <BlockItem v-for="child in children" :id="child" :key="child" />
       </div>
       <button v-if="!children.length || state.selected === id" class="inline-add btn-with-icon" type="button" @click.stop="addChildParagraph(id)"><Icon name="paragraph" />Paragraph</button>

@@ -71,7 +71,7 @@
       "heading-the-big-idea-why",
       "p-design-systems-are-often",
       "p-what-this-work-ultimately",
-      "columns-rather-than-enforcing-standards",
+      "group-rather-than-enforcing-standards-2",
       "image-diagram-showing-a-design-system",
       "p-crucially-standards-emerged-from",
       "p-convergence-was-not-treated",
@@ -273,7 +273,7 @@
           "text": "Impact"
         }
       ],
-      "parent": "column-impact-copy-impact"
+      "parent": "group-impact-copy-impact"
     },
     "listItem-increased-stakeholder-buy-in-and": {
       "id": "listItem-increased-stakeholder-buy-in-and",
@@ -400,7 +400,7 @@
       "id": "list-increased-stakeholder-buy-in-and",
       "type": "list",
       "ordered": false,
-      "parent": "column-impact-copy-impact",
+      "parent": "group-impact-copy-impact",
       "children": [
         "listItem-increased-stakeholder-buy-in-and",
         "listItem-reduced-page-number-by",
@@ -410,13 +410,13 @@
         "listItem-achieved-79-adoption-of"
       ]
     },
-    "column-impact-copy-impact": {
-      "id": "column-impact-copy-impact",
-      "type": "column",
+    "group-impact-copy-impact": {
+      "id": "group-impact-copy-impact",
+      "type": "group",
       "style": {
         "className": "impact-copy"
       },
-      "parent": "columns-impact",
+      "parent": "group-impact",
       "children": [
         "heading-impact",
         "list-increased-stakeholder-buy-in-and"
@@ -431,26 +431,26 @@
         "sizeSlug": "large",
         "linkDestination": "media"
       },
-      "parent": "column-impact-art"
+      "parent": "group-impact-art"
     },
-    "column-impact-art": {
-      "id": "column-impact-art",
-      "type": "column",
+    "group-impact-art": {
+      "id": "group-impact-art",
+      "type": "group",
       "style": {
         "className": "impact-art"
       },
-      "parent": "columns-impact",
+      "parent": "group-impact",
       "children": [
         "image-abstract-blue-graphic-with"
       ]
     },
-    "columns-impact": {
-      "id": "columns-impact",
-      "type": "columns",
+    "group-impact": {
+      "id": "group-impact",
+      "type": "group",
       "parent": "group-impact-panel-impact",
       "children": [
-        "column-impact-copy-impact",
-        "column-impact-art"
+        "group-impact-copy-impact",
+        "group-impact-art"
       ]
     },
     "group-impact-panel-impact": {
@@ -461,7 +461,7 @@
         "align": "wide"
       },
       "children": [
-        "columns-impact"
+        "group-impact"
       ]
     },
     "p-these-outcomes-reflected-the": {
@@ -535,7 +535,7 @@
       "style": {
         "className": "problem-label"
       },
-      "parent": "column-inconsistent-ui-design"
+      "parent": "group-inconsistent-ui-design"
     },
     "p-fragmented-styling-and-interactions": {
       "id": "p-fragmented-styling-and-interactions",
@@ -545,7 +545,7 @@
           "text": "Fragmented styling and interactions confused users and slowed down development."
         }
       ],
-      "parent": "column-inconsistent-ui-design"
+      "parent": "group-inconsistent-ui-design"
     },
     "p-shared-design-system": {
       "id": "p-shared-design-system",
@@ -579,16 +579,16 @@
       "style": {
         "className": "solution"
       },
-      "parent": "column-inconsistent-ui-design",
+      "parent": "group-inconsistent-ui-design",
       "children": [
         "p-shared-design-system",
         "p-standardized-components-improved-consist"
       ]
     },
-    "column-inconsistent-ui-design": {
-      "id": "column-inconsistent-ui-design",
-      "type": "column",
-      "parent": "columns-inconsistent-ui-design",
+    "group-inconsistent-ui-design": {
+      "id": "group-inconsistent-ui-design",
+      "type": "group",
+      "parent": "group-inconsistent-ui-design-2",
       "children": [
         "p-inconsistent-ui-design",
         "p-fragmented-styling-and-interactions",
@@ -609,7 +609,7 @@
       "style": {
         "className": "problem-label"
       },
-      "parent": "column-ad-hoc-design-sprawl"
+      "parent": "group-ad-hoc-design-sprawl"
     },
     "p-redundant-pages-emerged-from": {
       "id": "p-redundant-pages-emerged-from",
@@ -619,7 +619,7 @@
           "text": "Redundant pages emerged from reactive, non-strategic feature expansion."
         }
       ],
-      "parent": "column-ad-hoc-design-sprawl"
+      "parent": "group-ad-hoc-design-sprawl"
     },
     "p-abstract-design-modeling": {
       "id": "p-abstract-design-modeling",
@@ -653,16 +653,16 @@
       "style": {
         "className": "solution"
       },
-      "parent": "column-ad-hoc-design-sprawl",
+      "parent": "group-ad-hoc-design-sprawl",
       "children": [
         "p-abstract-design-modeling",
         "p-nounverb-mapping-clarified-features"
       ]
     },
-    "column-ad-hoc-design-sprawl": {
-      "id": "column-ad-hoc-design-sprawl",
-      "type": "column",
-      "parent": "columns-inconsistent-ui-design",
+    "group-ad-hoc-design-sprawl": {
+      "id": "group-ad-hoc-design-sprawl",
+      "type": "group",
+      "parent": "group-inconsistent-ui-design-2",
       "children": [
         "p-ad-hoc-design-sprawl",
         "p-redundant-pages-emerged-from",
@@ -683,7 +683,7 @@
       "style": {
         "className": "problem-label"
       },
-      "parent": "column-disparate-priorities"
+      "parent": "group-disparate-priorities"
     },
     "p-competing-visions-made-convergence": {
       "id": "p-competing-visions-made-convergence",
@@ -693,7 +693,7 @@
           "text": "Competing visions made convergence difficult across teams and products."
         }
       ],
-      "parent": "column-disparate-priorities"
+      "parent": "group-disparate-priorities"
     },
     "p-iterative-consensus-through-structure": {
       "id": "p-iterative-consensus-through-structure",
@@ -727,30 +727,30 @@
       "style": {
         "className": "solution"
       },
-      "parent": "column-disparate-priorities",
+      "parent": "group-disparate-priorities",
       "children": [
         "p-iterative-consensus-through-structure",
         "p-design-governance-turned-subjective"
       ]
     },
-    "column-disparate-priorities": {
-      "id": "column-disparate-priorities",
-      "type": "column",
-      "parent": "columns-inconsistent-ui-design",
+    "group-disparate-priorities": {
+      "id": "group-disparate-priorities",
+      "type": "group",
+      "parent": "group-inconsistent-ui-design-2",
       "children": [
         "p-disparate-priorities",
         "p-competing-visions-made-convergence",
         "group-solution-iterative-consensus-through"
       ]
     },
-    "columns-inconsistent-ui-design": {
-      "id": "columns-inconsistent-ui-design",
-      "type": "columns",
+    "group-inconsistent-ui-design-2": {
+      "id": "group-inconsistent-ui-design-2",
+      "type": "group",
       "parent": "group-problem-solution-problems-solved",
       "children": [
-        "column-inconsistent-ui-design",
-        "column-ad-hoc-design-sprawl",
-        "column-disparate-priorities"
+        "group-inconsistent-ui-design",
+        "group-ad-hoc-design-sprawl",
+        "group-disparate-priorities"
       ]
     },
     "group-problem-solution-problems-solved": {
@@ -762,7 +762,7 @@
       },
       "children": [
         "heading-problems-solved",
-        "columns-inconsistent-ui-design"
+        "group-inconsistent-ui-design-2"
       ]
     },
     "p-the-most-durable-outcome": {
@@ -857,7 +857,7 @@
       "style": {
         "className": "step-number"
       },
-      "parent": "column-01"
+      "parent": "group-01"
     },
     "p-gumshoe-research": {
       "id": "p-gumshoe-research",
@@ -873,7 +873,7 @@
       "style": {
         "className": "step-label"
       },
-      "parent": "column-01"
+      "parent": "group-01"
     },
     "p-conducted-25-user-interviews": {
       "id": "p-conducted-25-user-interviews",
@@ -883,12 +883,12 @@
           "text": "Conducted 25 user interviews to gather feedback on the history of the products, workflows, and pain points."
         }
       ],
-      "parent": "column-01"
+      "parent": "group-01"
     },
-    "column-01": {
-      "id": "column-01",
-      "type": "column",
-      "parent": "columns-01",
+    "group-01": {
+      "id": "group-01",
+      "type": "group",
+      "parent": "group-01-2",
       "children": [
         "p-01",
         "p-gumshoe-research",
@@ -906,7 +906,7 @@
       "style": {
         "className": "step-number"
       },
-      "parent": "column-02"
+      "parent": "group-02"
     },
     "p-nouns-and-verb-inventory": {
       "id": "p-nouns-and-verb-inventory",
@@ -922,7 +922,7 @@
       "style": {
         "className": "step-label"
       },
-      "parent": "column-02"
+      "parent": "group-02"
     },
     "p-abstract-description-of-product": {
       "id": "p-abstract-description-of-product",
@@ -932,12 +932,12 @@
           "text": "Abstract description of product features and use cases"
         }
       ],
-      "parent": "column-02"
+      "parent": "group-02"
     },
-    "column-02": {
-      "id": "column-02",
-      "type": "column",
-      "parent": "columns-01",
+    "group-02": {
+      "id": "group-02",
+      "type": "group",
+      "parent": "group-01-2",
       "children": [
         "p-02",
         "p-nouns-and-verb-inventory",
@@ -955,7 +955,7 @@
       "style": {
         "className": "step-number"
       },
-      "parent": "column-03"
+      "parent": "group-03"
     },
     "p-converge-on-patterns": {
       "id": "p-converge-on-patterns",
@@ -971,7 +971,7 @@
       "style": {
         "className": "step-label"
       },
-      "parent": "column-03"
+      "parent": "group-03"
     },
     "p-find-places-of-common": {
       "id": "p-find-places-of-common",
@@ -981,26 +981,26 @@
           "text": "Find places of common functionality and define reusable standards"
         }
       ],
-      "parent": "column-03"
+      "parent": "group-03"
     },
-    "column-03": {
-      "id": "column-03",
-      "type": "column",
-      "parent": "columns-01",
+    "group-03": {
+      "id": "group-03",
+      "type": "group",
+      "parent": "group-01-2",
       "children": [
         "p-03",
         "p-converge-on-patterns",
         "p-find-places-of-common"
       ]
     },
-    "columns-01": {
-      "id": "columns-01",
-      "type": "columns",
+    "group-01-2": {
+      "id": "group-01-2",
+      "type": "group",
       "parent": "group-process-panel-infopass",
       "children": [
-        "column-01",
-        "column-02",
-        "column-03"
+        "group-01",
+        "group-02",
+        "group-03"
       ]
     },
     "group-process-panel-infopass": {
@@ -1013,7 +1013,7 @@
       "children": [
         "p-infopass",
         "p-the-simplest-application-with",
-        "columns-01"
+        "group-01-2"
       ]
     },
     "p-this-was-a-recurring": {
@@ -1068,12 +1068,12 @@
         "sizeSlug": "full",
         "linkDestination": "none"
       },
-      "parent": "column-column"
+      "parent": "group-column"
     },
-    "column-column": {
-      "id": "column-column",
-      "type": "column",
-      "parent": "columns-25-interviews",
+    "group-column": {
+      "id": "group-column",
+      "type": "group",
+      "parent": "group-25-interviews-2",
       "children": [
         "image-uscis-gumshoe-illustrationpng"
       ]
@@ -1153,7 +1153,7 @@
       "style": {
         "className": "research-metrics"
       },
-      "parent": "column-25-interviews",
+      "parent": "group-25-interviews",
       "children": [
         "listItem-25-interviews",
         "listItem-4-different-departments",
@@ -1198,7 +1198,7 @@
       "id": "list-established-first-ever-cross-contract-ux",
       "type": "list",
       "ordered": false,
-      "parent": "column-25-interviews",
+      "parent": "group-25-interviews",
       "children": [
         "listItem-established-first-ever-cross-contract-ux",
         "listItem-established-first-ever-ux-research",
@@ -1216,25 +1216,25 @@
       "style": {
         "className": "research-quote"
       },
-      "parent": "column-25-interviews"
+      "parent": "group-25-interviews"
     },
-    "column-25-interviews": {
-      "id": "column-25-interviews",
-      "type": "column",
-      "parent": "columns-25-interviews",
+    "group-25-interviews": {
+      "id": "group-25-interviews",
+      "type": "group",
+      "parent": "group-25-interviews-2",
       "children": [
         "list-research-metrics-25-interviews",
         "list-established-first-ever-cross-contract-ux",
         "p-pay-attention-to-what"
       ]
     },
-    "columns-25-interviews": {
-      "id": "columns-25-interviews",
-      "type": "columns",
+    "group-25-interviews-2": {
+      "id": "group-25-interviews-2",
+      "type": "group",
       "parent": "group-research-panel-gumshoe-research",
       "children": [
-        "column-column",
-        "column-25-interviews"
+        "group-column",
+        "group-25-interviews"
       ]
     },
     "group-research-panel-gumshoe-research": {
@@ -1246,7 +1246,7 @@
       },
       "children": [
         "p-gumshoe-research-2",
-        "columns-25-interviews"
+        "group-25-interviews-2"
       ]
     },
     "p-this-meant-learning": {
@@ -1380,7 +1380,7 @@
       "style": {
         "className": "panel-label"
       },
-      "parent": "column-nouns"
+      "parent": "group-nouns"
     },
     "p-investigator": {
       "id": "p-investigator",
@@ -1472,16 +1472,16 @@
       "style": {
         "className": "entity-card entity-primary"
       },
-      "parent": "column-investigator",
+      "parent": "group-investigator",
       "children": [
         "p-investigator",
         "list-name"
       ]
     },
-    "column-investigator": {
-      "id": "column-investigator",
-      "type": "column",
-      "parent": "columns-investigator",
+    "group-investigator": {
+      "id": "group-investigator",
+      "type": "group",
+      "parent": "group-investigator-2",
       "children": [
         "group-entity-card-entity-primary-investigator"
       ]
@@ -1588,36 +1588,36 @@
       "style": {
         "className": "entity-card"
       },
-      "parent": "column-case",
+      "parent": "group-case",
       "children": [
         "p-case",
         "list-case-number"
       ]
     },
-    "column-case": {
-      "id": "column-case",
-      "type": "column",
-      "parent": "columns-investigator",
+    "group-case": {
+      "id": "group-case",
+      "type": "group",
+      "parent": "group-investigator-2",
       "children": [
         "group-entity-card-case"
       ]
     },
-    "columns-investigator": {
-      "id": "columns-investigator",
-      "type": "columns",
-      "parent": "column-nouns",
+    "group-investigator-2": {
+      "id": "group-investigator-2",
+      "type": "group",
+      "parent": "group-nouns",
       "children": [
-        "column-investigator",
-        "column-case"
+        "group-investigator",
+        "group-case"
       ]
     },
-    "column-nouns": {
-      "id": "column-nouns",
-      "type": "column",
-      "parent": "columns-nouns",
+    "group-nouns": {
+      "id": "group-nouns",
+      "type": "group",
+      "parent": "group-nouns-2",
       "children": [
         "p-nouns",
-        "columns-investigator"
+        "group-investigator-2"
       ]
     },
     "p-verbs": {
@@ -1634,7 +1634,7 @@
       "style": {
         "className": "panel-label"
       },
-      "parent": "column-entity-actions-verbs"
+      "parent": "group-entity-actions-verbs"
     },
     "listItem-view-case-details": {
       "id": "listItem-view-case-details",
@@ -1814,7 +1814,7 @@
       "id": "list-view-case-details",
       "type": "list",
       "ordered": false,
-      "parent": "column-entity-actions-verbs",
+      "parent": "group-entity-actions-verbs",
       "children": [
         "listItem-view-case-details",
         "listItem-view-investigator-details",
@@ -1827,25 +1827,25 @@
         "listItem-change-investigator-role"
       ]
     },
-    "column-entity-actions-verbs": {
-      "id": "column-entity-actions-verbs",
-      "type": "column",
+    "group-entity-actions-verbs": {
+      "id": "group-entity-actions-verbs",
+      "type": "group",
       "style": {
         "className": "entity-actions"
       },
-      "parent": "columns-nouns",
+      "parent": "group-nouns-2",
       "children": [
         "p-verbs",
         "list-view-case-details"
       ]
     },
-    "columns-nouns": {
-      "id": "columns-nouns",
-      "type": "columns",
+    "group-nouns-2": {
+      "id": "group-nouns-2",
+      "type": "group",
       "parent": "group-entity-map-nouns-and-verbs",
       "children": [
-        "column-nouns",
-        "column-entity-actions-verbs"
+        "group-nouns",
+        "group-entity-actions-verbs"
       ]
     },
     "group-entity-map-nouns-and-verbs": {
@@ -1857,7 +1857,7 @@
       },
       "children": [
         "p-nouns-and-verbs-inventory",
-        "columns-nouns"
+        "group-nouns-2"
       ]
     },
     "p-in-practice-this-documentation": {
@@ -2292,12 +2292,12 @@
           "text": "Rather than enforcing standards top-down, the system was designed to be opt-in and incremental. Products didn’t need to align all at once. The goal was not uniformity, but coordination: creating enough shared structure that teams could act independently without pulling the system apart over time."
         }
       ],
-      "parent": "column-rather-than-enforcing-standards"
+      "parent": "group-rather-than-enforcing-standards"
     },
-    "column-rather-than-enforcing-standards": {
-      "id": "column-rather-than-enforcing-standards",
-      "type": "column",
-      "parent": "columns-rather-than-enforcing-standards",
+    "group-rather-than-enforcing-standards": {
+      "id": "group-rather-than-enforcing-standards",
+      "type": "group",
+      "parent": "group-rather-than-enforcing-standards-2",
       "children": [
         "p-rather-than-enforcing-standards"
       ]
@@ -2317,22 +2317,22 @@
         "sizeSlug": "large",
         "linkDestination": "media"
       },
-      "parent": "column-image-credit-zeroheight"
+      "parent": "group-image-credit-zeroheight"
     },
-    "column-image-credit-zeroheight": {
-      "id": "column-image-credit-zeroheight",
-      "type": "column",
-      "parent": "columns-rather-than-enforcing-standards",
+    "group-image-credit-zeroheight": {
+      "id": "group-image-credit-zeroheight",
+      "type": "group",
+      "parent": "group-rather-than-enforcing-standards-2",
       "children": [
         "image-diagram-of-a-federated"
       ]
     },
-    "columns-rather-than-enforcing-standards": {
-      "id": "columns-rather-than-enforcing-standards",
-      "type": "columns",
+    "group-rather-than-enforcing-standards-2": {
+      "id": "group-rather-than-enforcing-standards-2",
+      "type": "group",
       "children": [
-        "column-rather-than-enforcing-standards",
-        "column-image-credit-zeroheight"
+        "group-rather-than-enforcing-standards",
+        "group-image-credit-zeroheight"
       ]
     },
     "image-diagram-showing-a-design-system": {

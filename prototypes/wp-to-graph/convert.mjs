@@ -143,13 +143,9 @@ function convertEntry(item) {
         break
       }
       case 'core/group':
-        n = { type: 'group', style: style(attrs), children: kids(), hint: attrs.className ?? 'group' }
-        break
       case 'core/columns':
-        n = { type: 'columns', style: style(attrs), children: kids(), hint: 'columns' }
-        break
       case 'core/column':
-        n = { type: 'column', style: style(attrs), children: kids(), hint: 'column' }
+        n = { type: 'group', style: style(attrs), children: kids(), hint: attrs.className ?? 'group' }
         break
       case 'core/code': {
         const code = first(html, 'code')
@@ -193,7 +189,7 @@ function convertEntry(item) {
         n = { type: 'raw', blockName: b.blockName, attrs, html, hint: b.blockName }
     }
     // Containers are named after their style and the first heading or text inside them, so IDs read like content.
-    if (['group', 'columns', 'column', 'list', 'quote', 'gallery', 'megaGallery', 'mediaText'].includes(n.type)) {
+    if (['group', 'list', 'quote', 'gallery', 'megaGallery', 'mediaText'].includes(n.type)) {
       const lead = parseFragment(html).querySelector('h1,h2,h3,h4,h5,h6,p,li,figcaption')?.textContent?.trim() ?? ''
       const style = (attrs.className ?? '').split(/\s+/).filter(Boolean).map((c) => c.replace(/^is-style-/, '')).join(' ').split(' ').slice(0, 2).join(' ')
       n.hint = `${style} ${lead}`.trim() || n.type

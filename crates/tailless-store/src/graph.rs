@@ -65,8 +65,6 @@ pub const NODE_TYPES: &[&str] = &[
     "gallery",
     "megaGallery",
     "group",
-    "columns",
-    "column",
     "mediaText",
     "code",
     "embed",

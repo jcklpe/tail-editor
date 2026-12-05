@@ -31,8 +31,6 @@ Every node has `id` and `type`. Presentation lives in an optional `style` object
 | `image` | `asset`, optional `caption` (spans), `href` | none |
 | `gallery`, `megaGallery` | optional `caption` | `image` |
 | `group` | none | blocks |
-| `columns` | none | `column` |
-| `column` | none | blocks |
 | `mediaText` | `asset` | blocks |
 | `code` | `text`, optional `language` | none |
 | `embed` | `url`, optional `provider`, `kind` | none |

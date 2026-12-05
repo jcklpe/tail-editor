@@ -286,7 +286,7 @@ body.is-dragging-block, body.is-dragging-block * { user-select: none; cursor: gr
 }
 .block.align-wide > .block-delete,
 .block.align-full > .block-delete,
-.block--column .block > .block-delete,
+.group-body.is-horizontal .block > .block-delete,
 .footnote-modal .block > .block-delete {
   left: auto; right: 6px; top: 6px;
 }
@@ -362,7 +362,7 @@ h6.text-block { font-size: 0.92rem; }
 }
 .block.align-full > .block-gutter { left: 8px; top: 8px; background: var(--paper); border-radius: 4px; padding: 2px; }
 
-.document > .block--heading, .document > .block--gallery, .document > .block--megaGallery, .document > .block--columns, .document > .block--group, .document > .align-wide, .document > .align-full { clear: both; }
+.document > .block--heading, .document > .block--gallery, .document > .block--megaGallery, .document > .block--group, .document > .align-wide, .document > .align-full { clear: both; }
 
 .gallery { width: 100%; }
 .gallery .image-frame { display: block; width: 100%; }
@@ -409,12 +409,6 @@ h6.text-block { font-size: 0.92rem; }
 .gallery-item-actions button:hover { background: var(--line); }
 .gallery-item-actions button.danger { color: var(--danger); }
 
-.columns-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 16px;
-}
-.block--column { display: flow-root; margin-block: 0.25rem; }
 .block--group { padding-left: 12px; border-left: 2px dashed var(--line); }
 .block--group.is-hovered, .block--group.is-selected { border-left-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
 .container-header {

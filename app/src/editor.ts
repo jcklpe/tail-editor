@@ -1285,7 +1285,7 @@ export function canGroupBlocks(ids: string[]) {
   const graph = state.graph;
   if (!graph || !ids.length || !graph.nodes[ids[0]!]) return false;
   const { parent, list } = siblingsOf(graph, ids[0]!);
-  if (parent && !['group', 'column', 'quote', 'mediaText'].includes(graph.nodes[parent]!.type)) return false;
+  if (parent && !['group', 'quote', 'mediaText'].includes(graph.nodes[parent]!.type)) return false;
   const start = list.indexOf(ids[0]!);
   return start >= 0 && ids.every((id, i) => list[start + i] === id);
 }
@@ -1486,20 +1486,6 @@ export function addChildParagraph(parentId: string) {
   const fresh: GraphNode = { id: newNodeId(graph, 'paragraph', ''), type: 'paragraph', inline: [] };
   void commit([{ op: 'insert', node: fresh, parent: parentId, index: parent.children?.length ?? 0 }]);
   focusBlock({ id: fresh.id, pos: 'start' });
-}
-
-export function addColumn(columnsId: string) {
-  const graph = state.graph;
-  const cols = graph?.nodes[columnsId];
-  if (!graph || !cols) return;
-  const taken = new Set<string>();
-  const colId = newNodeId(graph, 'column', '', taken);
-  const pId = newNodeId(graph, 'paragraph', '', taken);
-  void commit([
-    { op: 'insert', node: { id: colId, type: 'column', children: [] }, parent: columnsId, index: cols.children?.length ?? 0 },
-    { op: 'insert', node: { id: pId, type: 'paragraph', inline: [] }, parent: colId, index: 0 },
-  ]);
-  focusBlock({ id: pId, pos: 'start' });
 }
 
 export interface FootnoteItem {

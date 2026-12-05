@@ -6,7 +6,6 @@
   import {
     GROUP_ROLE_PRESETS,
     addBlockToContainer,
-    addColumn,
     canGroupBlocks,
     getGroupVisualLayout,
     groupBlocks,
@@ -35,7 +34,7 @@
 
   const emit = defineEmits<{ close: [] }>();
 
-  const WIDE_TYPES = new Set(['image', 'gallery', 'megaGallery', 'video', 'embed', 'quote', 'pullquote', 'group', 'columns', 'mediaText', 'separator']);
+  const WIDE_TYPES = new Set(['image', 'gallery', 'megaGallery', 'video', 'embed', 'quote', 'pullquote', 'group', 'mediaText', 'separator']);
   const IMAGE_WIDTH_PRESETS = [
     { label: '25%', px: '170px' },
     { label: '50%', px: '340px' },
@@ -294,21 +293,6 @@
           <input ref="fileInput" type="file" accept="image/*,video/*" multiple hidden @change="onFileUpload" />
         </div>
       </template>
-
-      <template v-if="node.type === 'columns'">
-        <div class="inspector-actions">
-          <button type="button" class="btn-with-icon" @click="addColumn(node.id)"><Icon name="plus" />Add column</button>
-        </div>
-      </template>
-
-      <label v-if="node.type === 'column'">
-        Column width
-        <input
-          :value="style.width ?? ''"
-          placeholder="auto, e.g. 50% or 280px"
-          @change="setStyle(node.id, 'width', ($event.target as HTMLInputElement).value.trim())"
-        />
-      </label>
 
       <label v-if="node.type === 'code'">
         Language

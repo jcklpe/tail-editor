@@ -219,7 +219,7 @@
           "text": "Interpreter"
         }
       ],
-      "parent": "column-interpreter"
+      "parent": "group-interpreter"
     },
     "p-a-toy-interpreter-running": {
       "id": "p-a-toy-interpreter-running",
@@ -229,7 +229,7 @@
           "text": "A toy interpreter running in the Python runtime."
         }
       ],
-      "parent": "column-interpreter"
+      "parent": "group-interpreter"
     },
     "listItem-a-custom-parser": {
       "id": "listItem-a-custom-parser",
@@ -268,17 +268,17 @@
       "id": "list-a-custom-parser",
       "type": "list",
       "ordered": false,
-      "parent": "column-interpreter",
+      "parent": "group-interpreter",
       "children": [
         "listItem-a-custom-parser",
         "listItem-an-abstract-syntax-tree",
         "listItem-an-evaluator"
       ]
     },
-    "column-interpreter": {
-      "id": "column-interpreter",
-      "type": "column",
-      "parent": "columns-interpreter",
+    "group-interpreter": {
+      "id": "group-interpreter",
+      "type": "group",
+      "parent": "group-interpreter-2",
       "children": [
         "heading-interpreter",
         "p-a-toy-interpreter-running",
@@ -294,7 +294,7 @@
           "text": "Tools"
         }
       ],
-      "parent": "column-tools"
+      "parent": "group-tools"
     },
     "listItem-a-repl-cli": {
       "id": "listItem-a-repl-cli",
@@ -344,7 +344,7 @@
       "id": "list-a-repl-cli",
       "type": "list",
       "ordered": false,
-      "parent": "column-tools",
+      "parent": "group-tools",
       "children": [
         "listItem-a-repl-cli",
         "listItem-a-file-runner",
@@ -352,22 +352,22 @@
         "listItem-a-vs-code-syntax-highlighting"
       ]
     },
-    "column-tools": {
-      "id": "column-tools",
-      "type": "column",
-      "parent": "columns-interpreter",
+    "group-tools": {
+      "id": "group-tools",
+      "type": "group",
+      "parent": "group-interpreter-2",
       "children": [
         "heading-tools",
         "list-a-repl-cli"
       ]
     },
-    "columns-interpreter": {
-      "id": "columns-interpreter",
-      "type": "columns",
+    "group-interpreter-2": {
+      "id": "group-interpreter-2",
+      "type": "group",
       "parent": "group-editorial-panel-interpreter-tools",
       "children": [
-        "column-interpreter",
-        "column-tools"
+        "group-interpreter",
+        "group-tools"
       ]
     },
     "group-editorial-panel-interpreter-tools": {
@@ -382,7 +382,7 @@
       },
       "children": [
         "heading-interpreter-tools",
-        "columns-interpreter"
+        "group-interpreter-2"
       ]
     },
     "p-from-a-talk-i": {
@@ -562,7 +562,7 @@
           "text": "2020: learning code"
         }
       ],
-      "parent": "column-2020-learning-code"
+      "parent": "group-2020-learning-code"
     },
     "listItem-started-learning-to-code": {
       "id": "listItem-started-learning-to-code",
@@ -601,17 +601,17 @@
       "id": "list-started-learning-to-code",
       "type": "list",
       "ordered": false,
-      "parent": "column-2020-learning-code",
+      "parent": "group-2020-learning-code",
       "children": [
         "listItem-started-learning-to-code",
         "listItem-started-the-doc-officially",
         "listItem-would-edit-it-once"
       ]
     },
-    "column-2020-learning-code": {
-      "id": "column-2020-learning-code",
-      "type": "column",
-      "parent": "columns-timeline-2020-learning-code",
+    "group-2020-learning-code": {
+      "id": "group-2020-learning-code",
+      "type": "group",
+      "parent": "group-timeline-2020-learning-code",
       "children": [
         "heading-2020-learning-code",
         "list-started-learning-to-code"
@@ -626,7 +626,7 @@
           "text": "2025: generative design"
         }
       ],
-      "parent": "column-2025-generative-design"
+      "parent": "group-2025-generative-design"
     },
     "listItem-started-learning-programming-again": {
       "id": "listItem-started-learning-programming-again",
@@ -654,16 +654,16 @@
       "id": "list-started-learning-programming-again",
       "type": "list",
       "ordered": false,
-      "parent": "column-2025-generative-design",
+      "parent": "group-2025-generative-design",
       "children": [
         "listItem-started-learning-programming-again",
         "listItem-used-the-language-doc"
       ]
     },
-    "column-2025-generative-design": {
-      "id": "column-2025-generative-design",
-      "type": "column",
-      "parent": "columns-timeline-2020-learning-code",
+    "group-2025-generative-design": {
+      "id": "group-2025-generative-design",
+      "type": "group",
+      "parent": "group-timeline-2020-learning-code",
       "children": [
         "heading-2025-generative-design",
         "list-started-learning-programming-again"
@@ -678,7 +678,7 @@
           "text": "Implement it?"
         }
       ],
-      "parent": "column-implement-it"
+      "parent": "group-implement-it"
     },
     "listItem-maybe-i-can-implement": {
       "id": "listItem-maybe-i-can-implement",
@@ -706,32 +706,32 @@
       "id": "list-maybe-i-can-implement",
       "type": "list",
       "ordered": false,
-      "parent": "column-implement-it",
+      "parent": "group-implement-it",
       "children": [
         "listItem-maybe-i-can-implement",
         "listItem-an-evolving-process-of"
       ]
     },
-    "column-implement-it": {
-      "id": "column-implement-it",
-      "type": "column",
-      "parent": "columns-timeline-2020-learning-code",
+    "group-implement-it": {
+      "id": "group-implement-it",
+      "type": "group",
+      "parent": "group-timeline-2020-learning-code",
       "children": [
         "heading-implement-it",
         "list-maybe-i-can-implement"
       ]
     },
-    "columns-timeline-2020-learning-code": {
-      "id": "columns-timeline-2020-learning-code",
-      "type": "columns",
+    "group-timeline-2020-learning-code": {
+      "id": "group-timeline-2020-learning-code",
+      "type": "group",
       "style": {
         "className": "is-style-timeline"
       },
       "parent": "group-editorial-panel-why-design-enzo",
       "children": [
-        "column-2020-learning-code",
-        "column-2025-generative-design",
-        "column-implement-it"
+        "group-2020-learning-code",
+        "group-2025-generative-design",
+        "group-implement-it"
       ]
     },
     "group-editorial-panel-why-design-enzo": {
@@ -747,7 +747,7 @@
       "children": [
         "heading-why-design-enzo",
         "p-primarily-as-a-learning",
-        "columns-timeline-2020-learning-code"
+        "group-timeline-2020-learning-code"
       ]
     },
     "heading-era-one-the-chatbot": {

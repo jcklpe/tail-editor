@@ -19,7 +19,7 @@ This is the founding brief: the durable statement of what tailless is for and th
 ## Editor requirements
 - A real block editor, not a rich-text editor with embeds. Blocks are top-level objects: select, move, duplicate, delete, and edit their settings in a sidebar, as in Gutenberg. Notion-like ease of typing and slash insertion is welcome.
 - Architecture: a block tree where each text block (paragraph, heading, list item) hosts its own small rich-text engine (ProseMirror or Lexical instance, or similar). Build the block layer; borrow the text-editing engine, since input methods, paste and undo are where the hard bugs live. Text selection across blocks must work at least as well as current Gutenberg.
-- **Image floats are a hard requirement.** Alignment (left/right/wide/full) is a block attribute; the canvas applies the site's float CSS so text wraps as it will on the site.
+- **Reading order and image floats.** The editor shows content in reading order and keeps related blocks together as editable entries. Left and right image floats show how prose wraps. Publishing clients interpret the stored layout and style metadata.
 - Room for the author's own features and for leaving out Gutenberg features they don't use.
 - Keep the type system small and generic. Every block is an addressable node, but avoid Drupal-style ontology sprawl: few node types, presentation in a loose `style` bag, new types only when real content needs them.
 

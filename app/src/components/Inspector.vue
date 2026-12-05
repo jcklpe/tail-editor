@@ -10,6 +10,7 @@
     duplicateBlocks,
     insertParagraphAfter,
     moveBy,
+    select,
     setEmbedUrl,
     setFields,
     setImageSource,
@@ -33,34 +34,6 @@
   });
   const textRangeCount = computed(() => (state.graph && state.textRange ? (orderedTextRange(state.graph, state.textRange)?.textBlocks.length ?? 0) : 0));
   const targets = computed(() => (node.value ? convertibleTargets(node.value) : []));
-  const alignments = ['', 'left', 'right', 'center', 'wide', 'full'];
-
-  const PANEL_STYLES = [
-    { value: '', label: 'Default' },
-    { value: 'is-style-editorial-panel', label: 'Editorial panel' },
-    { value: 'is-style-project-overview', label: 'Project overview' },
-    { value: 'is-style-research-panel', label: 'Illustrated research' },
-    { value: 'is-style-entity-map', label: 'Entity / action map' },
-    { value: 'is-style-impact-panel', label: 'Illustrated impact' },
-    { value: 'is-style-problem-solution', label: 'Problems and solutions' },
-    { value: 'is-style-process-panel', label: 'Process stages' },
-    { value: 'is-style-timeline', label: 'Timeline (columns)' },
-  ];
-
-  const activePreset = computed(() => {
-    const current = String(style.value.className ?? '').split(/\s+/);
-    return PANEL_STYLES.find((p) => p.value && current.includes(p.value))?.value ?? '';
-  });
-
-  function setPanelPreset(preset: string) {
-    if (!node.value) return;
-    const classes = String(style.value.className ?? '')
-      .split(/\s+/)
-      .filter((c) => c && !PANEL_STYLES.some((p) => p.value === c));
-    if (preset) classes.unshift(preset);
-    void setStyle(node.value.id, 'className', classes.join(' '));
-  }
-
   function copyId() {
     if (node.value) void navigator.clipboard?.writeText(node.value.id);
   }
@@ -103,7 +76,7 @@
     <template v-else-if="node">
       <p class="inspector-label">Block</p>
       <button class="node-id" title="Copy ID" @click="copyId">{{ node.id }}</button>
-      <p class="inspector-meta">{{ node.type }}<template v-if="node.parent"> · in {{ node.parent }}</template></p>
+      <p class="inspector-meta">{{ node.type }}<template v-if="node.parent"> · <button type="button" @click="select(node.parent)">Select parent</button></template></p>
 
       <label v-if="targets.length">
         Turn into
@@ -125,27 +98,13 @@
         <input :value="node.anchor ?? ''" placeholder="e.g. starting-small" @change="setFields(node.id, { anchor: ($event.target as HTMLInputElement).value.trim() || null })" />
       </label>
 
-      <label>
-        Alignment
-        <select :value="style.align ?? ''" @change="setStyle(node.id, 'align', ($event.target as HTMLSelectElement).value)">
-          <option v-for="value in alignments" :key="value" :value="value">{{ value || 'none' }}</option>
+      <label v-if="node.type === 'image'">
+        Image float
+        <select :value="style.align === 'left' || style.align === 'right' ? style.align : ''" @change="setStyle(node.id, 'align', ($event.target as HTMLSelectElement).value)">
+          <option value="">In reading order</option>
+          <option value="left">Left</option>
+          <option value="right">Right</option>
         </select>
-      </label>
-
-      <label v-if="node.type === 'group' || node.type === 'columns'">
-        Panel style
-        <select :value="activePreset" @change="setPanelPreset(($event.target as HTMLSelectElement).value)">
-          <option v-for="preset in PANEL_STYLES" :key="preset.value" :value="preset.value">{{ preset.label }}</option>
-        </select>
-      </label>
-
-      <label>
-        Class
-        <input
-          :value="style.className ?? ''"
-          placeholder="e.g. is-style-impact-panel"
-          @change="setStyle(node.id, 'className', ($event.target as HTMLInputElement).value.trim())"
-        />
       </label>
 
       <template v-if="node.type === 'image' || node.type === 'mediaText'">
@@ -178,8 +137,8 @@
       </template>
 
       <template v-if="node.type === 'image'">
-        <label>
-          Width (px or %)
+        <label v-if="style.align === 'left' || style.align === 'right'">
+          Float image width (px or %)
           <input :value="style.width ?? ''" placeholder="e.g. 320px or 50%" @change="setStyle(node.id, 'width', ($event.target as HTMLInputElement).value.trim())" />
         </label>
         <label>
@@ -218,20 +177,6 @@
       </template>
 
       <template v-if="node.type === 'gallery' || node.type === 'megaGallery'">
-        <label>
-          Columns
-          <input
-            :value="style.columns ?? 3"
-            type="number"
-            min="1"
-            max="6"
-            @change="setStyle(node.id, 'columns', Math.max(1, Math.min(6, Number(($event.target as HTMLInputElement).value) || 3)))"
-          />
-        </label>
-        <label v-if="node.type === 'gallery'" class="checkbox-row">
-          <input type="checkbox" :checked="style.imageCrop !== false" @change="setStyle(node.id, 'imageCrop', ($event.target as HTMLInputElement).checked ? null : false)" />
-          Crop thumbnails
-        </label>
         <div class="inspector-actions">
           <button type="button" @click="addGalleryImage(node.id)">+ Add image</button>
           <button type="button" @click="fileInput?.click()">+ Upload…</button>
@@ -241,25 +186,9 @@
 
       <template v-if="node.type === 'columns'">
         <div class="inspector-actions">
-          <button type="button" @click="addColumn(node.id)">+ Add column</button>
+          <button type="button" @click="addColumn(node.id)">+ Add entry</button>
         </div>
       </template>
-
-      <label v-if="node.type === 'column'">
-        Column width
-        <input :value="style.width ?? ''" placeholder="e.g. 40% or 280px" @change="setStyle(node.id, 'width', ($event.target as HTMLInputElement).value.trim())" />
-      </label>
-
-      <label v-if="node.type === 'mediaText'">
-        Media width (%)
-        <input
-          :value="style.mediaWidth ?? 50"
-          type="number"
-          min="15"
-          max="85"
-          @change="setStyle(node.id, 'mediaWidth', Math.max(15, Math.min(85, Number(($event.target as HTMLInputElement).value) || 50)))"
-        />
-      </label>
 
       <label v-if="node.type === 'code'">
         Language

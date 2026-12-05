@@ -1,4 +1,4 @@
-/* Editor chrome plus a reading canvas close to the website's article column, so floats and widths behave as they will when published. */
+/* Editor chrome and single-column reading canvas. */
 :root {
   --ink: #0c112b;
   --paper: #fefcf9;
@@ -82,7 +82,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .document-title { font: italic 500 2.2rem/1.15 'IBM Plex Mono', ui-monospace, monospace; margin: 0 0 1.5rem; }
 .empty { opacity: 0.6; text-align: center; margin-top: 30vh; }
 
-/* Blocks. Wrappers must not create new formatting contexts (no overflow, flex or flow-root), or text would stop wrapping around floated images/quotes. */
+/* Blocks. Wrappers must not create new formatting contexts (no overflow, flex or flow-root), or text would stop wrapping around floated images. */
 .block { position: relative; margin: 0 0 1rem; border-radius: 3px; }
 .block.is-selected { outline: 2px solid var(--accent); outline-offset: 4px; }
 .block.in-range, .block.in-cross-range { background: color-mix(in srgb, var(--accent) 14%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent); }
@@ -119,19 +119,14 @@ h3.text-block, h4.text-block { font-size: 1.2rem; }
 .block--image img, .media-text-image { display: block; max-width: 100%; height: auto; }
 .block--image figcaption, .block--video figcaption, .gallery-caption { font-size: 0.85rem; opacity: 0.75; margin-top: 0.35rem; }
 
-/* Floats match the website: left/right aligned images, quotes, pullquotes, embeds and videos wrap following text. */
-.block.align-left { float: left; width: 45%; margin: 0.3rem 1.5rem 1rem 0; }
-.block.align-right { float: right; width: 45%; margin: 0.3rem 0 1rem 1.5rem; }
-.block--image.align-center img { margin-inline: auto; }
-.block.align-wide { margin-inline: -3rem; }
-.block.align-full { margin-inline: -64px; }
+.block--image.align-left { float: left; width: 45%; margin: 0.3rem 1.5rem 1rem 0; }
+.block--image.align-right { float: right; width: 45%; margin: 0.3rem 0 1rem 1.5rem; }
 .document > .block--heading, .document > .block--gallery, .document > .block--megaGallery, .document > .block--columns, .document > .block--group { clear: both; }
 
-.gallery { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 8px; }
-.gallery > .block { margin: 0; float: none; width: auto; }
-.columns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1.5rem; }
-.block--group, .block--column { padding: 12px 14px 6px; border: 1px dashed var(--line); }
-.container-label { display: block; font: 11px/1.4 'IBM Plex Mono', ui-monospace, monospace; opacity: 0.55; margin: -4px 0 6px; }
+.block--column { display: flow-root; margin-block: 1.5rem; }
+.entry-label, .field-label { display: block; margin-bottom: 0.4rem; font: 500 0.8rem/1.4 system-ui, sans-serif; color: var(--ink); }
+.entry-label { border: 0; background: none; padding: 0; cursor: pointer; }
+.media-text-media { margin-bottom: 1rem; }
 .quote, .pullquote { margin: 0; padding-left: 1rem; border-left: 3px solid var(--accent); }
 .pullquote .text-block { font-size: 1.2rem; font-style: italic; }
 .citation { display: block; margin-top: 0.4rem; font-size: 0.85rem; opacity: 0.75; font-style: normal; }
@@ -139,17 +134,6 @@ h3.text-block, h4.text-block { font-size: 1.2rem; }
 .preview, .missing { padding: 10px 12px; border: 1px solid var(--line); border-radius: 4px; font-size: 13px; opacity: 0.75; overflow-wrap: anywhere; }
 .block--video video { display: block; max-width: 100%; }
 
-/* my-website panel previews on canvas */
-.is-style-editorial-panel, .is-style-project-overview, .is-style-research-panel, .is-style-impact-panel {
-  background: #0c112b; color: #fefcf9; border: 2px solid #2657eb; border-radius: 4px; padding: 16px;
-}
-.is-style-editorial-panel .container-label, .is-style-project-overview .container-label, .is-style-research-panel .container-label, .is-style-impact-panel .container-label { color: #7c9cff; }
-.is-style-entity-map, .is-style-problem-solution, .is-style-process-panel {
-  border: 2px solid #2657eb; background: #f3efe5; color: #0c112b; border-radius: 4px; padding: 16px;
-}
-.is-style-timeline > .columns { border-top: 2px dashed #2657eb; padding-top: 12px; }
-
-.media-text-grid { display: grid; grid-template-columns: var(--media-width, 50%) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
 .media-source { display: flex; gap: 6px; padding: 8px; border: 1px dashed var(--line); border-radius: 4px; }
 .media-source input { flex: 1; min-width: 0; padding: 4px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); }
 .media-source button, .container-actions button, .inline-add, .upload-btn, .inline-row button {

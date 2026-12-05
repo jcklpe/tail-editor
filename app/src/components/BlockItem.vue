@@ -47,11 +47,8 @@
     if (typeof w === 'string' && w.trim()) return /^\d+$/.test(w.trim()) ? `${w.trim()}px` : w.trim();
     return undefined;
   });
-  const columnsTemplate = computed(() => {
-    if (node.value?.type !== 'columns') return undefined;
-    const widths = children.value.map((cid) => state.graph?.nodes[cid]?.style?.width).filter((w): w is string => typeof w === 'string' && w.trim().length > 0);
-    return widths.length === children.value.length && widths.length > 0 ? widths.join(' ') : undefined;
-  });
+  const isFloat = computed(() => node.value?.type === 'image' && ['left', 'right'].includes(align.value));
+  const isSolution = computed(() => node.value?.type === 'group' && String(style.value.className ?? '').split(/\s+/).includes('solution'));
   const embedIframe = computed(() => (typeof node.value?.url === 'string' ? embedPreviewUrl(node.value.url) : null));
   const notes = computed(() => (node.value?.notes as FootnoteItem[] | undefined) ?? []);
 
@@ -123,8 +120,7 @@
     class="block"
     :class="[
       `block--${node.type}`,
-      align && `align-${align}`,
-      style.className,
+      isFloat && `align-${align}`,
       {
         'is-selected': state.selected === id,
         'in-range': state.range.includes(id),
@@ -166,7 +162,7 @@
         v-if="asset"
         :src="mediaSrc(asset.src)"
         :alt="asset.alt ?? ''"
-        :style="imageWidth ? { width: imageWidth } : undefined"
+        :style="isFloat && imageWidth ? { width: imageWidth } : undefined"
         draggable="false"
       />
       <form
@@ -202,7 +198,7 @@
     </template>
 
     <template v-else-if="node.type === 'gallery' || node.type === 'megaGallery'">
-      <div class="gallery" :style="{ '--columns': String(style.columns ?? 3) }">
+      <div class="gallery">
         <BlockItem v-for="child in children" :id="child" :key="child" />
       </div>
       <div v-if="state.selected === id || !children.length" class="container-actions" @click.stop>
@@ -216,16 +212,16 @@
     </template>
 
     <template v-else-if="node.type === 'columns'">
-      <div class="columns" :style="columnsTemplate ? { gridTemplateColumns: columnsTemplate } : undefined">
+      <div>
         <BlockItem v-for="child in children" :id="child" :key="child" />
       </div>
       <div v-if="state.selected === id" class="container-actions" @click.stop>
-        <button type="button" @click="addColumn(id)">+ Add column</button>
+        <button type="button" @click="addColumn(id)">+ Add entry</button>
       </div>
     </template>
 
     <template v-else-if="node.type === 'mediaText'">
-      <div class="media-text-grid" :style="{ '--media-width': `${style.mediaWidth ?? 50}%` }">
+      <div>
         <div class="media-text-media">
           <img v-if="asset" class="media-text-image" :src="mediaSrc(asset.src)" :alt="asset.alt ?? ''" draggable="false" />
           <form
@@ -262,7 +258,8 @@
     </blockquote>
 
     <template v-else-if="node.type === 'group' || node.type === 'column'">
-      <span v-if="style.className" class="container-label">{{ style.className }}</span>
+      <button v-if="node.type === 'column'" type="button" class="entry-label" @click.stop="select(id)">Entry</button>
+      <span v-if="isSolution" class="field-label">Solution</span>
       <BlockItem v-for="child in children" :id="child" :key="child" />
       <button v-if="!children.length || state.selected === id" class="inline-add" type="button" @click.stop="addChildParagraph(id)">+ Paragraph</button>
     </template>

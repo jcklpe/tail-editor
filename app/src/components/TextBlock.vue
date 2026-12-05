@@ -2,13 +2,12 @@
   // One ProseMirror editor per text block. The block layer around it (selection, moving, settings) lives in BlockItem and the editor actions.
   import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
   import { baseKeymap, toggleMark } from 'prosemirror-commands';
-  import { history, redo, undo } from 'prosemirror-history';
   import { keymap } from 'prosemirror-keymap';
   import { EditorState, Selection, TextSelection } from 'prosemirror-state';
   import { EditorView } from 'prosemirror-view';
   import type { GraphNode } from '../graph';
   import { docToSpans, sameSpans, schema, spansToDoc } from '../spans';
-  import { focusNeighbour, mergeWithPrevious, select, splitBlock, state, updateText } from '../editor';
+  import { focusNeighbour, mergeWithPrevious, redo, select, splitBlock, state, undo, updateText } from '../editor';
 
   const props = defineProps<{ node: GraphNode; tag: string }>();
   const host = ref<HTMLElement | null>(null);
@@ -23,7 +22,6 @@
     return EditorState.create({
       doc: spansToDoc(props.node.inline, state.graph?.assets),
       plugins: [
-        history(),
         keymap({
           Enter: (s) => {
             const before = docToSpans(s.doc.cut(0, s.selection.from));
@@ -53,8 +51,10 @@
           'Mod-i': toggleMark(schema.marks.em!),
           'Mod-u': toggleMark(schema.marks.underline!),
           'Mod-e': toggleMark(schema.marks.code!),
-          'Mod-z': undo,
-          'Shift-Mod-z': redo,
+          // Undo is document-wide, so it also covers splits, merges and moves; the block's own text history is not used.
+          'Mod-z': () => (void undo(), true),
+          'Shift-Mod-z': () => (void redo(), true),
+          'Mod-y': () => (void redo(), true),
         }),
         keymap(baseKeymap),
       ],

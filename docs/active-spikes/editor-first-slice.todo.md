@@ -35,7 +35,6 @@ Everything planned for the slice is implemented and committed. The browser dev b
 - [ ] Insert other block types (heading, image, list) from the editor; only paragraphs can be added now.
 - [ ] Slash menu: typing `/` in a text block opens a filterable menu that turns the block into, or inserts, a paragraph, heading 1-3, bulleted or numbered list, quote, code, separator or image (by URL).
 - [ ] Markdown shortcuts at the start of a paragraph: `# `, `## `, `### `, `- `, `* `, `1. `, `> `.
-- [ ] Document-level undo and redo (⌘Z, ⇧⌘Z) covering every change, structural ones included, instead of per-block text history.
 - [ ] Links: ⌘K adds, edits or removes a link on the selected text.
 - [ ] Editable document title.
 - [ ] Image editing: caption in the canvas, alt text and source in the inspector.
@@ -66,3 +65,4 @@ Everything planned for the slice is implemented and committed. The browser dev b
 - Added: work was committed only at the end of the slice, in five commits, rather than at each checkpoint. The store commit's message says the crate builds alone at that commit; it does not, because the workspace lists members added in the next commits.
 - Install clippy and run `cargo clippy --workspace -- -D warnings`; fix findings. 2026-12-04: one finding, in footnote-reference validation (`unwrap` after an `is_none` check), rewritten as a match. Clean on the workspace and with `--all-targets`; tests still pass.
 - Added: store operations `setType` (change a block's type in place, keeping its ID) and `setDoc` (document title and metadata). 2026-12-04: needed by type conversion and title editing; 2 new tests, documented in `docs/content-graph.md`.
+- Document-level undo and redo (⌘Z, ⇧⌘Z) covering every change, structural ones included, instead of per-block text history. 2026-12-04: each saved batch records the operations that restore the graph before it, worked out by diffing the graph before and after (`app/src/history.ts`), so undo goes through the store like any edit and leaves other blocks (an agent's changes) alone. Typing in one block within 1.5 s merges into one step. ProseMirror's history plugin was removed. Tests apply edits, undo and redo with the real CLI and compare graphs. Checked in the browser: typing then ⌘Z restored the original revision; deleting a block then ⌘Z put it back in place. A restored node is appended to the file's node map, so the file bytes can differ while the document is identical.

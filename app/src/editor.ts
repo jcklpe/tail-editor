@@ -2,6 +2,7 @@
 import { reactive } from 'vue';
 import { backend, ConflictError, type DocumentSummary } from './backend';
 import { newNodeId, plainText, siblingsOf, TEXT_TYPES, type Graph, type GraphNode, type Op, type Span } from './graph';
+import { clearHistory, record, redoStack, undoStack, type HistoryEntry } from './history';
 
 export type FocusTarget = { id: string; pos: 'start' | 'end' | number };
 
@@ -75,6 +76,7 @@ export async function openDocument(path: string) {
   try {
     const loaded = await api.read(path);
     pendingText.clear();
+    clearHistory();
     state.path = path;
     state.graph = loaded.graph;
     state.revision = loaded.revision;
@@ -106,29 +108,36 @@ async function reloadFromDisk(message: string) {
   note(message);
 }
 
-// Sends operations in order, one batch at a time. On a conflict the batch is retried once against the latest file, so an agent's edit elsewhere in the document does not discard local typing.
-function send(ops: Op[]): Promise<void> {
-  if (!ops.length || !state.path) return queue;
+// Sends operations in order, one batch at a time. On a conflict the batch is retried once against the latest file, so an agent's edit elsewhere in the document does not discard local typing. Resolves to whether the batch was saved.
+type SendMode = { kind: 'edit'; textNode?: string } | { kind: 'history' };
+
+function send(ops: Op[], mode: SendMode = { kind: 'edit' }): Promise<boolean> {
+  if (!ops.length || !state.path) return queue.then(() => false);
   inFlight++;
   state.saving = true;
-  queue = queue.then(async () => {
+  const result = queue.then(async () => {
     const api = await backend;
     try {
+      let before = state.graph;
       let loaded;
       try {
         loaded = await api.apply(state.path, state.revision, ops);
       } catch (error) {
         if (!(error instanceof ConflictError)) throw error;
         const fresh = await api.read(state.path);
+        before = fresh.graph;
         loaded = await api.apply(state.path, fresh.revision, ops);
         note('Merged with a change made elsewhere');
       }
+      if (mode.kind === 'edit' && before) record(before, loaded.graph, mode.textNode);
       state.graph = loaded.graph;
       state.revision = loaded.revision;
       state.error = '';
+      return true;
     } catch (error) {
       state.error = (error as Error).message;
       await reloadFromDisk('Reloaded after a failed save');
+      return false;
     } finally {
       inFlight--;
       state.saving = inFlight > 0;
@@ -138,7 +147,8 @@ function send(ops: Op[]): Promise<void> {
       }
     }
   });
-  return queue;
+  queue = result.then(() => undefined);
+  return result;
 }
 
 function takePending(): Op[] {
@@ -149,12 +159,32 @@ function takePending(): Op[] {
 }
 
 function flushNow() {
-  return send(takePending());
+  const ops = takePending();
+  const textNode = ops.length === 1 && ops[0]!.op === 'setInline' ? ops[0]!.node : undefined;
+  return send(ops, { kind: 'edit', textNode });
 }
+
+// Undo and redo flush pending typing first, so it becomes its own step. A step that no longer applies (the blocks it touched are gone) is dropped.
+async function step(from: HistoryEntry[], to: HistoryEntry[], pick: (entry: HistoryEntry) => Op[], message: string) {
+  await flushNow();
+  const entry = from.pop();
+  if (!entry) return;
+  if (await send(pick(entry), { kind: 'history' })) {
+    to.push(entry);
+    note(message);
+  }
+}
+
+export const undo = () => step(undoStack, redoStack, (entry) => entry.undo, 'Undone');
+export const redo = () => step(redoStack, undoStack, (entry) => entry.redo, 'Redone');
 
 // Structural changes always carry any pending text first, so operations reach the store in the order they happened.
 function commit(ops: Op[]) {
   return send([...takePending(), ...ops]);
+}
+
+export function commitOps(ops: Op[]) {
+  return commit(ops);
 }
 
 export function currentSpans(id: string): Span[] {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { onBeforeUnmount, onMounted } from 'vue';
   import { TEXT_TYPES } from './graph';
-  import { deleteBlock, focusBlock, insertParagraphAfter, moveBy, openDocument, pickFolder, restoreSession, select, state } from './editor';
+  import { deleteBlock, focusBlock, insertParagraphAfter, moveBy, openDocument, pickFolder, redo, restoreSession, select, state, undo } from './editor';
   import BlockItem from './components/BlockItem.vue';
   import Inspector from './components/Inspector.vue';
 
@@ -10,10 +10,15 @@
 
   // Block-level keys: they act on the selected block when focus is not inside a text field. Moving works while typing too.
   function onKeydown(event: KeyboardEvent) {
+    const mod = event.metaKey || event.ctrlKey;
+    if (mod && event.key.toLowerCase() === 'z' && !event.defaultPrevented && !isEditable(event.target)) {
+      event.preventDefault();
+      void (event.shiftKey ? redo() : undo());
+      return;
+    }
     const id = state.selected;
     const graph = state.graph;
     if (!id || !graph?.nodes[id]) return;
-    const mod = event.metaKey || event.ctrlKey;
     if (mod && event.shiftKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
       event.preventDefault();
       void moveBy(id, event.key === 'ArrowUp' ? -1 : 1);

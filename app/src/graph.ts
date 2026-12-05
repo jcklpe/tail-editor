@@ -79,3 +79,98 @@ export function newNodeId(graph: Graph, type: string, text: string): string {
 export function plainText(spans: Span[] = []): string {
   return spans.map((span) => ('text' in span ? span.text : 'label' in span ? span.label : '')).join('');
 }
+
+// Mirrors the store's leaf list (crates/tailless-store/src/graph.rs).
+export const LEAF_TYPES = new Set(['paragraph', 'heading', 'pullquote', 'image', 'code', 'embed', 'video', 'separator', 'footnotes', 'raw']);
+
+// Applies operations to a copy of the graph, the way the store does, so the editor can show a change before the store has saved it. The store stays authoritative: it validates the batch and its result replaces this one. Untouched nodes are shared, not copied. Throws when an operation does not apply.
+export function applyLocal(graph: Graph, ops: Op[]): Graph {
+  const nodes = { ...graph.nodes };
+  const assets = { ...graph.assets };
+  let doc = { ...graph.doc, children: [...graph.doc.children] };
+  const touched = new Set<string>();
+  const edit = (id: string): GraphNode => {
+    const node = nodes[id];
+    if (!node) throw new Error(`no node ${id}`);
+    if (!touched.has(id)) {
+      nodes[id] = { ...node, ...(node.children ? { children: [...node.children] } : {}) };
+      touched.add(id);
+    }
+    return nodes[id]!;
+  };
+  const childList = (parent: string | null): string[] => {
+    if (parent === null) return doc.children;
+    const node = edit(parent);
+    if (LEAF_TYPES.has(node.type)) throw new Error(`${parent} cannot hold children`);
+    return (node.children ??= []);
+  };
+  const subtree = (id: string): string[] => {
+    const out = [id];
+    for (let i = 0; i < out.length; i++) out.push(...(nodes[out[i]!]?.children ?? []));
+    return out;
+  };
+  const setOrRemove = (target: Record<string, unknown>, fields: Record<string, unknown>) => {
+    for (const [key, value] of Object.entries(fields)) {
+      if (value === null) delete target[key];
+      else target[key] = value;
+    }
+  };
+
+  for (const op of ops) {
+    switch (op.op) {
+      case 'setInline':
+        edit(op.node).inline = op.inline;
+        break;
+      case 'setFields':
+        setOrRemove(edit(op.node), op.fields);
+        break;
+      case 'insert': {
+        if (nodes[op.node.id]) throw new Error(`node ${op.node.id} already exists`);
+        const list = childList(op.parent);
+        list.splice(Math.min(op.index, list.length), 0, op.node.id);
+        // Copy the child list: later operations in the batch fill it, and the operation itself must stay as sent.
+        const fresh: GraphNode = { ...op.node, ...(op.node.children ? { children: [...op.node.children] } : {}) };
+        if (op.parent === null) delete fresh.parent;
+        else fresh.parent = op.parent;
+        nodes[op.node.id] = fresh;
+        touched.add(op.node.id);
+        break;
+      }
+      case 'move': {
+        const node = edit(op.node);
+        if (op.parent !== null && subtree(op.node).includes(op.parent)) throw new Error(`cannot move ${op.node} inside itself`);
+        const old = childList(node.parent ?? null);
+        old.splice(old.indexOf(op.node), 1);
+        const list = childList(op.parent);
+        list.splice(Math.min(op.index, list.length), 0, op.node);
+        if (op.parent === null) delete node.parent;
+        else node.parent = op.parent;
+        break;
+      }
+      case 'delete': {
+        const node = nodes[op.node];
+        if (!node) throw new Error(`no node ${op.node}`);
+        const list = childList(node.parent ?? null);
+        list.splice(list.indexOf(op.node), 1);
+        for (const id of subtree(op.node)) delete nodes[id];
+        break;
+      }
+      case 'setType': {
+        const node = edit(op.node);
+        if (node.children?.length && LEAF_TYPES.has(op.type)) throw new Error(`${op.node} has children`);
+        node.type = op.type;
+        if (LEAF_TYPES.has(op.type)) delete node.children;
+        break;
+      }
+      case 'setDoc':
+        doc = { ...doc };
+        setOrRemove(doc, op.fields);
+        break;
+      case 'setAsset':
+        if (op.asset === null) delete assets[op.id];
+        else assets[op.id] = { ...op.asset, id: op.id, src: String(op.asset.src ?? '') };
+        break;
+    }
+  }
+  return { doc, nodes, assets };
+}

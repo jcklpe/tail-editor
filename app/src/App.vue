@@ -4,6 +4,7 @@
   import { deleteBlock, focusBlock, insertParagraphAfter, moveBy, openDocument, pickFolder, redo, restoreSession, select, state, undo } from './editor';
   import BlockItem from './components/BlockItem.vue';
   import Inspector from './components/Inspector.vue';
+  import SlashMenu from './components/SlashMenu.vue';
 
   const isEditable = (target: EventTarget | null) =>
     target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
@@ -73,6 +74,7 @@
     </main>
 
     <Inspector />
+    <SlashMenu />
 
     <footer class="status">
       <span>{{ state.saving ? 'Saving…' : state.revision ? `Saved · ${state.revision}` : '' }}</span>

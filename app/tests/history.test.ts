@@ -1,10 +1,11 @@
-// Undo operations are checked against the real store: each edit is applied with the CLI, then its undo and redo must restore the exact earlier file contents.
+// Undo operations and the editor's local apply are checked against the real store: each edit is applied with the CLI, then its undo and redo must restore the exact earlier file contents.
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import type { Graph, Op } from '../src/graph';
+import { applyLocal } from '../src/graph';
 import { restoreOps } from '../src/history';
 
 const root = path.resolve(import.meta.dirname, '../..');
@@ -20,9 +21,15 @@ const apply = (ops: Op[]) => cli(['apply', file, '-'], JSON.stringify(ops));
 
 function checkUndoRedo(edit: (graph: Graph) => Op[]) {
   const before = read();
-  apply(edit(before));
+  const ops = edit(before);
+  const sent = JSON.stringify(ops);
+  const local = applyLocal(before, ops);
+  expect(JSON.stringify(ops)).toBe(sent);
+  apply(ops);
   const after = read();
   expect(after).not.toEqual(before);
+  // The editor's local preview of the same operations matches what the store saved.
+  expect(local).toEqual(after);
   apply(restoreOps(after, before));
   expect(read()).toEqual(before);
   apply(restoreOps(before, after));
@@ -57,6 +64,16 @@ describe('restoreOps', { timeout: 120_000 }, () => {
       { op: 'setAsset', id: 'asset-new', asset: { src: 'https://example.org/a.png', alt: '' } },
       { op: 'insert', node: { id: 'image-new', type: 'image', asset: 'asset-new' }, parent: null, index: 2 },
     ]));
+
+  it('undoes wrapping a paragraph in a new list', () =>
+    checkUndoRedo((g) => {
+      const id = g.doc.children.find((child) => g.nodes[child]!.type === 'paragraph')!;
+      return [
+        { op: 'insert', node: { id: 'list-wrap', type: 'list', children: [] }, parent: null, index: 0 },
+        { op: 'move', node: id, parent: 'list-wrap', index: 0 },
+        { op: 'setType', node: id, type: 'listItem' },
+      ];
+    }));
 
   it('undoes inserting a list with an item', () =>
     checkUndoRedo(() => [

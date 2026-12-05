@@ -7,7 +7,20 @@
   import { EditorView } from 'prosemirror-view';
   import type { GraphNode } from '../graph';
   import { docToSpans, sameSpans, schema, spansToDoc } from '../spans';
-  import { focusNeighbour, mergeWithPrevious, redo, select, splitBlock, state, undo, updateText } from '../editor';
+  import { filterKinds, SHORTCUTS, type BlockKind } from '../blocks';
+  import {
+    chooseBlockKind,
+    convertBlock,
+    focusNeighbour,
+    mergeWithPrevious,
+    redo,
+    select,
+    setSlashPicker,
+    splitBlock,
+    state,
+    undo,
+    updateText,
+  } from '../editor';
 
   const props = defineProps<{ node: GraphNode; tag: string }>();
   const host = ref<HTMLElement | null>(null);
@@ -16,12 +29,69 @@
   const emitted = new Set<string>();
 
   const atStart = (s: EditorState) => s.selection.empty && s.selection.from === 0;
+  const textOf = (s: EditorState, from: number, to: number) => s.doc.textBetween(from, to, '', '\ufffc');
+  const slashHere = () => (state.slash?.id === props.node.id ? state.slash : null);
+
+  // Slash menu: `/` typed at the start or after a space opens it; the text typed after the slash filters it.
+  function updateSlash() {
+    const slash = slashHere();
+    if (!view || !slash) return;
+    const { selection } = view.state;
+    const pos = selection.from;
+    if (!selection.empty || pos <= slash.from || textOf(view.state, slash.from, slash.from + 1) !== '/') {
+      state.slash = null;
+      return;
+    }
+    const query = textOf(view.state, slash.from + 1, pos);
+    if (query.length > 24 || query.includes('  ')) state.slash = null;
+    else if (query !== slash.query) Object.assign(slash, { query, index: 0 });
+  }
+
+  function pickSlash(kind: BlockKind) {
+    const slash = slashHere();
+    if (!view || !slash) return;
+    view.dispatch(view.state.tr.delete(slash.from, Math.max(slash.from + 1, view.state.selection.from)));
+    void chooseBlockKind(props.node.id, kind, docToSpans(view.state.doc));
+  }
+
+  const slashKeys = keymap({
+    ArrowDown: () => moveSlash(1),
+    ArrowUp: () => moveSlash(-1),
+    Enter: () => chooseSlash(),
+    Tab: () => chooseSlash(),
+    Escape: () => {
+      if (!slashHere()) return false;
+      state.slash = null;
+      return true;
+    },
+  });
+
+  function moveSlash(delta: number) {
+    const slash = slashHere();
+    if (!slash) return false;
+    const count = filterKinds(slash.query).length;
+    if (count) slash.index = (slash.index + delta + count) % count;
+    return true;
+  }
+
+  function chooseSlash() {
+    const slash = slashHere();
+    if (!slash) return false;
+    const item = filterKinds(slash.query)[slash.index];
+    if (!item) {
+      state.slash = null;
+      return false;
+    }
+    pickSlash(item.kind);
+    return true;
+  }
   const atEnd = (s: EditorState) => s.selection.empty && s.selection.to === s.doc.content.size;
 
   function createState() {
     return EditorState.create({
       doc: spansToDoc(props.node.inline, state.graph?.assets),
       plugins: [
+        slashKeys,
         keymap({
           Enter: (s) => {
             const before = docToSpans(s.doc.cut(0, s.selection.from));
@@ -35,7 +105,9 @@
           },
           Backspace: (s) => {
             if (!atStart(s)) return false;
-            void mergeWithPrevious(props.node.id, docToSpans(s.doc));
+            // Like Notion: Backspace at the start of a heading or list item first turns it into a plain paragraph.
+            if (props.node.type !== 'paragraph') void convertBlock(props.node.id, 'paragraph', docToSpans(s.doc));
+            else void mergeWithPrevious(props.node.id, docToSpans(s.doc));
             return true;
           },
           ArrowUp: (s) => (atStart(s) ? (focusNeighbour(props.node.id, -1), true) : false),
@@ -73,10 +145,31 @@
           emitted.add(JSON.stringify(spans));
           updateText(props.node.id, spans);
         }
+        if (tr.docChanged || tr.selectionSet) updateSlash();
+      },
+      handleTextInput(editor, from, to, text) {
+        const before = from === 0 ? '' : textOf(editor.state, from - 1, from);
+        if (text === '/' && (from === 0 || /\s/.test(before))) {
+          const box = editor.coordsAtPos(from);
+          state.slash = { id: props.node.id, from, query: '', x: box.left, y: box.bottom, index: 0 };
+          setSlashPicker(pickSlash);
+          return false;
+        }
+        // Markdown shortcuts: a known prefix at the very start of a paragraph or heading, then a space.
+        const kind = text === ' ' && editor.state.selection.empty ? SHORTCUTS[textOf(editor.state, 0, from)] : undefined;
+        if (kind && (props.node.type === 'paragraph' || props.node.type === 'heading')) {
+          void convertBlock(props.node.id, kind, docToSpans(editor.state.doc.cut(to)));
+          return true;
+        }
+        return false;
       },
       handleDOMEvents: {
         focus: () => {
           select(props.node.id);
+          return false;
+        },
+        blur: () => {
+          if (slashHere()) state.slash = null;
           return false;
         },
       },
@@ -127,5 +220,5 @@
 </script>
 
 <template>
-  <component :is="tag" ref="host" class="text-block" :data-placeholder="node.type === 'heading' ? 'Heading' : 'Type something'" />
+  <component :is="tag" ref="host" class="text-block" :data-placeholder="node.type === 'heading' ? 'Heading' : node.type === 'listItem' ? 'List item' : 'Type / for blocks'" />
 </template>

@@ -38,7 +38,9 @@ Agent proposals adopted for this slice (revisit freely):
 - **CLI (`tailless`):** `validate`, `outline`, `show`, `apply` (operation JSON from a file or stdin) and `revision`. This is the agent interface for now; an MCP server can wrap the same library later.
 - **App (`app/`):** Vite + Vue 3 frontend, Tauri 2 backend that depends on the store crate. Tauri commands: list documents in a folder, open a document, apply operations. A file watcher emits an event when a document changes on disk so the editor can reload.
 - **Text editing:** one ProseMirror `EditorView` per text block with a schema covering the graph's marks (strong, em, code, link, sup, sub, s, underline, highlight, kbd) and its inline nodes (footnote references, inline images). Spans convert to and from ProseMirror documents losslessly for those types.
-- **Saving:** text changes are sent as operations after a 400 ms debounce; structural changes send any pending text first, in one ordered queue. The editor adopts the revision each write returns. On a conflict the batch is retried once against the latest revision; a failed write reloads the document from disk.
+- **Undo:** document-wide, as store operations computed by diffing the graph before and after each save.
+- **Inserting and converting blocks:** a `/` menu and markdown shortcuts; conversions keep the block's ID where the node survives.
+- **Saving:** every change is applied to the on-screen graph at once with a local copy of the operations, then sent to the store in one ordered queue (text after a 400 ms debounce; structural changes carry any pending text first). The store's result replaces the on-screen graph once nothing else is waiting. The editor adopts the revision each write returns. On a conflict the batch is retried once against the latest revision; a failed write reloads the document from disk.
 
 ## Open questions
 - How the editor and an agent should merge concurrent edits to the same block, beyond reloading on conflict.

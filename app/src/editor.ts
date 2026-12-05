@@ -1,10 +1,13 @@
 // Editor state and actions. Every change becomes store operations sent through the backend; nothing here writes files.
-import { reactive } from 'vue';
+import { reactive, toRaw } from 'vue';
 import { backend, ConflictError, type DocumentSummary } from './backend';
-import { newNodeId, plainText, siblingsOf, TEXT_TYPES, type Graph, type GraphNode, type Op, type Span } from './graph';
+import { applyLocal, newNodeId, plainText, siblingsOf, TEXT_TYPES, type Graph, type GraphNode, type Op, type Span } from './graph';
+import { turnInto, type BlockKind } from './blocks';
 import { clearHistory, record, redoStack, undoStack, type HistoryEntry } from './history';
 
 export type FocusTarget = { id: string; pos: 'start' | 'end' | number };
+// The open slash menu: which block, where the `/` is, what has been typed after it, and where to draw the menu.
+export type SlashState = { id: string; from: number; query: string; x: number; y: number; index: number };
 
 export const state = reactive({
   dir: '',
@@ -14,6 +17,7 @@ export const state = reactive({
   revision: '',
   selected: null as string | null,
   focus: null as FocusTarget | null,
+  slash: null as SlashState | null,
   saving: false,
   status: '',
   error: '',
@@ -26,6 +30,10 @@ let queue: Promise<void> = Promise.resolve();
 let inFlight = 0;
 let externalRevision = '';
 let stopWatching: (() => void) | null = null;
+// The last graph the store confirmed. Undo steps are worked out against it, not against the optimistic graph on screen.
+let confirmed: Graph | null = null;
+// Revisions this editor wrote itself, so the file watcher does not report our own saves as outside changes.
+const ownRevisions = new Set<string>();
 let statusTimer: number | undefined;
 
 // Short notes in the status bar clear themselves; errors stay until the next successful save.
@@ -79,11 +87,13 @@ export async function openDocument(path: string) {
     clearHistory();
     state.path = path;
     state.graph = loaded.graph;
+    confirmed = loaded.graph;
     state.revision = loaded.revision;
     state.selected = null;
     externalRevision = '';
     remember('tailless.path', path);
     stopWatching = await api.watch(path, (revision) => {
+      if (ownRevisions.has(revision)) return;
       externalRevision = revision;
       if (!inFlight && revision !== state.revision) void reloadFromDisk('Updated from disk');
     });
@@ -99,39 +109,60 @@ export async function restoreSession() {
   if (path && state.docs.some((doc) => doc.path === path)) await openDocument(path);
 }
 
+// A graph from the store or disk, with typing that has not been sent yet laid on top, so adopting it never takes text away from a block being typed in.
+function withPendingText(graph: Graph): Graph {
+  const ops: Op[] = [...pendingText].filter(([id]) => graph.nodes[id]).map(([node, inline]) => ({ op: 'setInline', node, inline }));
+  try {
+    return ops.length ? applyLocal(graph, ops) : graph;
+  } catch {
+    return graph;
+  }
+}
+
 async function reloadFromDisk(message: string) {
   if (!state.path) return;
   const loaded = await (await backend).read(state.path);
-  state.graph = loaded.graph;
+  state.graph = withPendingText(loaded.graph);
+  confirmed = loaded.graph;
   state.revision = loaded.revision;
   if (state.selected && !loaded.graph.nodes[state.selected]) state.selected = null;
   note(message);
 }
 
-// Sends operations in order, one batch at a time. On a conflict the batch is retried once against the latest file, so an agent's edit elsewhere in the document does not discard local typing. Resolves to whether the batch was saved.
+// Every batch is shown at once (applied to the graph on screen) and then saved, one batch at a time, in order. The store's result replaces the on-screen graph once nothing else is waiting. On a conflict the batch is retried once against the latest file, so an agent's edit elsewhere in the document does not discard local typing. Resolves to whether the batch was saved.
 type SendMode = { kind: 'edit'; textNode?: string } | { kind: 'history' };
 
 function send(ops: Op[], mode: SendMode = { kind: 'edit' }): Promise<boolean> {
-  if (!ops.length || !state.path) return queue.then(() => false);
+  if (!ops.length || !state.path || !state.graph) return queue.then(() => false);
+  try {
+    state.graph = applyLocal(toRaw(state.graph), ops);
+  } catch (error) {
+    // An operation that does not apply here would not apply in the store either.
+    state.error = (error as Error).message;
+    return queue.then(() => false);
+  }
+  const path = state.path;
   inFlight++;
   state.saving = true;
   const result = queue.then(async () => {
     const api = await backend;
     try {
-      let before = state.graph;
+      let before = confirmed;
       let loaded;
       try {
-        loaded = await api.apply(state.path, state.revision, ops);
+        loaded = await api.apply(path, state.revision, ops);
       } catch (error) {
         if (!(error instanceof ConflictError)) throw error;
-        const fresh = await api.read(state.path);
+        const fresh = await api.read(path);
         before = fresh.graph;
-        loaded = await api.apply(state.path, fresh.revision, ops);
+        loaded = await api.apply(path, fresh.revision, ops);
         note('Merged with a change made elsewhere');
       }
       if (mode.kind === 'edit' && before) record(before, loaded.graph, mode.textNode);
-      state.graph = loaded.graph;
+      confirmed = loaded.graph;
       state.revision = loaded.revision;
+      ownRevisions.add(loaded.revision);
+      if (inFlight === 1 && state.path === path) state.graph = withPendingText(loaded.graph);
       state.error = '';
       return true;
     } catch (error) {
@@ -206,21 +237,62 @@ export function focusBlock(target: FocusTarget) {
   state.selected = target.id;
 }
 
-// Enter: the text after the cursor becomes a new block after this one.
-export async function splitBlock(id: string, before: Span[], after: Span[]) {
+// The open slash menu's text block registers how to apply a choice, so the menu can be clicked as well as driven by keys.
+let slashPicker: ((kind: BlockKind) => void) | null = null;
+export const setSlashPicker = (picker: (kind: BlockKind) => void) => (slashPicker = picker);
+export const pickFromSlash = (kind: BlockKind) => slashPicker?.(kind);
+
+// Converts a block in place (see blocks.ts). Returns false when the conversion does not apply to this block.
+export function convertBlock(id: string, kind: BlockKind, spans: Span[]): boolean {
+  const graph = state.graph;
+  const conversion = graph && turnInto(graph, id, kind, spans);
+  if (!conversion) return false;
+  pendingText.delete(id);
+  state.slash = null;
+  void commit(conversion.ops);
+  if (conversion.focus && state.graph?.nodes[conversion.focus]) focusBlock({ id: conversion.focus, pos: 'start' });
+  else if (conversion.select && state.graph?.nodes[conversion.select]) select(conversion.select);
+  return true;
+}
+
+// Slash menu choice. An empty block becomes the chosen kind; a block with text keeps it and the new block goes after it.
+export function chooseBlockKind(id: string, kind: BlockKind, spans: Span[]) {
+  state.slash = null;
+  const empty = !plainText(spans).trim();
+  if (empty || kind === 'separator' || kind === 'image') {
+    if (!convertBlock(id, kind, spans)) insertKindAfter(id, kind);
+    return;
+  }
+  pendingText.set(id, spans);
+  insertKindAfter(id, kind);
+}
+
+function insertKindAfter(id: string, kind: BlockKind) {
+  const graph = state.graph;
+  if (!graph) return;
+  const { parent, list } = siblingsOf(graph, id);
+  const fresh: GraphNode = { id: newNodeId(graph, 'paragraph', ''), type: 'paragraph', inline: [] };
+  void commit([{ op: 'insert', node: fresh, parent, index: list.indexOf(id) + 1 }]);
+  if (!state.graph?.nodes[fresh.id]) return;
+  if (kind === 'paragraph' || !convertBlock(fresh.id, kind, [])) focusBlock({ id: fresh.id, pos: 'start' });
+}
+
+// Enter: the text after the cursor becomes a new block after this one. Enter in an empty list item ends the list instead.
+export function splitBlock(id: string, before: Span[], after: Span[]) {
   const graph = state.graph;
   const node = graph?.nodes[id];
   if (!graph || !node) return;
+  if (node.type === 'listItem' && !plainText(before) && !plainText(after) && convertBlock(id, 'paragraph', [])) return;
   const type = node.type === 'heading' ? 'paragraph' : node.type;
   const fresh: GraphNode = { id: newNodeId(graph, type, plainText(after)), type, inline: after };
   const { parent, list } = siblingsOf(graph, id);
   pendingText.set(id, before);
-  await commit([{ op: 'insert', node: fresh, parent, index: list.indexOf(id) + 1 }]);
+  void commit([{ op: 'insert', node: fresh, parent, index: list.indexOf(id) + 1 }]);
   if (state.graph?.nodes[fresh.id]) focusBlock({ id: fresh.id, pos: 'start' });
 }
 
 // Backspace at the start: join this block's text onto the previous text block and remove this one.
-export async function mergeWithPrevious(id: string, spans: Span[]): Promise<boolean> {
+export function mergeWithPrevious(id: string, spans: Span[]): boolean {
   const graph = state.graph;
   if (!graph) return false;
   const { list } = siblingsOf(graph, id);
@@ -229,7 +301,7 @@ export async function mergeWithPrevious(id: string, spans: Span[]): Promise<bool
   const head = currentSpans(previous.id);
   const joinAt = head.reduce((size, span) => size + ('text' in span ? span.text.length : 1), 0);
   pendingText.delete(id);
-  await commit([
+  void commit([
     { op: 'setInline', node: previous.id, inline: [...head, ...spans] },
     { op: 'delete', node: id },
   ]);
@@ -283,22 +355,22 @@ function isInside(graph: Graph, id: string, ancestor: string): boolean {
   return false;
 }
 
-export async function deleteBlock(id: string) {
+export function deleteBlock(id: string) {
   const graph = state.graph;
   if (!graph) return;
   const order = textBlocksInOrder();
   const neighbour = order[order.indexOf(id) - 1] ?? order[order.indexOf(id) + 1];
   pendingText.delete(id);
-  await commit([{ op: 'delete', node: id }]);
+  void commit([{ op: 'delete', node: id }]);
   state.selected = neighbour && state.graph?.nodes[neighbour] ? neighbour : null;
 }
 
-export async function insertParagraphAfter(id: string) {
+export function insertParagraphAfter(id: string) {
   const graph = state.graph;
   if (!graph) return;
   const { parent, list } = siblingsOf(graph, id);
   const fresh: GraphNode = { id: newNodeId(graph, 'paragraph', ''), type: 'paragraph', inline: [] };
-  await commit([{ op: 'insert', node: fresh, parent, index: list.indexOf(id) + 1 }]);
+  void commit([{ op: 'insert', node: fresh, parent, index: list.indexOf(id) + 1 }]);
   focusBlock({ id: fresh.id, pos: 'start' });
 }
 

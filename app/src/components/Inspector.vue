@@ -3,16 +3,21 @@
   import { computed, ref, watch } from 'vue';
   import { convertibleTargets, type BlockKind } from '../blocks';
   import {
+    GROUP_ROLE_PRESETS,
+    addBlockToContainer,
     addColumn,
     canGroupBlocks,
+    getGroupVisualLayout,
     groupBlocks,
     addGalleryImage,
     addGalleryVideo,
     convertNodeToKind,
+    openFootnoteModal,
     select,
     setEmbedUrl,
     setFields,
     setGalleryLayout,
+    setGroupVisualLayout,
     setImageSource,
     setMediaTextSource,
     setStyle,
@@ -293,6 +298,54 @@
         Language
         <input :value="node.language ?? ''" @change="setFields(node.id, { language: ($event.target as HTMLInputElement).value.trim() || null })" />
       </label>
+
+      <template v-if="node.type === 'group'">
+        <label>
+          Semantic role
+          <select :value="String(style.role ?? '')" @change="setStyle(node.id, 'role', ($event.target as HTMLSelectElement).value)">
+            <option v-for="preset in GROUP_ROLE_PRESETS" :key="preset.value" :value="preset.value">{{ preset.label }}</option>
+          </select>
+        </label>
+        <label>
+          Class names
+          <input
+            :value="String(style.className ?? '')"
+            placeholder="e.g. solution callout"
+            @change="setStyle(node.id, 'className', ($event.target as HTMLInputElement).value.trim())"
+          />
+        </label>
+        <div class="inspector-group">
+          <span class="inspector-field-title">Editor layout preview <small>(editor only, not saved to JSON)</small></span>
+          <div class="segmented" role="group" aria-label="Editor group visual layout">
+            <button
+              type="button"
+              class="btn-with-icon"
+              :class="{ 'is-active': getGroupVisualLayout(node.id) === 'vertical' }"
+              @click="setGroupVisualLayout(node.id, 'vertical')"
+            >
+              <Icon name="layout-rows" />Stacked
+            </button>
+            <button
+              type="button"
+              class="btn-with-icon"
+              :class="{ 'is-active': getGroupVisualLayout(node.id) === 'horizontal' }"
+              @click="setGroupVisualLayout(node.id, 'horizontal')"
+            >
+              <Icon name="layout-cols" />Side-by-side
+            </button>
+          </div>
+        </div>
+        <div class="inspector-actions">
+          <button type="button" class="btn-with-icon" @click="addBlockToContainer(node.id, 'paragraph')"><Icon name="paragraph" />Paragraph</button>
+          <button type="button" class="btn-with-icon" @click="addBlockToContainer(node.id, 'image')"><Icon name="image" />Image</button>
+        </div>
+      </template>
+
+      <template v-if="node.type === 'footnote' && node.parent">
+        <div class="inspector-actions">
+          <button type="button" class="btn-with-icon" @click="openFootnoteModal(node.parent, node.id)"><Icon name="edit" />Edit in margin-note modal</button>
+        </div>
+      </template>
 
       <details>
         <summary>Stored node</summary>

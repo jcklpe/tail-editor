@@ -81,13 +81,20 @@ pub fn validate(graph: &Graph) -> Vec<String> {
         }
     }
 
-    let note_ids: HashSet<&str> = graph
+    let mut note_ids: HashSet<&str> = graph
         .nodes
         .values()
         .filter(|n| n.kind == "footnotes")
         .flat_map(|n| n.fields.get("notes").and_then(Value::as_array).into_iter().flatten())
         .filter_map(|note| note.get("id").and_then(Value::as_str))
         .collect();
+    note_ids.extend(
+        graph
+            .nodes
+            .values()
+            .filter(|n| n.kind == "footnote")
+            .map(|n| n.id.as_str()),
+    );
     let has_footnotes = graph.nodes.values().any(|n| n.kind == "footnotes");
 
     for node in graph.nodes.values() {

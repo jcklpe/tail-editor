@@ -3,6 +3,7 @@
   import { computed, ref } from 'vue';
   import { commitOps, mediaSrc, renameCurrentSlug, setDocFields, state, updateAsset, uploadMediaFile } from '../editor';
   import { buildNowFields, readNowParagraphs } from '../now';
+  import DateField from './DateField.vue';
   import Icon from './Icon.vue';
 
   interface LinkRow {
@@ -152,14 +153,13 @@
     </label>
 
     <template v-if="doc.kind !== 'settings'">
-      <label>
-        Date
-        <input
-          type="date"
-          :value="dateInputValue"
-          @change="setDocFields({ date: ($event.target as HTMLInputElement).value || null })"
+      <div class="inspector-field">
+        <span class="inspector-field-title">Date</span>
+        <DateField
+          :model-value="dateInputValue"
+          @change="setDocFields({ date: $event || null })"
         />
-      </label>
+      </div>
 
       <label>
         Excerpt

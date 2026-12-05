@@ -1,8 +1,10 @@
 // Editor state and actions. Every change becomes store operations sent through the backend; nothing here writes files.
 import type { EditorView } from 'prosemirror-view';
+import { TextSelection } from 'prosemirror-state';
 import { nextTick, reactive, toRaw } from 'vue';
 import { backend, ConflictError, resolveMediaSrc, type DocumentSummary } from './backend';
 import { applyLocal, newNodeId, plainText, siblingsOf, TEXT_TYPES, type Graph, type GraphNode, type Op, type Span } from './graph';
+import { typoraKey } from './typora';
 import { turnInto, type BlockKind } from './blocks';
 import {
   blockRange,
@@ -51,6 +53,10 @@ export const state = reactive({
   toolbar: null as ToolbarState | null,
   blockMenu: null as BlockMenuState | null,
   textSelectionScope: null as { id: string; allSelected: boolean } | null,
+  editingFootnote: null as { footnotesId: string; noteId: string } | null,
+  dropTarget: null as { id: string; after: boolean } | null,
+  draggingId: null as string | null,
+  groupVisuals: {} as Record<string, 'vertical' | 'horizontal'>,
   findOpen: false,
   hoveredBlock: null as string | null,
   hoveredGutter: null as string | null,
@@ -71,6 +77,39 @@ let confirmed: Graph | null = null;
 // Revisions this editor wrote itself, so the file watcher does not report our own saves as outside changes.
 const ownRevisions = new Set<string>();
 let statusTimer: number | undefined;
+
+function loadGroupVisuals(): Record<string, 'vertical' | 'horizontal'> {
+  try {
+    const raw = localStorage.getItem('tailless.groupVisuals');
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+state.groupVisuals = loadGroupVisuals();
+
+export const GROUP_ROLE_PRESETS = [
+  { value: '', label: 'Default group' },
+  { value: 'callout', label: 'Callout' },
+  { value: 'solution', label: 'Solution' },
+  { value: 'pair', label: 'Paired content' },
+  { value: 'float-breakout', label: 'Float breakout' },
+  { value: 'toc-ignore', label: 'Ignore in TOC' },
+] as const;
+
+export function getGroupVisualLayout(nodeId: string): 'vertical' | 'horizontal' {
+  const key = `${state.path}::${nodeId}`;
+  return state.groupVisuals[key] === 'horizontal' ? 'horizontal' : 'vertical';
+}
+
+export function setGroupVisualLayout(nodeId: string, layout: 'vertical' | 'horizontal') {
+  const key = `${state.path}::${nodeId}`;
+  if (layout === 'vertical') delete state.groupVisuals[key];
+  else state.groupVisuals[key] = layout;
+  remember('tailless.groupVisuals', JSON.stringify(state.groupVisuals));
+}
 
 // Short notes in the status bar clear themselves; errors stay until the next successful save.
 function note(message: string) {
@@ -154,6 +193,9 @@ export async function openDocument(path: string) {
     state.textRange = null;
     state.toolbar = null;
     state.blockMenu = null;
+    state.editingFootnote = null;
+    state.dropTarget = null;
+    state.draggingId = null;
     externalRevision = '';
     remember('tailless.path', path);
     stopWatching = await api.watch(path, onOutsideChange);
@@ -1362,6 +1404,19 @@ export function ensureFootnoteAndInsert(insertRef: (noteId: string, label: strin
   const graph = state.graph;
   if (!graph) return;
   const existing = Object.values(graph.nodes).find((n) => n.type === 'footnotes');
+  if (existing?.children?.length && !(existing.notes as FootnoteItem[] | undefined)?.length) {
+    const taken = new Set<string>();
+    const fnId = newNodeId(graph, 'footnote', 'fn', taken);
+    const pId = newNodeId(graph, 'paragraph', '', taken);
+    const label = String(existing.children.length + 1);
+    void commit([
+      { op: 'insert', node: { id: fnId, type: 'footnote', children: [] }, parent: existing.id, index: existing.children.length },
+      { op: 'insert', node: { id: pId, type: 'paragraph', inline: [] }, parent: fnId, index: 0 },
+    ]);
+    insertRef(fnId, label);
+    state.editingFootnote = { footnotesId: existing.id, noteId: fnId };
+    return;
+  }
   const notes = ([...((existing?.notes as FootnoteItem[] | undefined) ?? [])] as FootnoteItem[]);
   const noteId = `fn-${Math.random().toString(36).slice(2, 8)}`;
   const label = String(notes.length + 1);
@@ -1390,6 +1445,83 @@ export function updateFootnote(footnotesId: string, noteId: string, inline: Span
   void setFields(footnotesId, { notes });
 }
 
+export function openFootnoteModal(footnotesId: string, noteId: string) {
+  state.editingFootnote = { footnotesId, noteId };
+  select(footnotesId);
+}
+
+export function closeFootnoteModal() {
+  state.editingFootnote = null;
+}
+
+// Converts legacy inline `notes[]` items on a footnotes block into real `footnote` child containers while preserving note IDs and order.
+export function promoteFootnotesToRich(footnotesId: string, openNoteId?: string) {
+  const graph = state.graph;
+  const node = graph?.nodes[footnotesId];
+  if (!graph || !node) return;
+  const legacy = (node.notes as FootnoteItem[] | undefined) ?? [];
+  if (!legacy.length) return;
+  const baseIndex = node.children?.length ?? 0;
+  const ops: Op[] = [{ op: 'setFields', node: footnotesId, fields: { notes: null } }];
+  const taken = new Set<string>();
+  legacy.forEach((item, offset) => {
+    const fnId = item.id;
+    const pId = newNodeId(graph, 'paragraph', plainText(item.inline), taken);
+    ops.push({ op: 'insert', node: { id: fnId, type: 'footnote', children: [] }, parent: footnotesId, index: baseIndex + offset });
+    ops.push({ op: 'insert', node: { id: pId, type: 'paragraph', inline: item.inline ?? [] }, parent: fnId, index: 0 });
+  });
+  void commit(ops);
+  if (openNoteId) state.editingFootnote = { footnotesId, noteId: openNoteId };
+}
+
+export function addRichFootnote(footnotesId: string, openModal = true) {
+  const graph = state.graph;
+  const node = graph?.nodes[footnotesId];
+  if (!graph || !node) return;
+  const legacy = (node.notes as FootnoteItem[] | undefined) ?? [];
+  if (legacy.length) promoteFootnotesToRich(footnotesId);
+  const live = state.graph;
+  const liveNode = live?.nodes[footnotesId];
+  if (!live || !liveNode) return;
+  const taken = new Set<string>();
+  const fnId = newNodeId(live, 'footnote', 'fn', taken);
+  const pId = newNodeId(live, 'paragraph', '', taken);
+  const index = liveNode.children?.length ?? 0;
+  void commit([
+    { op: 'insert', node: { id: fnId, type: 'footnote', children: [] }, parent: footnotesId, index },
+    { op: 'insert', node: { id: pId, type: 'paragraph', inline: [] }, parent: fnId, index: 0 },
+  ]);
+  if (openModal) state.editingFootnote = { footnotesId, noteId: fnId };
+  focusBlock({ id: pId, pos: 'start' });
+}
+
+export function addBlockToContainer(containerId: string, kind: 'paragraph' | 'image' | 'code' | 'list') {
+  const graph = state.graph;
+  const container = graph?.nodes[containerId];
+  if (!graph || !container) return;
+  const index = container.children?.length ?? 0;
+  const taken = new Set<string>();
+  if (kind === 'list') {
+    const listId = newNodeId(graph, 'list', '', taken);
+    const itemId = newNodeId(graph, 'listItem', '', taken);
+    void commit([
+      { op: 'insert', node: { id: listId, type: 'list', ordered: false, children: [] }, parent: containerId, index },
+      { op: 'insert', node: { id: itemId, type: 'listItem', inline: [] }, parent: listId, index: 0 },
+    ]);
+    focusBlock({ id: itemId, pos: 'start' });
+    return;
+  }
+  const id = newNodeId(graph, kind, '', taken);
+  const fresh: GraphNode =
+    kind === 'image'
+      ? { id, type: 'image' }
+      : kind === 'code'
+        ? { id, type: 'code', text: '' }
+        : { id, type: 'paragraph', inline: [] };
+  void commit([{ op: 'insert', node: fresh, parent: containerId, index }]);
+  focusBlock({ id, pos: 'start' });
+}
+
 export function removeFootnote(footnotesId: string, noteId: string) {
   const graph = state.graph;
   const node = graph?.nodes[footnotesId];
@@ -1410,9 +1542,55 @@ export function removeFootnote(footnotesId: string, noteId: string) {
       }
     }
   }
-  const notes = ((node.notes as FootnoteItem[] | undefined) ?? []).filter((n) => n.id !== noteId);
-  ops.push({ op: 'setFields', node: footnotesId, fields: { notes } });
+  if (live.nodes[noteId]?.type === 'footnote') {
+    dropPendingInside(live, [noteId]);
+    ops.push({ op: 'delete', node: noteId });
+  } else {
+    const notes = ((node.notes as FootnoteItem[] | undefined) ?? []).filter((n) => n.id !== noteId);
+    ops.push({ op: 'setFields', node: footnotesId, fields: { notes } });
+  }
+  if (state.editingFootnote?.noteId === noteId) state.editingFootnote = null;
   void commit(ops);
+}
+
+export function selectAllTextInBlock(id: string) {
+  const view = getEditorView(id);
+  if (!view) return;
+  const prefixLen = typoraKey.getState(view.state)?.headingPrefixLen ?? 0;
+  const from = Math.min(prefixLen, view.state.doc.content.size);
+  view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, from, view.state.doc.content.size)));
+  view.focus();
+}
+
+export function exitTextToBlock(id: string) {
+  const view = getEditorView(id);
+  if (view) view.dom.blur();
+  select(id);
+}
+
+export async function copyCurrentToClipboard() {
+  const graph = state.graph;
+  if (!graph) return;
+  const live = withPendingText(graph);
+  if (state.textSelectionScope) {
+    const text = plainText(currentSpans(state.textSelectionScope.id));
+    await navigator.clipboard?.writeText(text);
+    note('Copied block text');
+    return;
+  }
+  if (state.textRange) {
+    const fragment = crossBlockFragmentOf(live, state.textRange);
+    if (fragment) {
+      await navigator.clipboard?.writeText(toMarkdown(fragment));
+      note('Copied text across blocks');
+    }
+    return;
+  }
+  const blocks = selectedBlocks();
+  if (!blocks.length) return;
+  const fragment = fragmentOf(live, blocks);
+  await navigator.clipboard?.writeText(toMarkdown(fragment));
+  note(`Copied ${blocks.length === 1 ? 'a block' : `${blocks.length} blocks`}`);
 }
 
 export function setDocFields(fields: Record<string, unknown>) {

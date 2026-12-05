@@ -161,5 +161,28 @@
       <rect x="6" y="4" width="9" height="11" rx="1.5" />
       <path d="M4.5 7.5v8A1.5 1.5 0 0 0 6 17h6" />
     </template>
+    <template v-else-if="name === 'calendar'">
+      <rect x="3" y="4.5" width="14" height="12.5" rx="2" />
+      <line x1="3" y1="8.5" x2="17" y2="8.5" />
+      <line x1="7" y1="2.5" x2="7" y2="5.5" />
+      <line x1="13" y1="2.5" x2="13" y2="5.5" />
+    </template>
+    <template v-else-if="name === 'chevron-left'">
+      <polyline points="12.5 5 7.5 10 12.5 15" />
+    </template>
+    <template v-else-if="name === 'chevron-right'">
+      <polyline points="7.5 5 12.5 10 7.5 15" />
+    </template>
+    <template v-else-if="name === 'layout-rows'">
+      <rect x="3.5" y="3.5" width="13" height="5.5" rx="1.2" />
+      <rect x="3.5" y="11" width="13" height="5.5" rx="1.2" />
+    </template>
+    <template v-else-if="name === 'layout-cols'">
+      <rect x="3.5" y="3.5" width="5.5" height="13" rx="1.2" />
+      <rect x="11" y="3.5" width="5.5" height="13" rx="1.2" />
+    </template>
+    <template v-else-if="name === 'edit'">
+      <path d="M13 4l3 3-8.5 8.5H4.5v-3Z" />
+    </template>
   </svg>
 </template>

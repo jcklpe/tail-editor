@@ -159,6 +159,21 @@ fn unknown_top_level_fields_survive_a_save() {
 }
 
 #[test]
+fn rich_footnote_children_validate_and_satisfy_refs() {
+    let graph = uscis();
+    let last_index = graph.doc.children.len();
+    let ops: Vec<Op> = serde_json::from_value(json!([
+        { "op": "insert", "node": { "id": "footnotes-1", "type": "footnotes", "children": [] }, "parent": null, "index": last_index },
+        { "op": "insert", "node": { "id": "fn-rich", "type": "footnote", "children": [] }, "parent": "footnotes-1", "index": 0 },
+        { "op": "insert", "node": { "id": "p-fn-body", "type": "paragraph", "inline": [{ "text": "Expanded note." }] }, "parent": "fn-rich", "index": 0 },
+        { "op": "setInline", "node": "heading-starting-small", "inline": [{ "text": "Intro" }, { "type": "footnoteRef", "note": "fn-rich", "label": "1" }] },
+    ]))
+    .unwrap();
+    let next = apply(&graph, &ops).unwrap();
+    assert!(validate(&next).is_empty());
+}
+
+#[test]
 fn rename_moves_the_file_and_updates_slug_and_id() {
     let dir = std::env::temp_dir().join(format!("tailless-rename-{}", std::process::id()));
     fs::create_dir_all(&dir).unwrap();

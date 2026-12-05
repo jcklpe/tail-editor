@@ -1,27 +1,30 @@
 <script setup lang="ts">
   // One block in the canvas: the wrapper owns selection, dragging and alignment; the inside depends on the node type.
   import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-  import type { GraphNode, Span } from '../graph';
+  import { plainText, siblingsOf, type GraphNode, type Span } from '../graph';
   import {
     addChildParagraph,
     addColumn,
-    addFootnote,
     addGalleryImage,
     addGalleryVideo,
+    addRichFootnote,
     convertBlock,
     deleteBlock,
     embedPreviewUrl,
     focusNeighbour,
+    getGroupVisualLayout,
     isBlockInCrossRange,
     mediaSrc,
     moveBy,
     moveNextTo,
+    openFootnoteModal,
     openInsertPickerAfter,
     removeFootnote,
     removeGalleryItem,
     select,
     setEmbedUrl,
     setFields,
+    setGroupVisualLayout,
     setImageSource,
     setMediaTextSource,
     setStyle,
@@ -78,34 +81,110 @@
     return cols;
   });
   const galleryCropped = computed(() => galleryLayout.value === 'grid' && style.value.isCropped !== false && style.value.imageCrop !== false);
-  const isSolution = computed(() => node.value?.type === 'group' && String(style.value.className ?? '').split(/\s+/).includes('solution'));
+  const groupRole = computed(() => {
+    const explicit = typeof style.value.role === 'string' ? style.value.role.trim() : '';
+    if (explicit) return explicit;
+    const classes = String(style.value.className ?? '').split(/\s+/).filter(Boolean);
+    return classes[0] ?? '';
+  });
+  const groupVisualLayout = computed(() => (node.value?.type === 'group' ? getGroupVisualLayout(props.id) : 'vertical'));
+  const siblingMeta = computed(() => {
+    const graph = state.graph;
+    if (!graph || !node.value) return { index: 0, count: 1 };
+    const { list } = siblingsOf(graph, props.id);
+    return { index: list.indexOf(props.id), count: list.length };
+  });
   const embedIframe = computed(() => (typeof node.value?.url === 'string' ? embedPreviewUrl(node.value.url) : null));
   const notes = computed(() => (node.value?.notes as FootnoteItem[] | undefined) ?? []);
+  const richFootnoteIds = computed(() => (node.value?.type === 'footnotes' ? children.value : []));
 
-  const dropAt = ref<'' | 'before' | 'after'>('');
+  function richFootnoteSummary(fnId: string): string {
+    const fn = state.graph?.nodes[fnId];
+    if (!fn?.children?.length) return '(Empty note)';
+    for (const childId of fn.children) {
+      const child = state.graph?.nodes[childId];
+      if (!child) continue;
+      if (child.inline) {
+        const text = plainText(child.inline as Span[]).trim();
+        if (text) return text;
+      }
+      if (child.type === 'image') return '[Image]';
+      if (child.type === 'code') return `[Code${child.language ? ` · ${child.language}` : ''}]`;
+    }
+    return `${fn.children.length} block${fn.children.length === 1 ? '' : 's'}`;
+  }
+
   const imageUpload = ref<HTMLInputElement | null>(null);
   const videoUpload = ref<HTMLInputElement | null>(null);
   const mediaTextUpload = ref<HTMLInputElement | null>(null);
   const galleryUpload = ref<HTMLInputElement | null>(null);
   const codeEl = ref<HTMLTextAreaElement | null>(null);
   let codeTimer: number | undefined;
-  let draggedHandle = false;
+  let cleanupHandleDrag: (() => void) | null = null;
 
-  function onDragStart(event: DragEvent) {
-    draggedHandle = true;
-    event.dataTransfer?.setData('application/x-tailless-node', props.id);
-    if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+  function openHandleMenu(handleEl: HTMLElement) {
     select(props.id);
+    const box = handleEl.getBoundingClientRect();
+    state.blockMenu = { id: props.id, x: box.left, y: box.bottom + 4 };
   }
 
-  function onHandleClick(event: MouseEvent) {
-    if (draggedHandle) {
-      draggedHandle = false;
-      return;
+  function resolveDropTarget(clientX: number, clientY: number): { id: string; after: boolean } | null {
+    const canvasEl = document.querySelector<HTMLElement>('.canvas');
+    if (canvasEl) {
+      const cr = canvasEl.getBoundingClientRect();
+      if (clientY < cr.top + 36) canvasEl.scrollBy(0, -16);
+      else if (clientY > cr.bottom - 36) canvasEl.scrollBy(0, 16);
     }
+    const selfEl = document.querySelector<HTMLElement>(`.document [data-node="${props.id}"]`);
+    const docRect = document.querySelector<HTMLElement>('.document')?.getBoundingClientRect();
+    const clampedX = docRect ? Math.max(docRect.left + 24, Math.min(docRect.right - 24, clientX)) : clientX;
+    for (const x of [clientX, clampedX]) {
+      for (const el of document.elementsFromPoint(x, clientY)) {
+        const candidate = el.closest<HTMLElement>('.block[data-node]');
+        if (!candidate) continue;
+        const targetId = candidate.dataset.node;
+        if (!targetId || targetId === props.id || selfEl?.contains(candidate)) continue;
+        const box = candidate.getBoundingClientRect();
+        return { id: targetId, after: clientY >= box.top + box.height / 2 };
+      }
+    }
+    return null;
+  }
+
+  function onHandlePointerDown(event: PointerEvent) {
+    if (event.button !== 0) return;
+    const handleEl = event.currentTarget as HTMLElement;
+    const startX = event.clientX;
+    const startY = event.clientY;
+    let moved = false;
     select(props.id);
-    const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    state.blockMenu = { id: props.id, x: box.left, y: box.bottom + 4 };
+
+    const onMove = (moveEvent: PointerEvent) => {
+      if (!moved && Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) < 5) return;
+      moved = true;
+      state.draggingId = props.id;
+      document.body.classList.add('is-dragging-block');
+      state.dropTarget = resolveDropTarget(moveEvent.clientX, moveEvent.clientY);
+    };
+
+    const finish = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', finish);
+      cleanupHandleDrag = null;
+      document.body.classList.remove('is-dragging-block');
+      const drop = state.dropTarget;
+      state.draggingId = null;
+      state.dropTarget = null;
+      if (moved && drop) void moveNextTo(props.id, drop.id, drop.after);
+      else if (!moved) openHandleMenu(handleEl);
+    };
+
+    const onUp = () => finish();
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', finish);
+    cleanupHandleDrag = finish;
   }
 
   function onInsertClick(event: MouseEvent) {
@@ -113,24 +192,19 @@
     openInsertPickerAfter(props.id, box.left, box.bottom);
   }
 
-  function onDragOver(event: DragEvent) {
-    if (!event.dataTransfer?.types.includes('application/x-tailless-node')) return;
+  function onFileDragOver(event: DragEvent) {
+    if (![...(event.dataTransfer?.types ?? [])].includes('Files')) return;
     const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    dropAt.value = event.clientY < box.top + box.height / 2 ? 'before' : 'after';
+    state.dropTarget = { id: props.id, after: event.clientY >= box.top + box.height / 2 };
   }
 
-  function onDrop(event: DragEvent) {
+  function onFileDrop(event: DragEvent) {
     const file = [...(event.dataTransfer?.files ?? [])].find((f) => f.type.startsWith('image/') || f.type.startsWith('video/'));
+    state.dropTarget = null;
     if (file && node.value) {
-      dropAt.value = '';
       if (node.value.type === 'gallery' || node.value.type === 'megaGallery') void uploadMediaFile(file, { kind: 'gallery', id: props.id });
       else if (node.value.type === 'image' || node.value.type === 'video' || node.value.type === 'mediaText') void uploadMediaFile(file, { kind: 'node', id: props.id });
-      return;
     }
-    const dragged = event.dataTransfer?.getData('application/x-tailless-node');
-    const after = dropAt.value === 'after';
-    dropAt.value = '';
-    if (dragged) void moveNextTo(dragged, props.id, after);
   }
 
   function onCodeChange(event: Event) {
@@ -174,6 +248,7 @@
   onBeforeUnmount(() => {
     window.clearTimeout(codeTimer);
     window.clearTimeout(gutterTimer);
+    cleanupHandleDrag?.();
   });
 
   function onGutterHover() {
@@ -245,8 +320,9 @@
         'is-gutter-hovered': state.hoveredGutter === id && !isGalleryChild,
         'in-range': state.range.includes(id),
         'in-cross-range': isBlockInCrossRange(id),
-        'drop-before': dropAt === 'before',
-        'drop-after': dropAt === 'after',
+        'is-dragging': state.draggingId === id,
+        'drop-before': state.dropTarget?.id === id && !state.dropTarget.after,
+        'drop-after': state.dropTarget?.id === id && state.dropTarget.after,
       },
     ]"
     :style="isFloat && !isGalleryChild && imageWidth ? { width: imageWidth } : undefined"
@@ -254,9 +330,9 @@
     @click.stop="select(id)"
     @mouseover.stop="onBlockHover"
     @mouseleave.stop="onBlockLeave"
-    @dragover.stop.prevent="onDragOver"
-    @dragleave.stop="dropAt = ''"
-    @drop.stop.prevent="onDrop"
+    @dragover.stop.prevent="onFileDragOver"
+    @dragleave.stop="state.dropTarget?.id === id && (state.dropTarget = null)"
+    @drop.stop.prevent="onFileDrop"
   >
     <span
       v-if="!isGalleryChild"
@@ -264,11 +340,12 @@
       @mouseenter.stop="onGutterHover"
       @mouseleave.stop="onGutterLeave"
     >
-      <button class="insert-btn icon-btn" type="button" title="Insert block below" @click.stop="onInsertClick">
+      <button class="insert-btn icon-btn" type="button" title="Insert block below" @mousedown.stop @click.stop="onInsertClick">
         <Icon name="plus" :size="15" />
       </button>
       <span
         class="gutter-handle-stack"
+        :class="{ 'is-open': state.hoveredGutter === id }"
         @mouseenter.stop="onGutterHover"
         @mouseleave.stop="onGutterLeave"
       >
@@ -277,25 +354,27 @@
           class="gutter-move-btn gutter-move-up"
           type="button"
           title="Move block up"
+          :disabled="siblingMeta.index <= 0"
           @mouseenter.stop="onGutterHover"
+          @mousedown.stop.prevent
           @click.stop="moveBy(id, -1)"
-        ><Icon name="arrow-up" :size="15" /></button>
-        <span
+        ><Icon name="arrow-up" :size="14" /></button>
+        <button
+          type="button"
           class="handle"
-          draggable="true"
           title="Drag to move; click for block menu"
-          @dragstart.stop="onDragStart"
-          @dragend="draggedHandle = false"
-          @click.stop="onHandleClick"
-        ><Icon name="grip" :size="18" /></span>
+          @pointerdown.stop.prevent="onHandlePointerDown"
+        ><Icon name="grip" :size="17" /></button>
         <button
           v-if="state.hoveredGutter === id"
           class="gutter-move-btn gutter-move-down"
           type="button"
           title="Move block down"
+          :disabled="siblingMeta.index >= siblingMeta.count - 1"
           @mouseenter.stop="onGutterHover"
+          @mousedown.stop.prevent
           @click.stop="moveBy(id, 1)"
-        ><Icon name="arrow-down" :size="15" /></button>
+        ><Icon name="arrow-down" :size="14" /></button>
       </span>
     </span>
 
@@ -456,11 +535,33 @@
     </blockquote>
 
     <template v-else-if="node.type === 'group' || node.type === 'column'">
-      <button v-if="node.type === 'column'" type="button" class="entry-label" @click.stop="select(id)">Column</button>
-      <span v-if="isSolution" class="field-label">Solution</span>
-      <BlockItem v-for="child in children" :id="child" :key="child" />
+      <div v-if="node.type === 'column'" class="container-header">
+        <button type="button" class="entry-label btn-mini btn-ghost" @click.stop="select(id)">Column</button>
+      </div>
+      <div v-else-if="groupRole || groupVisualLayout === 'horizontal' || state.selected === id || state.hoveredBlock === id" class="container-header">
+        <button type="button" class="entry-label btn-mini btn-ghost" @click.stop="select(id)">
+          <Icon name="group" :size="12" />Group{{ groupRole ? ` · ${groupRole}` : '' }}
+        </button>
+        <button
+          type="button"
+          class="btn-mini btn-ghost"
+          title="Toggle editor-only horizontal/vertical preview (not saved to JSON)"
+          @click.stop="setGroupVisualLayout(id, groupVisualLayout === 'horizontal' ? 'vertical' : 'horizontal')"
+        >
+          <Icon :name="groupVisualLayout === 'horizontal' ? 'layout-rows' : 'layout-cols'" :size="12" />
+          {{ groupVisualLayout === 'horizontal' ? 'Preview: Side-by-side' : 'Preview: Stacked' }}
+        </button>
+      </div>
+      <div :class="node.type === 'group' ? ['group-body', { 'is-horizontal': groupVisualLayout === 'horizontal' }] : 'column-body'">
+        <BlockItem v-for="child in children" :id="child" :key="child" />
+      </div>
       <button v-if="!children.length || state.selected === id" class="inline-add btn-with-icon" type="button" @click.stop="addChildParagraph(id)"><Icon name="paragraph" />Paragraph</button>
     </template>
+
+    <div v-else-if="node.type === 'footnote'" class="footnote-container">
+      <BlockItem v-for="child in children" :id="child" :key="child" />
+      <button v-if="!children.length || state.selected === id" class="inline-add btn-with-icon" type="button" @click.stop="addChildParagraph(id)"><Icon name="paragraph" />Paragraph</button>
+    </div>
 
     <div v-else-if="node.type === 'code'" class="code-wrap">
       <span v-if="node.language" class="code-lang">{{ node.language }}</span>
@@ -505,21 +606,33 @@
 
     <div v-else-if="node.type === 'footnotes'" class="footnotes-block">
       <ol class="footnotes">
-        <li v-for="note in notes" :key="note.id" :data-note-id="note.id" class="footnote-row">
-          <SpanField :node-id="id" field="notes" :value="note.inline" placeholder="Write footnote text…" @save="updateFootnote(id, note.id, $event)" />
-          <button class="footnote-del" type="button" title="Delete footnote" @click.stop="removeFootnote(id, note.id)"><Icon name="trash" :size="14" /></button>
-        </li>
+        <template v-if="richFootnoteIds.length">
+          <li v-for="fnId in richFootnoteIds" :key="fnId" :data-note-id="fnId" class="footnote-row">
+            <button type="button" class="footnote-rich-summary btn-ghost" @click.stop="openFootnoteModal(id, fnId)">
+              {{ richFootnoteSummary(fnId) }}
+            </button>
+            <button class="btn-mini btn-ghost" type="button" title="Edit margin note" @click.stop="openFootnoteModal(id, fnId)"><Icon name="edit" :size="13" />Edit</button>
+            <button class="footnote-del btn-mini btn-ghost danger" type="button" title="Delete footnote" @click.stop="removeFootnote(id, fnId)"><Icon name="trash" :size="13" /></button>
+          </li>
+        </template>
+        <template v-else>
+          <li v-for="note in notes" :key="note.id" :data-note-id="note.id" class="footnote-row">
+            <SpanField :node-id="id" field="notes" :value="note.inline" placeholder="Write footnote text…" @save="updateFootnote(id, note.id, $event)" />
+            <button class="btn-mini btn-ghost" type="button" title="Open rich margin-note editor" @click.stop="openFootnoteModal(id, note.id)"><Icon name="edit" :size="13" />Edit</button>
+            <button class="footnote-del btn-mini btn-ghost danger" type="button" title="Delete footnote" @click.stop="removeFootnote(id, note.id)"><Icon name="trash" :size="13" /></button>
+          </li>
+        </template>
       </ol>
-      <button v-if="state.selected === id || !notes.length" class="inline-add btn-with-icon" type="button" @click.stop="addFootnote(id)"><Icon name="plus" />Add footnote</button>
+      <button v-if="state.selected === id || (!notes.length && !richFootnoteIds.length)" class="inline-add btn-with-icon" type="button" @click.stop="addRichFootnote(id)"><Icon name="plus" />Add footnote</button>
     </div>
 
     <div v-else class="preview">{{ node.type }}</div>
     <button
       v-if="state.hoveredBlock === id && !isGalleryChild"
-      class="block-delete btn-with-icon"
+      class="block-delete btn-with-icon btn-ghost btn-mini"
       type="button"
       title="Delete block"
       @click.stop="deleteBlock(id)"
-    ><Icon name="trash" :size="14" />Delete</button>
+    ><Icon name="trash" :size="13" />Delete</button>
   </component>
 </template>

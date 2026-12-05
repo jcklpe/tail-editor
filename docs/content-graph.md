@@ -38,7 +38,8 @@ Every node has `id` and `type`. Presentation lives in an optional `style` object
 | `embed` | `url`, optional `provider`, `kind` | none |
 | `video` | `asset` | none |
 | `separator` | none | none |
-| `footnotes` | `notes`: list of `{ id, inline }` | none |
+| `footnotes` | optional `notes`: list of `{ id, inline }` (legacy compact form) | `footnote` |
+| `footnote` | none (optional `notes` entry migrated on expansion) | blocks |
 | `raw` | `blockName`, `attrs`, `html` (import fallback only) | none |
 
 Image alignment is `style.align` (`left`, `right`, `center`, `wide`, `full`); renderers float `left` and `right` images so that the following blocks wrap around them.

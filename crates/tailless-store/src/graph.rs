@@ -73,6 +73,7 @@ pub const NODE_TYPES: &[&str] = &[
     "video",
     "separator",
     "footnotes",
+    "footnote",
     "raw",
 ];
 
@@ -86,7 +87,6 @@ pub const LEAF_TYPES: &[&str] = &[
     "embed",
     "video",
     "separator",
-    "footnotes",
     "raw",
 ];
 

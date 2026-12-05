@@ -6,10 +6,13 @@
   import {
     appendParagraphAtEnd,
     collapseTextSelection,
+    copyCurrentToClipboard,
     copySelection,
     deleteDoc,
     deleteSelection,
+    duplicateBlocks,
     duplicateDoc,
+    exitTextToBlock,
     extendSelection,
     extendTextSelection,
     focusBlock,
@@ -28,6 +31,7 @@
     restoreSession,
     select,
     selectAllBlocks,
+    selectAllTextInBlock,
     selectedBlocks,
     selectionAnchor,
     selectRange,
@@ -43,6 +47,7 @@
   import BlockMenu from './components/BlockMenu.vue';
   import DocumentTitle from './components/DocumentTitle.vue';
   import FindBar from './components/FindBar.vue';
+  import FootnoteModal from './components/FootnoteModal.vue';
   import FormatToolbar from './components/FormatToolbar.vue';
   import Icon from './components/Icon.vue';
   import Inspector from './components/Inspector.vue';
@@ -84,33 +89,82 @@
   const leftWidth = ref(loadNum('tailless.leftWidth', 280, 220, 440));
   const rightWidth = ref(loadNum('tailless.rightWidth', 320, 280, 500));
 
-  const selectionScopeHint = computed(() => {
+  interface ScopeCommand {
+    label: string;
+    title: string;
+    action: () => void;
+  }
+
+  const selectionScope = computed<{ label: string; commands: ScopeCommand[] } | null>(() => {
     const graph = state.graph;
-    if (!graph) return '';
+    if (!graph) return null;
     if (state.textSelectionScope) {
+      const id = state.textSelectionScope.id;
       return state.textSelectionScope.allSelected
-        ? 'Block text selected · ⌘A Select entire block · ⌘C Copy text'
-        : 'Inside block text · ⌘A Select block text · Esc Select block';
+        ? {
+            label: 'Block text selected',
+            commands: [
+              { label: '⌘A Select entire block', title: 'Select entire block wrapper', action: () => exitTextToBlock(id) },
+              { label: '⌘C Copy text', title: 'Copy block text', action: () => void copyCurrentToClipboard() },
+            ],
+          }
+        : {
+            label: 'Inside block text',
+            commands: [
+              { label: '⌘A Select block text', title: 'Select all text inside this block', action: () => selectAllTextInBlock(id) },
+              { label: 'Esc Select block', title: 'Exit text editing and select entire block', action: () => exitTextToBlock(id) },
+            ],
+          };
     }
-    if (state.textRange) return 'Cross-block text selected · ⌘C Copy · Del Remove';
+    if (state.textRange) {
+      return {
+        label: 'Cross-block text selected',
+        commands: [
+          { label: '⌘C Copy', title: 'Copy selected text across blocks', action: () => void copyCurrentToClipboard() },
+          { label: 'Del Remove', title: 'Delete selected text across blocks', action: () => replaceTextSelection([]) },
+          { label: '⌘A All blocks', title: 'Select all blocks in document', action: () => selectAllBlocks() },
+        ],
+      };
+    }
     if (state.range.length) {
-      return `${state.range.length} blocks selected · ⌘C/⌘V Duplicate · Del Remove`;
+      return {
+        label: `${state.range.length} blocks selected`,
+        commands: [
+          { label: 'Duplicate', title: 'Duplicate selected blocks', action: () => duplicateBlocks() },
+          { label: '⌘C Copy', title: 'Copy selected blocks', action: () => void copyCurrentToClipboard() },
+          { label: 'Del Remove', title: 'Delete selected blocks', action: () => deleteSelection() },
+          { label: 'Esc Clear', title: 'Clear selection', action: () => select(null) },
+        ],
+      };
     }
     if (state.selected) {
-      const node = graph.nodes[state.selected];
+      const selectedId = state.selected;
+      const node = graph.nodes[selectedId];
       const parent = node?.parent ? graph.nodes[node.parent] : undefined;
-      if (parent?.type === 'gallery' || parent?.type === 'megaGallery') {
-        return 'Gallery item selected · ⌘A Select entire gallery · ⌘C Copy item';
-      }
       if (parent) {
-        return `Nested ${node?.type} selected · ⌘A Select parent ${parent.type} · ⌘C Copy`;
+        const parentLabel = parent.type === 'gallery' || parent.type === 'megaGallery' ? 'gallery' : parent.type;
+        return {
+          label: parent.type === 'gallery' || parent.type === 'megaGallery' ? 'Gallery item selected' : `Nested ${node?.type} selected`,
+          commands: [
+            { label: `⌘A Select entire ${parentLabel}`, title: `Select parent ${parentLabel}`, action: () => select(parent.id) },
+            { label: 'Duplicate', title: 'Duplicate selected item', action: () => duplicateBlocks([selectedId]) },
+            { label: '⌘C Copy', title: 'Copy selected item', action: () => void copyCurrentToClipboard() },
+          ],
+        };
       }
-      if (node?.type === 'gallery' || node?.type === 'megaGallery') {
-        return 'Entire gallery selected · ⌘C/⌘V Duplicate · ⌘A All blocks';
-      }
-      return 'Entire block selected · ⌘C/⌘V Duplicate · ⌘A All blocks';
+      return {
+        label: node?.type === 'gallery' || node?.type === 'megaGallery' ? 'Entire gallery selected' : 'Entire block selected',
+        commands: [
+          { label: 'Duplicate', title: 'Duplicate selected block', action: () => duplicateBlocks([selectedId]) },
+          { label: '⌘C Copy', title: 'Copy selected block', action: () => void copyCurrentToClipboard() },
+          { label: '⌘A All blocks', title: 'Select all blocks in document', action: () => selectAllBlocks() },
+        ],
+      };
     }
-    return 'Click a block + ⌘A / ⌘C / ⌘V to duplicate';
+    return {
+      label: 'No block selected',
+      commands: [{ label: '⌘A All blocks', title: 'Select all blocks in document', action: () => selectAllBlocks() }],
+    };
   });
 
   function setLeftOpen(open: boolean) {
@@ -355,7 +409,7 @@
   function onMouseDown(event: MouseEvent) {
     const target = event.target as Element;
     if (state.blockMenu && !target.closest('.block-menu, .handle')) state.blockMenu = null;
-    if (event.button !== 0 || target.closest('.handle, .insert-btn, .gutter-move-btn, .block-delete, .block-menu, .format-toolbar, .sidebar-resizer, .sidebar-reveal, .sidebar-hide-btn, .bottom-composer, input, textarea, select, button')) return;
+    if (event.button !== 0 || target.closest('.handle, .insert-btn, .gutter-move-btn, .block-delete, .block-menu, .format-toolbar, .sidebar-resizer, .sidebar-reveal, .sidebar-hide-btn, .bottom-composer, .modal-backdrop, .date-popover, .container-header, input, textarea, select, button')) return;
     const textId = textBlockAt(target);
     const id = blockAt(target);
     const cursor = getLastCursor();
@@ -459,7 +513,11 @@
     <div v-if="leftOpen" class="documents-shell">
       <nav class="documents">
         <div class="sidebar-top">
-          <button class="folder btn-with-icon" :title="state.dir" @click="pickFolder">
+          <button
+            class="folder btn-with-icon"
+            :title="state.dir ? `Open content folder (current: ${state.dir})` : 'Open a folder of content graphs'"
+            @click="pickFolder"
+          >
             <Icon name="folder" />
             <span>{{ state.dir ? state.dir.split('/').slice(-2).join('/') : 'Open folder…' }}</span>
           </button>
@@ -552,14 +610,28 @@
     <BlockMenu />
     <SlashMenu />
     <LinkEditor />
+    <FootnoteModal />
 
     <textarea ref="catcher" class="clipboard-catcher" aria-hidden="true" tabindex="-1" />
 
     <footer class="status">
       <span>{{ state.saving ? 'Saving…' : state.revision ? `Saved · ${state.revision}` : '' }}</span>
       <span v-if="state.graph" class="status-note">{{ wordCount }} words</span>
-      <button v-if="state.graph" class="status-btn btn-with-icon" type="button" @click="state.findOpen = !state.findOpen"><Icon name="search" :size="14" />Find (⌘F)</button>
-      <span v-if="state.graph && selectionScopeHint" class="status-scope">{{ selectionScopeHint }}</span>
+      <button v-if="state.graph" class="status-btn btn-mini btn-with-icon" type="button" @click="state.findOpen = !state.findOpen"><Icon name="search" :size="13" />Find (⌘F)</button>
+      <div v-if="state.graph && selectionScope" class="status-scope-group">
+        <span class="status-scope-label">{{ selectionScope.label }}</span>
+        <button
+          v-for="cmd in selectionScope.commands"
+          :key="cmd.label"
+          type="button"
+          class="status-btn btn-mini"
+          :title="cmd.title"
+          @mousedown.prevent
+          @click="cmd.action()"
+        >
+          {{ cmd.label }}
+        </button>
+      </div>
       <span v-if="state.status" class="status-note">{{ state.status }}</span>
       <span v-if="state.error" class="status-error">{{ state.error }}</span>
     </footer>

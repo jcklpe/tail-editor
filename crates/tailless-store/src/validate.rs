@@ -128,10 +128,13 @@ fn check_spans(at: &str, value: &Value, graph: &Graph, check_notes: bool, note_i
         match span.get("type").and_then(Value::as_str) {
             Some("footnoteRef") => {
                 let note = span.get("note").and_then(Value::as_str);
-                if note.is_none() || span.get("label").and_then(Value::as_str).is_none() {
-                    errors.push(format!("{at}: footnoteRef needs note and label"));
-                } else if check_notes && !note_ids.contains(note.unwrap()) {
-                    errors.push(format!("{at}: footnote {:?} does not exist", note.unwrap()));
+                let label = span.get("label").and_then(Value::as_str);
+                match (note, label) {
+                    (Some(note), Some(_)) if check_notes && !note_ids.contains(note) => {
+                        errors.push(format!("{at}: footnote {note:?} does not exist"));
+                    }
+                    (Some(_), Some(_)) => {}
+                    _ => errors.push(format!("{at}: footnoteRef needs note and label")),
                 }
             }
             Some("inlineImage") => match span.get("asset").and_then(Value::as_str) {

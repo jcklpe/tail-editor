@@ -22,15 +22,14 @@ The format and the sample content come from my-website's WordPress-to-graph tria
 
 ## Validation
 - `cargo test --workspace`
-- `cargo clippy --workspace -- -D warnings` (clippy not installed on the development machine yet)
+- `cargo clippy --workspace -- -D warnings`
 - `npm --prefix app run check`
 - Browser check: `VITE_TAILLESS_CONTENT_DIR=<copy of fixtures> npm --prefix app run dev`, then open http://127.0.0.1:1420.
 
 ## Current State Overview
-Everything planned for the slice is implemented and committed. The browser dev build was checked by driving it against a copy of the fixtures: edits save through `tailless-store` and a CLI edit appears in the open document. The desktop app builds and opens its window, but its contents could not be captured from the agent's environment, so the Tauri commands and watcher are waiting on human QA. Clippy has not been run.
+Everything planned for the slice is implemented and committed. The browser dev build was checked by driving it against a copy of the fixtures: edits save through `tailless-store` and a CLI edit appears in the open document. The desktop app builds and opens its window, but its contents could not be captured from the agent's environment, so the Tauri commands and watcher are waiting on human QA.
 
 ## To Do
-- [ ] Install clippy and run `cargo clippy --workspace -- -D warnings`; fix findings.
 - [ ] Check the goal "the website's preview updates when the editor saves": point the editor at my-website's trial folder and watch `/dev/content-graph`. Not attempted; those trial files are not committed in my-website yet.
 - [ ] Text selection across blocks (select, delete or copy across paragraphs). Each block is its own editor today.
 - [ ] Insert other block types (heading, image, list) from the editor; only paragraphs can be added now.
@@ -57,3 +56,4 @@ Everything planned for the slice is implemented and committed. The browser dev b
 - Added: conflict handling retries the batch once against the latest revision instead of reloading, so an agent's edit elsewhere in the document does not discard local typing.
 - Added: wide alignment margin reduced from -6rem to -3rem to stay inside the canvas padding; status-bar notes clear after 4 seconds.
 - Added: work was committed only at the end of the slice, in five commits, rather than at each checkpoint. The store commit's message says the crate builds alone at that commit; it does not, because the workspace lists members added in the next commits.
+- Install clippy and run `cargo clippy --workspace -- -D warnings`; fix findings. 2026-12-04: one finding, in footnote-reference validation (`unwrap` after an `is_none` check), rewritten as a match. Clean on the workspace and with `--all-targets`; tests still pass.

@@ -36,7 +36,7 @@ Agent proposals adopted for this slice (revisit freely):
 - **CLI (`tailless`):** `validate`, `outline`, `show`, `apply` (operation JSON from a file or stdin) and `revision`. This is the agent interface for now; an MCP server can wrap the same library later.
 - **App (`app/`):** Vite + Vue 3 frontend, Tauri 2 backend that depends on the store crate. Tauri commands: list documents in a folder, open a document, apply operations. A file watcher emits an event when a document changes on disk so the editor can reload.
 - **Text editing:** one ProseMirror `EditorView` per text block with a schema covering the graph's marks (strong, em, code, link, sup, sub, s, underline, highlight, kbd) and its inline nodes (footnote references, inline images). Spans convert to and from ProseMirror documents losslessly for those types.
-- **Saving:** the frontend applies operations optimistically, sends them to Rust after a short debounce, and adopts the returned revision. A conflict reloads the document from disk.
+- **Saving:** text changes are sent as operations after a 400 ms debounce; structural changes send any pending text first, in one ordered queue. The editor adopts the revision each write returns. On a conflict the batch is retried once against the latest revision; a failed write reloads the document from disk.
 
 ## Open questions
 - How the editor and an agent should merge concurrent edits to the same block, beyond reloading on conflict.
@@ -44,4 +44,4 @@ Agent proposals adopted for this slice (revisit freely):
 - Where real content lives long-term: inside my-website, or its own content repo that sites read.
 
 ## Related
-- my-website's content-graph trial (`apps/frontend/assets/content-graph-trial/` and `pages/dev/content-graph.vue`) produced the format and the 25 real graphs in `fixtures/`.
+- my-website's content-graph trial (`apps/frontend/assets/content-graph-trial/` and `pages/dev/content-graph.vue` in that repository) produced the format and the 25 real graphs in `fixtures/`. Those files are not committed in my-website yet.

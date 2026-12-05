@@ -8,30 +8,52 @@ Concept: [editor-first-slice.md](editor-first-slice.md).
 ## Background
 The format and the sample content come from my-website's WordPress-to-graph trial, which matched WordPress's own output on all 196 USCIS blocks. This spike turns that format into an editable store.
 
+## Project organization
+- `crates/tailless-store`: format types, validation, operations, revisions, atomic save. Tests in `tests/store.rs`.
+- `crates/tailless-cli`: the `tailless` binary.
+- `app/src`: editor state and actions (`editor.ts`), backend bridge (`backend.ts`), spans ⇄ ProseMirror (`spans.ts`), components (`BlockItem`, `TextBlock`, `Inspector`). `app/dev-backend.ts` is the dev-only browser bridge to the CLI.
+- `app/src-tauri`: Tauri commands and the file watcher.
+- `fixtures/`: sample content; edit a copy, never the fixtures, when running the editor.
+
 ## General principles
 - Every content write goes through `tailless-store` operations. No direct file writes from the UI.
 - Verify behaviour in the running app before marking UI work done.
 - Keep node types as they are in the fixtures; add types only for real content.
 
+## Validation
+- `cargo test --workspace`
+- `cargo clippy --workspace -- -D warnings` (clippy not installed on the development machine yet)
+- `npm --prefix app run check`
+- Browser check: `VITE_TAILLESS_CONTENT_DIR=<copy of fixtures> npm --prefix app run dev`, then open http://127.0.0.1:1420.
+
 ## Current State Overview
-The first slice works end to end in the browser dev build against a copy of the fixtures: typing, split, merge, reorder, delete, alignment and class settings all save through `tailless-store`, and a CLI edit shows up in the open document. The desktop app builds and opens its window; its native commands and file watcher have not been checked by eye yet. Nothing is committed.
+Everything planned for the slice is implemented and committed. The browser dev build was checked by driving it against a copy of the fixtures: edits save through `tailless-store` and a CLI edit appears in the open document. The desktop app builds and opens its window, but its contents could not be captured from the agent's environment, so the Tauri commands and watcher are waiting on human QA. Clippy has not been run.
 
 ## To Do
-- [ ] Check the desktop app by eye: open a folder through the native picker, edit, and confirm a CLI `apply` appears live (the Tauri watcher, not the browser poll).
-- [ ] Install clippy and run `cargo clippy --workspace -- -D warnings`; fix any findings.
-- [ ] Text selection across blocks (select and delete or copy across paragraphs). Not started; each block is its own editor today.
-- [ ] Insert other block types (image, heading, list) from the editor; only paragraphs can be added now.
-- [ ] Assets: images point at the old CMS's remote URLs. Decide on local asset storage before deploy work.
+- [ ] Install clippy and run `cargo clippy --workspace -- -D warnings`; fix findings.
+- [ ] Check the goal "the website's preview updates when the editor saves": point the editor at my-website's trial folder and watch `/dev/content-graph`. Not attempted; those trial files are not committed in my-website yet.
+- [ ] Text selection across blocks (select, delete or copy across paragraphs). Each block is its own editor today.
+- [ ] Insert other block types (heading, image, list) from the editor; only paragraphs can be added now.
 
-## Ready for human visual QA
-- Run `VITE_TAILLESS_CONTENT_DIR=<copy of fixtures> npm --prefix app run desktop` and open the USCIS case study. Check typing, Enter/Backspace across blocks, ⌘⇧↑/↓, dragging, and a left-floated image wrapping the following text.
-- Check alignment wide/full on an image does not cause horizontal scroll.
+## Ready for Human QA
+- Tauri commands: list documents, open, apply operations; file watcher event. Implemented and built; not seen working. Run `VITE_TAILLESS_CONTENT_DIR=<copy of fixtures> npm --prefix app run desktop`, pick a folder with the sidebar's folder button (native dialog), open the USCIS case study, type, and confirm the file on disk changes. Then run a `tailless apply` on the same file and confirm the editor shows "Updated from disk" and the new text.
+- Desktop feel: typing, Enter/Backspace across blocks, ⌘⇧↑/↓, dragging by the ⠿ handle, and a left-floated image wrapping the next paragraph, all in the desktop window rather than the browser.
+- Alignment wide and full on an image: no horizontal scroll in the canvas.
 
 ## Done
-- 2026-12-04: Fixtures copied (25 documents) and reformatted canonically; `docs/content-graph.md` written.
-- 2026-12-04: `tailless-store` with types, validation, operations, revisions and atomic save; 5 tests pass, including every fixture round-tripping.
-- 2026-12-04: `tailless` CLI: validate, outline, show, read, revision, apply, format.
-- 2026-12-04: App scaffold (Vite + Vue + Tauri 2) in the Cargo workspace; Tauri commands for list/read/apply and a `document-changed` watcher event; a dev-only Vite endpoint uses the CLI so the browser build shares the write path.
-- 2026-12-04: Spans ⇄ ProseMirror conversion, round-trip tested over every span list in the fixtures.
-- 2026-12-04: Block canvas, per-block text editors with debounced saves, split and merge, keyboard and drag reordering, delete, inspector with ID/alignment/class/heading level/code language. Verified in the browser: saves land on disk, merge keeps text and cursor, left float wraps the next paragraph, a CLI edit appears live.
-- 2026-12-04: README with setup, run, agent CLI, validation and collaborator prompts.
+- Copy fixtures from my-website's trial into `fixtures/`. 2026-12-04: 25 documents, reformatted canonically by `tailless format`. The converter came along as `prototypes/wp-to-graph/`.
+- Write `docs/content-graph.md` (format and operations). 2026-12-04.
+- `tailless-store`: types, load/save with revisions, validation, operations, tests against every fixture. 2026-12-04: 5 tests pass; every fixture validates and round-trips byte for byte. Revisions are the first 8 bytes of the file's sha256.
+- `tailless` CLI: validate, outline, show, apply, revision. 2026-12-04: also `read` (revision plus graph, used by the browser bridge) and `format`.
+- App scaffold: Vite + Vue + Tauri 2, workspace build. 2026-12-04: the Tauri crate is a workspace member; `cargo test --workspace` builds it.
+- Spans ⇄ ProseMirror conversion with round-trip tests over all fixture text. 2026-12-04: over 1000 span lists round-trip.
+- Block canvas: tree rendering, selection, move up/down and drag reorder, delete. 2026-12-04: checked in the browser build; USCIS renders 196 blocks.
+- Text blocks: per-block ProseMirror, debounced saves, Enter split, Backspace merge. 2026-12-04: checked in the browser build; typing plus Enter saved a new block to disk.
+- Sidebar: node ID, type, style fields (align, className) editing. 2026-12-04: also heading level and code language, move/add/delete buttons and the stored node's JSON.
+- Image block with float alignment wrapping following blocks. 2026-12-04: checked in the browser build; with a left float the next paragraph's text starts right of the image. Block wrappers must not create a block formatting context or the wrap breaks.
+- External change: CLI edit appears in the open editor. 2026-12-04: checked in the browser build, which polls the revision; the desktop watcher is in Ready for Human QA.
+- README run instructions; validation passes. 2026-12-04: README covers setup, running, the agent CLI and collaborator prompts. Tests and the frontend check pass; clippy was not run (To Do).
+- Added: Backspace merge lost the merged text. A store-level "last sent" echo check treated the merged spans as an echo of local typing, so the view never refreshed and the next keystroke overwrote it. Fixed with per-block tracking of the span lists each editor emitted itself. Retested in the browser: text and cursor kept.
+- Added: conflict handling retries the batch once against the latest revision instead of reloading, so an agent's edit elsewhere in the document does not discard local typing.
+- Added: wide alignment margin reduced from -6rem to -3rem to stay inside the canvas padding; status-bar notes clear after 4 seconds.
+- Added: work was committed only at the end of the slice, in five commits, rather than at each checkpoint. The store commit's message says the crate builds alone at that commit; it does not, because the workspace lists members added in the next commits.

@@ -225,10 +225,11 @@
     },
     "megaGallery-megagallery": {
       "id": "megaGallery-megagallery",
-      "type": "megaGallery",
+      "type": "gallery",
       "style": {
         "columns": 4,
-        "align": "wide"
+        "align": "wide",
+        "layout": "masonry"
       },
       "children": [
         "image-untitled-3-5png",
@@ -308,10 +309,11 @@
     },
     "megaGallery-megagallery-2": {
       "id": "megaGallery-megagallery-2",
-      "type": "megaGallery",
+      "type": "gallery",
       "style": {
         "columns": 4,
-        "align": "wide"
+        "align": "wide",
+        "layout": "masonry"
       },
       "children": [
         "image-untitled-6-5png",
@@ -363,10 +365,11 @@
     },
     "megaGallery-megagallery-3": {
       "id": "megaGallery-megagallery-3",
-      "type": "megaGallery",
+      "type": "gallery",
       "style": {
         "columns": 4,
-        "align": "wide"
+        "align": "wide",
+        "layout": "masonry"
       },
       "children": [
         "image-untitled-9-5png",
@@ -418,10 +421,11 @@
     },
     "megaGallery-megagallery-4": {
       "id": "megaGallery-megagallery-4",
-      "type": "megaGallery",
+      "type": "gallery",
       "style": {
         "columns": 4,
-        "align": "wide"
+        "align": "wide",
+        "layout": "masonry"
       },
       "children": [
         "image-untitled-12-5png",
@@ -473,10 +477,11 @@
     },
     "megaGallery-megagallery-5": {
       "id": "megaGallery-megagallery-5",
-      "type": "megaGallery",
+      "type": "gallery",
       "style": {
         "columns": 4,
-        "align": "wide"
+        "align": "wide",
+        "layout": "masonry"
       },
       "children": [
         "image-untitled-15-3png",
@@ -539,10 +544,11 @@
     },
     "megaGallery-megagallery-6": {
       "id": "megaGallery-megagallery-6",
-      "type": "megaGallery",
+      "type": "gallery",
       "style": {
         "columns": 4,
-        "align": "wide"
+        "align": "wide",
+        "layout": "masonry"
       },
       "children": [
         "image-untitled-20-3png",
@@ -661,10 +667,11 @@
     },
     "megaGallery-megagallery-7": {
       "id": "megaGallery-megagallery-7",
-      "type": "megaGallery",
+      "type": "gallery",
       "style": {
         "columns": 4,
-        "align": "wide"
+        "align": "wide",
+        "layout": "masonry"
       },
       "children": [
         "image-untitled-24-3png",

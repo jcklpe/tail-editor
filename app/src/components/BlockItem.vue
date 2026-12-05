@@ -7,19 +7,23 @@
     addColumn,
     addFootnote,
     addGalleryImage,
+    addGalleryVideo,
     convertBlock,
     embedPreviewUrl,
     focusNeighbour,
     isBlockInCrossRange,
     mediaSrc,
+    moveBy,
     moveNextTo,
     openInsertPickerAfter,
     removeFootnote,
+    removeGalleryItem,
     select,
     setEmbedUrl,
     setFields,
     setImageSource,
     setMediaTextSource,
+    setStyle,
     setVideoSource,
     state,
     updateFootnote,
@@ -32,7 +36,11 @@
   defineOptions({ name: 'BlockItem' });
   const props = defineProps<{ id: string }>();
 
+  const WIDE_TYPES = new Set(['image', 'gallery', 'megaGallery', 'video', 'embed', 'quote', 'pullquote', 'group', 'columns', 'mediaText', 'separator']);
+
   const node = computed<GraphNode | undefined>(() => state.graph?.nodes[props.id]);
+  const parentNode = computed(() => (node.value?.parent ? state.graph?.nodes[node.value.parent] : undefined));
+  const isGalleryChild = computed(() => parentNode.value?.type === 'gallery' || parentNode.value?.type === 'megaGallery');
   const children = computed(() => node.value?.children ?? []);
   const style = computed(() => (node.value?.style ?? {}) as Record<string, unknown>);
   const align = computed(() => (typeof style.value.align === 'string' ? style.value.align : ''));
@@ -43,13 +51,23 @@
   const rootTag = computed(() => (node.value?.type === 'listItem' ? 'li' : node.value?.type === 'image' || node.value?.type === 'video' ? 'figure' : 'div'));
   const hasCaption = computed(() => Boolean((node.value?.caption as Span[] | undefined)?.length));
   const hasCitation = computed(() => Boolean((node.value?.citation as Span[] | undefined)?.length));
+  const resizePreviewPx = ref<number | null>(null);
+  const imageFrameEl = ref<HTMLElement | null>(null);
   const imageWidth = computed(() => {
+    if (resizePreviewPx.value !== null) return `${resizePreviewPx.value}px`;
     const w = style.value.width;
     if (typeof w === 'number') return `${w}px`;
     if (typeof w === 'string' && w.trim()) return /^\d+$/.test(w.trim()) ? `${w.trim()}px` : w.trim();
     return undefined;
   });
   const isFloat = computed(() => node.value?.type === 'image' && ['left', 'right'].includes(align.value));
+  const isWidthAlign = computed(() => Boolean(node.value && WIDE_TYPES.has(node.value.type) && ['wide', 'full'].includes(align.value)));
+  const galleryLayout = computed(() => (node.value?.type === 'megaGallery' || style.value.layout === 'masonry' ? 'masonry' : 'grid'));
+  const galleryCols = computed(() => {
+    const raw = Number(style.value.columns);
+    return Number.isFinite(raw) && raw >= 1 ? Math.min(6, Math.round(raw)) : 3;
+  });
+  const galleryCropped = computed(() => galleryLayout.value === 'grid' && style.value.isCropped !== false && style.value.imageCrop !== false);
   const isSolution = computed(() => node.value?.type === 'group' && String(style.value.className ?? '').split(/\s+/).includes('solution'));
   const embedIframe = computed(() => (typeof node.value?.url === 'string' ? embedPreviewUrl(node.value.url) : null));
   const notes = computed(() => (node.value?.notes as FootnoteItem[] | undefined) ?? []);
@@ -144,11 +162,37 @@
   watch(() => state.focus, applyCodeFocus, { flush: 'post' });
   onBeforeUnmount(() => window.clearTimeout(codeTimer));
 
-  function onPickFile(event: Event, target: { kind: 'node'; id: string } | { kind: 'gallery'; id: string }) {
+  async function onPickFile(event: Event, target: { kind: 'node'; id: string } | { kind: 'gallery'; id: string }) {
     const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
+    const files = [...(input.files ?? [])];
     input.value = '';
-    if (file) void uploadMediaFile(file, target);
+    for (const file of files) await uploadMediaFile(file, target);
+  }
+
+  function startImageResize(event: MouseEvent) {
+    const frame = imageFrameEl.value;
+    const img = frame?.querySelector('img');
+    const baseRect = (img ?? frame)?.getBoundingClientRect();
+    if (!baseRect) return;
+    const startX = event.clientX;
+    const startWidth = baseRect.width;
+    const factor = align.value === 'right' ? -1 : 1;
+    const maxWidth = isWidthAlign.value ? 1200 : isFloat.value ? 560 : 960;
+    resizePreviewPx.value = Math.round(startWidth);
+
+    const onMove = (moveEvent: MouseEvent) => {
+      const next = Math.round(Math.max(80, Math.min(maxWidth, startWidth + (moveEvent.clientX - startX) * factor)));
+      resizePreviewPx.value = next;
+    };
+    const onUp = () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      const finalWidth = resizePreviewPx.value;
+      resizePreviewPx.value = null;
+      if (finalWidth) void setStyle(props.id, 'width', `${finalWidth}px`);
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
   }
 </script>
 
@@ -159,7 +203,7 @@
     class="block"
     :class="[
       `block--${node.type}`,
-      isFloat && `align-${align}`,
+      (isFloat || isWidthAlign) && `align-${align}`,
       {
         'is-selected': state.selected === id,
         'in-range': state.range.includes(id),
@@ -168,6 +212,7 @@
         'drop-after': dropAt === 'after',
       },
     ]"
+    :style="isFloat && !isGalleryChild && imageWidth ? { width: imageWidth } : undefined"
     :data-node="id"
     @click.stop="select(id)"
     @dragover.stop.prevent="onDragOver"
@@ -197,13 +242,29 @@
     </component>
 
     <template v-else-if="node.type === 'image'">
-      <img
+      <div
         v-if="asset"
-        :src="mediaSrc(asset.src)"
-        :alt="asset.alt ?? ''"
-        :style="isFloat && imageWidth ? { width: imageWidth } : undefined"
-        draggable="false"
-      />
+        ref="imageFrameEl"
+        class="image-frame"
+        :style="!isFloat && !isGalleryChild && imageWidth ? { width: imageWidth } : undefined"
+      >
+        <img
+          :src="mediaSrc(asset.src)"
+          :alt="asset.alt ?? ''"
+          :style="(!isGalleryChild && imageWidth) || isFloat ? { width: '100%' } : undefined"
+          draggable="false"
+        />
+        <span v-if="resizePreviewPx !== null" class="image-resize-badge">{{ resizePreviewPx }}px</span>
+        <button
+          v-if="state.selected === id && !isGalleryChild"
+          type="button"
+          class="image-resize-handle"
+          :class="align === 'right' ? 'is-left' : 'is-right'"
+          title="Drag edge to resize image width"
+          @mousedown.stop.prevent="startImageResize"
+          @click.stop
+        />
+      </div>
       <form
         v-else
         class="media-source"
@@ -237,13 +298,25 @@
     </template>
 
     <template v-else-if="node.type === 'gallery' || node.type === 'megaGallery'">
-      <div class="gallery">
-        <BlockItem v-for="child in children" :id="child" :key="child" />
+      <div
+        class="gallery"
+        :class="[galleryLayout === 'masonry' ? 'gallery--masonry' : 'gallery--grid', galleryCropped && 'is-cropped']"
+        :style="{ '--gallery-cols': String(galleryCols) }"
+      >
+        <div v-for="(child, idx) in children" :key="child" class="gallery-item">
+          <BlockItem :id="child" />
+          <div class="gallery-item-actions" @click.stop>
+            <button v-if="idx > 0" type="button" title="Move earlier" @click="moveBy(child, -1)">←</button>
+            <button v-if="idx < children.length - 1" type="button" title="Move later" @click="moveBy(child, 1)">→</button>
+            <button type="button" class="danger" title="Remove from gallery" @click="removeGalleryItem(id, child)">×</button>
+          </div>
+        </div>
       </div>
       <div v-if="state.selected === id || !children.length" class="container-actions" @click.stop>
-        <button type="button" @click="addGalleryImage(id)">+ Add image URL</button>
-        <button type="button" @click="galleryUpload?.click()">+ Upload image…</button>
-        <input ref="galleryUpload" type="file" accept="image/*" hidden @change="onPickFile($event, { kind: 'gallery', id })" />
+        <button type="button" @click="addGalleryImage(id)">+ Add image</button>
+        <button type="button" @click="addGalleryVideo(id)">+ Add video</button>
+        <button type="button" @click="galleryUpload?.click()">+ Upload media…</button>
+        <input ref="galleryUpload" type="file" accept="image/*,video/*" multiple hidden @change="onPickFile($event, { kind: 'gallery', id })" />
       </div>
       <div v-if="hasCaption || state.selected === id" class="gallery-caption">
         <SpanField :node-id="id" field="caption" placeholder="Add gallery caption" />
@@ -251,11 +324,11 @@
     </template>
 
     <template v-else-if="node.type === 'columns'">
-      <div>
+      <div class="columns-grid">
         <BlockItem v-for="child in children" :id="child" :key="child" />
       </div>
       <div v-if="state.selected === id" class="container-actions" @click.stop>
-        <button type="button" @click="addColumn(id)">+ Add entry</button>
+        <button type="button" @click="addColumn(id)">+ Add column</button>
       </div>
     </template>
 
@@ -297,7 +370,7 @@
     </blockquote>
 
     <template v-else-if="node.type === 'group' || node.type === 'column'">
-      <button v-if="node.type === 'column'" type="button" class="entry-label" @click.stop="select(id)">Entry</button>
+      <button v-if="node.type === 'column'" type="button" class="entry-label" @click.stop="select(id)">Column</button>
       <span v-if="isSolution" class="field-label">Solution</span>
       <BlockItem v-for="child in children" :id="child" :key="child" />
       <button v-if="!children.length || state.selected === id" class="inline-add" type="button" @click.stop="addChildParagraph(id)">+ Paragraph</button>

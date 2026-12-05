@@ -1,0 +1,210 @@
+{
+  "doc": {
+    "schema": "content-graph/0.1",
+    "id": "page-about",
+    "kind": "page",
+    "slug": "about",
+    "title": "About",
+    "uri": "/about/",
+    "date": "2026-05-15T15:30:06",
+    "displayHeading": "I ask why a lot and make things. ",
+    "displayDescription": "Who is Aslan French? This page will explain that. He's a design technologist and researcher living in Austin, Texas. ",
+    "nowBlocks": [
+      {
+        "type": "paragraph",
+        "inline": [
+          {
+            "text": "Updated June 2026 from Austin, Texas."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "inline": [
+          {
+            "text": "I’m preparing to start the MSIS program at UT Austin this fall. My attention is mostly on civic technology, public-interest systems, service design, and how AI tools can help people make sense of complex work without flattening it."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "inline": [
+          {
+            "text": "Right now I’m rebuilding this website and portfolio, organizing Open Austin work, and developing a few essays around technology, design, aesthetics, and institutional life."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "inline": [
+          {
+            "text": "I’m especially interested in public-sector design systems, civic tech infrastructure, AI-assisted knowledge work, agentic service design workflows, and the messy practical work of making organizations more legible."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "inline": [
+          {
+            "text": "I’m selectively open to conversations around internships, campus work, civic tech, public-interest technology, and thoughtful collaboration in Austin."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "inline": [
+          {
+            "text": "This section is written in the spirit of "
+          },
+          {
+            "text": "Derek Sivers’ /now page idea",
+            "href": "https://nownownow.com/about"
+          },
+          {
+            "text": "."
+          }
+        ]
+      }
+    ],
+    "nowContent": "<p>Updated June 2026 from Austin, Texas.</p>\n<p>I’m preparing to start the MSIS program at UT Austin this fall. My attention is mostly on civic technology, public-interest systems, service design, and how AI tools can help people make sense of complex work without flattening it.</p>\n<p>Right now I’m rebuilding this website and portfolio, organizing Open Austin work, and developing a few essays around technology, design, aesthetics, and institutional life.</p>\n<p>I’m especially interested in public-sector design systems, civic tech infrastructure, AI-assisted knowledge work, agentic service design workflows, and the messy practical work of making organizations more legible.</p>\n<p>I’m selectively open to conversations around internships, campus work, civic tech, public-interest technology, and thoughtful collaboration in Austin.</p>\n<p>This section is written in the spirit of&nbsp;<a href=\"https://nownownow.com/about\">Derek Sivers’ /now page idea</a>.</p>",
+    "children": [
+      "p-im-aslan-french-a",
+      "p-professionally-i-mostly-work",
+      "image-aslan-as-a-child",
+      "p-i-grew-up-making",
+      "p-after-college-i-started",
+      "p-my-writing-and-research",
+      "p-check-out-my-case",
+      "p-you-can-reach-me"
+    ]
+  },
+  "nodes": {
+    "p-im-aslan-french-a": {
+      "id": "p-im-aslan-french-a",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "I’m Aslan French, a design technologist and researcher living in Austin, Texas."
+        }
+      ]
+    },
+    "p-professionally-i-mostly-work": {
+      "id": "p-professionally-i-mostly-work",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Professionally I mostly work in civic tech and public-interest software. I make things: tools, systems, and services that combine people, processes, and technology. I use research and analysis to understand how things work, help the people involved decide what needs to change, and carry that through design into actually building the darn thing."
+        }
+      ]
+    },
+    "image-aslan-as-a-child": {
+      "id": "image-aslan-as-a-child",
+      "type": "image",
+      "asset": "img-1-aslan-childhood",
+      "style": {
+        "align": "right",
+        "width": "318px",
+        "className": "is-resized"
+      }
+    },
+    "p-i-grew-up-making": {
+      "id": "p-i-grew-up-making",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "I grew up making things with computers, an OG Macromedia Flash script kiddie and a self-taught digital artist. In a small rural town, digital tools and the World Wide Web opened up possibilities I couldn’t find locally. I later studied traditional studio art, with a focus on fine art painting."
+        }
+      ]
+    },
+    "p-after-college-i-started": {
+      "id": "p-after-college-i-started",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "After college I started freelancing as a designer and then sorta fell backwards into a tech career. "
+        },
+        {
+          "text": "In 2015, I got interested in neural networks (now called AI)",
+          "href": "/side-projects"
+        },
+        {
+          "text": " as a medium for making images. Getting those models running locally introduced me to the terminal and pushed me further into programming and open source software."
+        }
+      ]
+    },
+    "p-my-writing-and-research": {
+      "id": "p-my-writing-and-research",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "My writing and research",
+          "href": "/writing"
+        },
+        {
+          "text": " explore craft, technology, and the organization and governance of work. I’m interested in how tools shape what people can do, how knowledge and judgment develop through making, and how we decide work gets done."
+        }
+      ]
+    },
+    "p-check-out-my-case": {
+      "id": "p-check-out-my-case",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "Check out my "
+        },
+        {
+          "text": "case studies",
+          "href": "/"
+        },
+        {
+          "text": ", read some of my "
+        },
+        {
+          "text": "writing",
+          "href": "/writing"
+        },
+        {
+          "text": ", or look through "
+        },
+        {
+          "text": "my side projects",
+          "href": "/side-projects"
+        },
+        {
+          "text": "."
+        }
+      ]
+    },
+    "p-you-can-reach-me": {
+      "id": "p-you-can-reach-me",
+      "type": "paragraph",
+      "inline": [
+        {
+          "text": "You can reach me at "
+        },
+        {
+          "text": "howdy@aslanfrench.work",
+          "href": "mailto:howdy@aslanfrench.work"
+        },
+        {
+          "text": ", or schedule a chat at "
+        },
+        {
+          "text": "schedule.aslanfrench.work",
+          "href": "https://schedule.aslanfrench.work"
+        },
+        {
+          "text": "."
+        }
+      ]
+    }
+  },
+  "assets": {
+    "img-1-aslan-childhood": {
+      "id": "img-1-aslan-childhood",
+      "src": "media/2026/09/aslan-childhood.png",
+      "alt": "Aslan as a child, posing in a helmet, blue sunglasses and a Lion King shirt.",
+      "wpAttachmentId": 1005
+    }
+  }
+}

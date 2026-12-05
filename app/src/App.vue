@@ -52,10 +52,12 @@
   const kindFilter = ref('all');
   const newKind = ref('post');
 
+  const normalizeKind = (kind: string) => (kind === 'case-study' ? 'caseStudy' : kind);
+
   const filteredDocs = computed(() => {
     const q = search.value.trim().toLowerCase();
     return state.docs.filter((doc) => {
-      if (kindFilter.value !== 'all' && doc.kind !== kindFilter.value) return false;
+      if (kindFilter.value !== 'all' && normalizeKind(doc.kind) !== kindFilter.value) return false;
       if (!q) return true;
       return doc.title.toLowerCase().includes(q) || doc.slug.toLowerCase().includes(q);
     });

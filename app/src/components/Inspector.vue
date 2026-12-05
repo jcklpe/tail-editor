@@ -1,12 +1,13 @@
 <script setup lang="ts">
   // Settings for the selected block (plus Document metadata tab). Every control writes a store operation.
-  import { computed, ref } from 'vue';
+  import { computed, ref, watch } from 'vue';
   import { convertibleTargets, type BlockKind } from '../blocks';
   import {
     addColumn,
     canGroupBlocks,
     groupBlocks,
     addGalleryImage,
+    addGalleryVideo,
     convertNodeToKind,
     deleteBlock,
     duplicateBlocks,
@@ -15,6 +16,7 @@
     select,
     setEmbedUrl,
     setFields,
+    setGalleryLayout,
     setImageSource,
     setMediaTextSource,
     setStyle,
@@ -26,10 +28,30 @@
   import { orderedTextRange } from '../selection';
   import DocSettings from './DocSettings.vue';
 
+  const WIDE_TYPES = new Set(['image', 'gallery', 'megaGallery', 'video', 'embed', 'quote', 'pullquote', 'group', 'columns', 'mediaText', 'separator']);
+  const IMAGE_WIDTH_PRESETS = [
+    { label: '25%', px: '170px' },
+    { label: '50%', px: '340px' },
+    { label: '75%', px: '510px' },
+    { label: 'Auto', px: '' },
+  ];
+
   const tab = ref<'block' | 'doc'>('block');
   const fileInput = ref<HTMLInputElement | null>(null);
   const node = computed(() => (state.selected ? state.graph?.nodes[state.selected] : undefined));
+  const parentNode = computed(() => (node.value?.parent ? state.graph?.nodes[node.value.parent] : undefined));
+  const isGalleryChild = computed(() => parentNode.value?.type === 'gallery' || parentNode.value?.type === 'megaGallery');
   const style = computed(() => (node.value?.style ?? {}) as Record<string, unknown>);
+  const align = computed(() => (typeof style.value.align === 'string' ? style.value.align : ''));
+  const supportsWide = computed(() => Boolean(node.value && WIDE_TYPES.has(node.value.type) && !isGalleryChild.value));
+  const galleryLayout = computed<'grid' | 'masonry'>(() =>
+    node.value?.type === 'megaGallery' || style.value.layout === 'masonry' ? 'masonry' : 'grid',
+  );
+  const galleryColumns = computed(() => {
+    const n = Number(style.value.columns);
+    return Number.isFinite(n) && n >= 1 ? Math.min(6, Math.round(n)) : 3;
+  });
+  const galleryCropped = computed(() => style.value.isCropped !== false && style.value.imageCrop !== false);
   const asset = computed(() => {
     const id = node.value?.asset;
     return typeof id === 'string' ? state.graph?.assets[id] : undefined;
@@ -40,15 +62,34 @@
     if (node.value) void navigator.clipboard?.writeText(node.value.id);
   }
 
-  function onFileUpload(event: Event) {
+  function normalizeWidthInput(raw: string): string {
+    const trimmed = raw.trim();
+    if (!trimmed) return '';
+    return /^\d+(?:\.\d+)?$/.test(trimmed) ? `${trimmed}px` : trimmed;
+  }
+
+  watch(
+    () => state.path,
+    () => {
+      if (state.graph?.doc.kind === 'settings') tab.value = 'doc';
+    },
+  );
+  watch(
+    () => state.selected,
+    (id) => {
+      if (id) tab.value = 'block';
+    },
+  );
+
+  async function onFileUpload(event: Event) {
     const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
+    const files = [...(input.files ?? [])];
     input.value = '';
-    if (!file || !node.value) return;
+    if (!files.length || !node.value) return;
     if (node.value.type === 'gallery' || node.value.type === 'megaGallery') {
-      void uploadMediaFile(file, { kind: 'gallery', id: node.value.id });
+      for (const file of files) await uploadMediaFile(file, { kind: 'gallery', id: node.value.id });
     } else {
-      void uploadMediaFile(file, { kind: 'node', id: node.value.id });
+      await uploadMediaFile(files[0]!, { kind: 'node', id: node.value.id });
     }
   }
 </script>
@@ -93,9 +134,18 @@
         <input :value="node.anchor ?? ''" placeholder="e.g. starting-small" @change="setFields(node.id, { anchor: ($event.target as HTMLInputElement).value.trim() || null })" />
       </label>
 
-      <label v-if="node.type === 'image'">
+      <div v-if="supportsWide" class="inspector-group">
+        <span class="inspector-field-title">Width</span>
+        <div class="segmented" role="group" aria-label="Block width">
+          <button type="button" :class="{ 'is-active': !align }" @click="setStyle(node.id, 'align', '')">Default</button>
+          <button type="button" :class="{ 'is-active': align === 'wide' }" @click="setStyle(node.id, 'align', 'wide')">Wide</button>
+          <button type="button" :class="{ 'is-active': align === 'full' }" @click="setStyle(node.id, 'align', 'full')">Full</button>
+        </div>
+      </div>
+
+      <label v-if="node.type === 'image' && !isGalleryChild">
         Image float
-        <select :value="style.align === 'left' || style.align === 'right' ? style.align : ''" @change="setStyle(node.id, 'align', ($event.target as HTMLSelectElement).value)">
+        <select :value="align === 'left' || align === 'right' ? align : ''" @change="setStyle(node.id, 'align', ($event.target as HTMLSelectElement).value)">
           <option value="">In reading order</option>
           <option value="left">Left</option>
           <option value="right">Right</option>
@@ -132,10 +182,26 @@
       </template>
 
       <template v-if="node.type === 'image'">
-        <label v-if="style.align === 'left' || style.align === 'right'">
-          Float image width (px or %)
-          <input :value="style.width ?? ''" placeholder="e.g. 320px or 50%" @change="setStyle(node.id, 'width', ($event.target as HTMLInputElement).value.trim())" />
-        </label>
+        <div v-if="!isGalleryChild" class="inspector-group">
+          <span class="inspector-field-title">Image width</span>
+          <div class="segmented" role="group" aria-label="Image width presets">
+            <button
+              v-for="preset in IMAGE_WIDTH_PRESETS"
+              :key="preset.label"
+              type="button"
+              :class="{ 'is-active': (preset.px ? String(style.width ?? '') === preset.px : !style.width) }"
+              @click="setStyle(node.id, 'width', preset.px)"
+            >
+              {{ preset.label }}
+            </button>
+          </div>
+          <input
+            aria-label="Custom image width"
+            :value="style.width ?? ''"
+            placeholder="px or % (e.g. 420px)"
+            @change="setStyle(node.id, 'width', normalizeWidthInput(($event.target as HTMLInputElement).value))"
+          />
+        </div>
         <label>
           Link URL
           <input :value="node.href ?? ''" type="url" placeholder="https://…" @change="setFields(node.id, { href: ($event.target as HTMLInputElement).value.trim() || null })" />
@@ -172,18 +238,54 @@
       </template>
 
       <template v-if="node.type === 'gallery' || node.type === 'megaGallery'">
+        <div class="inspector-group">
+          <span class="inspector-field-title">Gallery layout</span>
+          <div class="segmented" role="group" aria-label="Gallery layout">
+            <button type="button" :class="{ 'is-active': galleryLayout === 'grid' }" @click="setGalleryLayout(node.id, 'grid')">Grid</button>
+            <button type="button" :class="{ 'is-active': galleryLayout === 'masonry' }" @click="setGalleryLayout(node.id, 'masonry')">Masonry</button>
+          </div>
+        </div>
+        <label>
+          Columns ({{ galleryColumns }})
+          <input
+            type="range"
+            min="1"
+            max="6"
+            step="1"
+            :value="galleryColumns"
+            @input="setStyle(node.id, 'columns', Number(($event.target as HTMLInputElement).value))"
+          />
+        </label>
+        <label v-if="galleryLayout === 'grid'" class="checkbox-row">
+          <input
+            type="checkbox"
+            :checked="galleryCropped"
+            @change="setStyle(node.id, 'isCropped', ($event.target as HTMLInputElement).checked)"
+          />
+          Crop thumbnails
+        </label>
         <div class="inspector-actions">
           <button type="button" @click="addGalleryImage(node.id)">+ Add image</button>
-          <button type="button" @click="fileInput?.click()">+ Upload…</button>
-          <input ref="fileInput" type="file" accept="image/*" hidden @change="onFileUpload" />
+          <button type="button" @click="addGalleryVideo(node.id)">+ Add video</button>
+          <button type="button" @click="fileInput?.click()">+ Upload media…</button>
+          <input ref="fileInput" type="file" accept="image/*,video/*" multiple hidden @change="onFileUpload" />
         </div>
       </template>
 
       <template v-if="node.type === 'columns'">
         <div class="inspector-actions">
-          <button type="button" @click="addColumn(node.id)">+ Add entry</button>
+          <button type="button" @click="addColumn(node.id)">+ Add column</button>
         </div>
       </template>
+
+      <label v-if="node.type === 'column'">
+        Column width
+        <input
+          :value="style.width ?? ''"
+          placeholder="auto, e.g. 50% or 280px"
+          @change="setStyle(node.id, 'width', ($event.target as HTMLInputElement).value.trim())"
+        />
+      </label>
 
       <label v-if="node.type === 'code'">
         Language

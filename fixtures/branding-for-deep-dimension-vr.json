@@ -374,10 +374,11 @@
     },
     "megaGallery-megagallery": {
       "id": "megaGallery-megagallery",
-      "type": "megaGallery",
+      "type": "gallery",
       "style": {
         "columns": 5,
-        "align": "wide"
+        "align": "wide",
+        "layout": "masonry"
       },
       "children": [
         "image-untitled-5-6png",
@@ -465,10 +466,11 @@
     },
     "megaGallery-megagallery-2": {
       "id": "megaGallery-megagallery-2",
-      "type": "megaGallery",
+      "type": "gallery",
       "style": {
         "columns": 4,
-        "align": "wide"
+        "align": "wide",
+        "layout": "masonry"
       },
       "children": [
         "image-untitled-16-4png",
@@ -539,10 +541,11 @@
     },
     "megaGallery-megagallery-3": {
       "id": "megaGallery-megagallery-3",
-      "type": "megaGallery",
+      "type": "gallery",
       "style": {
         "columns": 4,
-        "align": "wide"
+        "align": "wide",
+        "layout": "masonry"
       },
       "children": [
         "image-untitled-21-4png",
@@ -689,10 +692,11 @@
     },
     "megaGallery-megagallery-4": {
       "id": "megaGallery-megagallery-4",
-      "type": "megaGallery",
+      "type": "gallery",
       "style": {
         "columns": 5,
-        "align": "wide"
+        "align": "wide",
+        "layout": "masonry"
       },
       "children": [
         "image-untitled-25-4png",

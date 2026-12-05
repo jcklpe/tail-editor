@@ -22,7 +22,7 @@ fn paragraph(id: &str, text: &str) -> Node {
 #[test]
 fn every_fixture_is_valid_and_round_trips() {
     let paths = fixtures();
-    assert_eq!(paths.len(), 25);
+    assert_eq!(paths.len(), 28);
     for path in paths {
         let loaded = load(&path).unwrap();
         assert_eq!(validate(&loaded.graph), Vec::<String>::new(), "{}", path.display());

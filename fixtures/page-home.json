@@ -1,0 +1,90 @@
+{
+  "doc": {
+    "schema": "content-graph/0.1",
+    "id": "page-home",
+    "kind": "page",
+    "slug": "home",
+    "title": "Home",
+    "uri": "/",
+    "date": "2026-04-09T20:48:43",
+    "seoDescription": "Aslan French is an Austin-based design technologist and researcher working across civic technology, public-sector software, design systems, and experimental art.",
+    "aboutTagline": "This is the website of Aslan French, design technologist and researcher.",
+    "quickLinks": [
+      {
+        "label": "Resume",
+        "url": "/downloads/aslan-french-resume.pdf"
+      },
+      {
+        "label": "Github",
+        "url": "https://github.com/jcklpe"
+      },
+      {
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/in/aslanfrench/"
+      },
+      {
+        "label": "Schedule a chat",
+        "url": "https://calendly.com/aslan-french-scheduling/short-meeting"
+      }
+    ],
+    "employerTestimonials": [
+      {
+        "quote": "Aslan is a prolific designer, organizer and learner. He dived into complex spaces, under challenging circumstances and came up with strong designs that solved problems in elegant ways. He thrives in a fast paced, highly collaborative environment.",
+        "name": "Vishal Iyer",
+        "role": "Design Manager",
+        "organization": "Pluribus Digital"
+      },
+      {
+        "quote": "I had the pleasure of working with Aslan, and his deep expertise in design systems and governance left a positive mark on our team. He communicated clear guidelines and processes that informed how we could keep our design system consistent and scalable, to ensure alignment across teams and improve overall efficiency.",
+        "name": "Taylor Santos",
+        "role": "Client",
+        "organization": "USCIS"
+      },
+      {
+        "quote": "He has a pretty unique big picture approach to his design work. He is able to embrace open source and artificial intelligence to enhance his work. By reframing things like design systems, he is able to help teams better understand building a good customer experience.",
+        "name": "Mike Gifford",
+        "role": "Senior Strategist",
+        "organization": "Civic Actions"
+      },
+      {
+        "quote": "I worked with Aslan conducting UX research. He is a systematic thinker, and able to conduct human centered design approaches to inform the UX of complex customer relations systems like Salesforce and ServiceNow. He is a fierce advocate for design-thinking and evidence based design practices, and the user wins because of designers like him.",
+        "name": "Lawrence Getubig",
+        "role": "UX Designer",
+        "organization": "Accenture Federal Services"
+      }
+    ],
+    "testimonialsTexture": "dots",
+    "heroPortrait": "hero-portrait-1-chatgpt-image-aug-5-2026-04-",
+    "children": []
+  },
+  "nodes": {},
+  "assets": {
+    "hero-portrait-1-chatgpt-image-aug-5-2026-04-": {
+      "id": "hero-portrait-1-chatgpt-image-aug-5-2026-04-",
+      "src": "media/2026/08/ChatGPT-Image-Aug-5-2026-04_49_42-PM.png",
+      "alt": "portrait of Aslan French",
+      "srcset": [
+        {
+          "src": "media/2026/08/ChatGPT-Image-Aug-5-2026-04_49_42-PM.png",
+          "width": 1122,
+          "descriptor": "1122w"
+        },
+        {
+          "src": "media/2026/08/ChatGPT-Image-Aug-5-2026-04_49_42-PM-240x300.png",
+          "width": 240,
+          "descriptor": "240w"
+        },
+        {
+          "src": "media/2026/08/ChatGPT-Image-Aug-5-2026-04_49_42-PM-819x1024.png",
+          "width": 819,
+          "descriptor": "819w"
+        },
+        {
+          "src": "media/2026/08/ChatGPT-Image-Aug-5-2026-04_49_42-PM-768x960.png",
+          "width": 768,
+          "descriptor": "768w"
+        }
+      ]
+    }
+  }
+}

@@ -1136,7 +1136,10 @@ function makeAssetId(graph: Graph, hint: string, fallback = 'media'): string {
   return id;
 }
 
-export async function uploadMediaFile(file: File, target: { kind: 'node'; id: string } | { kind: 'gallery'; id: string } | { kind: 'featured' } | { kind: 'inlineImage'; blockId: string }) {
+export async function uploadMediaFile(
+  file: File,
+  target: { kind: 'node'; id: string } | { kind: 'gallery'; id: string } | { kind: 'featured' } | { kind: 'heroPortrait' } | { kind: 'inlineImage'; blockId: string },
+) {
   if (!state.dir || !state.graph) return;
   const api = await backend;
   try {
@@ -1157,11 +1160,15 @@ export async function uploadMediaFile(file: File, target: { kind: 'node'; id: st
       await commit(ops);
     } else if (target.kind === 'gallery') {
       const gallery = graph.nodes[target.id];
-      const imgId = newNodeId(graph, 'image', file.name);
-      ops.push({ op: 'insert', node: { id: imgId, type: 'image', asset: assetId }, parent: target.id, index: gallery?.children?.length ?? 0 });
+      const itemType = imported.kind === 'video' || file.type.startsWith('video/') ? 'video' : 'image';
+      const itemId = newNodeId(graph, itemType, file.name);
+      ops.push({ op: 'insert', node: { id: itemId, type: itemType, asset: assetId }, parent: target.id, index: gallery?.children?.length ?? 0 });
       await commit(ops);
     } else if (target.kind === 'featured') {
       ops.push({ op: 'setDoc', fields: { featured: assetId } });
+      await commit(ops);
+    } else if (target.kind === 'heroPortrait') {
+      ops.push({ op: 'setDoc', fields: { heroPortrait: assetId } });
       await commit(ops);
     } else if (target.kind === 'inlineImage') {
       await commit(ops);
@@ -1243,6 +1250,48 @@ export function addGalleryImage(galleryId: string, src?: string) {
     void commit([{ op: 'insert', node: { id: imgId, type: 'image' }, parent: galleryId, index }]);
     select(imgId);
   }
+}
+
+export function addGalleryVideo(galleryId: string, src?: string) {
+  const graph = state.graph;
+  const gallery = graph?.nodes[galleryId];
+  if (!graph || !gallery) return;
+  const index = gallery.children?.length ?? 0;
+  if (src?.trim()) {
+    const assetId = makeAssetId(graph, src.split(/[?#]/)[0]!.split('/').pop() ?? '', 'video');
+    const vidId = newNodeId(graph, 'video', '');
+    void commit([
+      { op: 'setAsset', id: assetId, asset: { src: src.trim(), alt: '', kind: 'video' } },
+      { op: 'insert', node: { id: vidId, type: 'video', asset: assetId }, parent: galleryId, index },
+    ]);
+    select(vidId);
+  } else {
+    const vidId = newNodeId(graph, 'video', '');
+    void commit([{ op: 'insert', node: { id: vidId, type: 'video' }, parent: galleryId, index }]);
+    select(vidId);
+  }
+}
+
+export function setGalleryLayout(id: string, layout: 'grid' | 'masonry') {
+  const node = state.graph?.nodes[id];
+  if (!node) return;
+  const nextStyle: Record<string, unknown> = { ...((node.style as Record<string, unknown>) ?? {}), layout };
+  if (layout === 'masonry' && !nextStyle.columns) nextStyle.columns = 3;
+  const ops: Op[] = [];
+  if (node.type === 'megaGallery') ops.push({ op: 'setType', node: id, type: 'gallery' });
+  ops.push({ op: 'setFields', node: id, fields: { style: nextStyle } });
+  void commit(ops);
+}
+
+export function removeGalleryItem(galleryId: string, childId: string) {
+  const graph = state.graph;
+  const gallery = graph?.nodes[galleryId];
+  if (!graph || !gallery) return;
+  const siblings = gallery.children ?? [];
+  const idx = siblings.indexOf(childId);
+  const nextSelected = siblings[idx + 1] ?? siblings[idx - 1] ?? galleryId;
+  void commit([{ op: 'delete', node: childId }]);
+  select(nextSelected);
 }
 
 export function addChildParagraph(parentId: string) {

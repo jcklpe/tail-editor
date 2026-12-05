@@ -180,7 +180,7 @@ export function toMarkdown(fragment: Fragment): string {
   return out.join('\n\n').replace(/\n{3,}/g, '\n\n');
 }
 
-function markdownSpans(spans: Span[]): string {
+export function markdownSpans(spans: Span[]): string {
   return spans
     .map((span) => {
       if (span.type === 'footnoteRef') return `[${span.label}]`;
@@ -199,7 +199,7 @@ function markdownSpans(spans: Span[]): string {
 const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const HTML_MARKS: Record<string, string> = { strong: 'strong', em: 'em', code: 'code', s: 's', underline: 'u', sup: 'sup', sub: 'sub', highlight: 'mark', kbd: 'kbd' };
 
-function htmlSpans(spans: Span[], fragment: Fragment): string {
+export function htmlSpans(spans: Span[], fragment: Pick<Fragment, 'assets'> = { assets: {} }): string {
   return spans
     .map((span) => {
       if (span.type === 'footnoteRef') return `<sup>${escapeHtml(span.label)}</sup>`;

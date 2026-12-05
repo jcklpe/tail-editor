@@ -25,7 +25,7 @@ export type BlockKind =
 // Only non-Markdown media/container inserts belong in the + / / menu; headings, lists, quotes, code, and separators are written inline with Markdown.
 export const BLOCK_KINDS: { kind: BlockKind; label: string; hint: string; keywords: string }[] = [
   { kind: 'image', label: 'Image', hint: 'URL or file', keywords: 'picture photo img figure' },
-  { kind: 'gallery', label: 'Gallery', hint: 'Images in reading order', keywords: 'photos images collection' },
+  { kind: 'gallery', label: 'Gallery', hint: 'Grid or masonry media', keywords: 'photos images videos grid masonry mega gallery collection' },
   { kind: 'video', label: 'Video', hint: 'MP4, WebM or URL', keywords: 'video movie clip' },
   { kind: 'embed', label: 'Embed', hint: 'YouTube, Vimeo, Sketchfab', keywords: 'youtube vimeo sketchfab iframe embed' },
   { kind: 'pullquote', label: 'Pullquote', hint: 'Highlighted quote', keywords: 'pullquote callout quote' },

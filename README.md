@@ -48,15 +48,21 @@ Keys: type in any text block; Enter splits, Backspace at the start merges into t
 
 ## Edit content from an agent or script
 ```sh
+tailless list path/to/folder
 tailless validate path/to/doc.json
 tailless outline path/to/doc.json          # the block tree with IDs
 tailless show path/to/doc.json some-node    # one node and its subtree
 tailless revision path/to/doc.json
 tailless new path/to/folder --title "A title"   # a new document; prints its path
 tailless rename path/to/doc.json --slug "new name"   # renames the file; slug and ID follow
+tailless duplicate path/to/doc.json
+tailless delete path/to/doc.json
+tailless import-media path/to/folder path/to/image.png
 echo '[{"op":"setInline","node":"some-node","inline":[{"text":"New text"}]}]' \
   | tailless apply path/to/doc.json - --base <revision>
 ```
+
+For MCP clients, build and run the stdio server `cargo run -q -p tailless-mcp` (`target/debug/tailless-mcp` after `cargo build -p tailless-mcp`).
 
 The binary is `target/debug/tailless` after the build above, or `cargo run -q -p tailless-cli -- <args>`. Operations and their rules are in [docs/content-graph.md](docs/content-graph.md). An open editor picks up the change from disk.
 

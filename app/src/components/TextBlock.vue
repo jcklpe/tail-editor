@@ -9,14 +9,17 @@
   import { docToSpans, sameSpans, schema, spansToDoc } from '../spans';
   import { filterKinds, SHORTCUTS, type BlockKind } from '../blocks';
   import { FRAGMENT_TYPE, parseFragment } from '../clipboard';
+  import { parseRichPaste } from '../paste';
   import {
     changedByBrowserHistory,
     chooseBlockKind,
     convertBlock,
     crossSelectionRangeFor,
+    ensureFootnoteAndInsert,
     extendTextSelection,
     focusNeighbour,
     indentItem,
+    mediaSrc,
     mergeWithPrevious,
     openLinkEditor,
     outdentItem,
@@ -25,6 +28,7 @@
     redo,
     redrawEditor,
     registerEditorView,
+    registerToolbarHandler,
     select,
     selectAllBlocks,
     setLastCursor,
@@ -33,7 +37,9 @@
     state,
     undo,
     unregisterEditorView,
+    unregisterToolbarHandler,
     updateText,
+    uploadMediaFile,
   } from '../editor';
 
   const props = defineProps<{ node: GraphNode; tag: string }>();
@@ -149,9 +155,26 @@
   });
   const atEnd = (s: EditorState) => s.selection.empty && s.selection.to === s.doc.content.size;
 
+  function updateToolbar() {
+    if (!view || !view.hasFocus() || view.state.selection.empty || state.textRange || state.range.length) {
+      if (state.toolbar?.id === props.node.id) state.toolbar = null;
+      return;
+    }
+    const { from, to } = view.state.selection;
+    const marks: Record<string, boolean> = {};
+    for (const name of ['strong', 'em', 'underline', 's', 'code', 'kbd', 'sup', 'sub', 'highlight'] as const) {
+      const m = schema.marks[name]!;
+      marks[name] = view.state.doc.rangeHasMark(from, to, m);
+    }
+    const linkMark = schema.marks.link!;
+    const hasLink = view.state.doc.rangeHasMark(from, to, linkMark);
+    const box = view.coordsAtPos(from);
+    state.toolbar = { id: props.node.id, x: box.left, y: box.top, marks, highlightClass: '', hasLink };
+  }
+
   function createState() {
     return EditorState.create({
-      doc: spansToDoc(props.node.inline, state.graph?.assets),
+      doc: spansToDoc(props.node.inline, state.graph?.assets, mediaSrc),
       plugins: [
         crossSelectionPlugin,
         slashKeys,
@@ -168,7 +191,7 @@
           },
           Backspace: (s) => {
             if (!atStart(s)) return false;
-            // Like Notion: Backspace at the start of a heading or list item first turns it into a plain paragraph.
+            // Like Notion: Backspace at the start of a heading, pullquote, or list item first turns it into a plain paragraph.
             if (props.node.type !== 'paragraph') void convertBlock(props.node.id, 'paragraph', docToSpans(s.doc));
             else void mergeWithPrevious(props.node.id, docToSpans(s.doc));
             return true;
@@ -191,6 +214,9 @@
           'Mod-i': toggleMark(schema.marks.em!),
           'Mod-u': toggleMark(schema.marks.underline!),
           'Mod-e': toggleMark(schema.marks.code!),
+          'Shift-Mod-x': toggleMark(schema.marks.s!),
+          'Shift-Mod-k': toggleMark(schema.marks.kbd!),
+          'Shift-Mod-h': toggleMark(schema.marks.highlight!),
           'Mod-k': editLink,
           // In a list item Tab nests and Shift-Tab un-nests; elsewhere they keep their usual meaning.
           Tab: (s) => props.node.type === 'listItem' && (indentItem(props.node.id, s.selection.from) || true),
@@ -219,15 +245,23 @@
           updateText(props.node.id, spans);
         }
         if (tr.selectionSet) setLastCursor(props.node.id, view.state.selection.anchor);
-        if (tr.docChanged || tr.selectionSet) updateSlash();
+        if (tr.docChanged || tr.selectionSet) {
+          updateSlash();
+          updateToolbar();
+        }
       },
       handlePaste(editor, event) {
         const data = event.clipboardData;
         if (!data) return false;
+        const imageFile = [...(data.files ?? [])].find((f) => f.type.startsWith('image/'));
+        if (imageFile) {
+          void uploadMediaFile(imageFile, { kind: 'inlineImage', blockId: props.node.id });
+          return true;
+        }
         const { from, to } = editor.state.selection;
         const before = docToSpans(editor.state.doc.cut(0, from));
         const after = docToSpans(editor.state.doc.cut(to));
-        const fragment = parseFragment(data.getData(FRAGMENT_TYPE));
+        const fragment = parseFragment(data.getData(FRAGMENT_TYPE)) ?? parseRichPaste(data.getData('text/html'), data.getData('text/plain'));
         if (fragment) {
           pasteFragment(props.node.id, fragment, before, after);
           return true;
@@ -262,20 +296,49 @@
         focus: () => {
           select(props.node.id);
           if (view) setLastCursor(props.node.id, view.state.selection.anchor);
+          updateToolbar();
           return false;
         },
         blur: () => {
           if (slashHere()) state.slash = null;
+          if (state.toolbar?.id === props.node.id) state.toolbar = null;
           return false;
         },
       },
     });
     registerEditorView(props.node.id, view);
+    registerToolbarHandler(props.node.id, (action) => {
+      if (!view) return;
+      if (action.kind === 'mark') {
+        const markType = schema.marks[action.mark];
+        if (!markType) return;
+        toggleMark(markType, action.className ? { className: action.className } : undefined)(view.state, view.dispatch);
+        view.focus();
+        updateToolbar();
+      } else if (action.kind === 'link') {
+        editLink(view.state);
+      } else if (action.kind === 'footnote') {
+        const pos = view.state.selection.to;
+        ensureFootnoteAndInsert((note, label) => {
+          if (!view) return;
+          const refNode = schema.nodes.footnoteRef!.create({ note, label });
+          view.dispatch(view.state.tr.insert(pos, refNode));
+          view.focus();
+        });
+      } else if (action.kind === 'inlineImage' && action.assetId) {
+        const pos = view.state.selection.to;
+        const imgNode = schema.nodes.inlineImage!.create({ asset: action.assetId, src: mediaSrc(action.src) });
+        view.dispatch(view.state.tr.insert(pos, imgNode));
+        view.focus();
+      }
+    });
     applyFocus();
   });
 
   onBeforeUnmount(() => {
     if (view) unregisterEditorView(props.node.id, view);
+    unregisterToolbarHandler(props.node.id);
+    if (state.toolbar?.id === props.node.id) state.toolbar = null;
     view?.destroy();
     view = null;
   });

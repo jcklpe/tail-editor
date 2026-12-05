@@ -65,13 +65,17 @@ function marksFor(span: { marks?: string[]; href?: string }): Mark[] {
   return marks;
 }
 
-export function spansToDoc(spans: Span[] = [], assets: Graph['assets'] = {}): PMNode {
+export function spansToDoc(
+  spans: Span[] = [],
+  assets: Graph['assets'] = {},
+  resolveSrc: (src: string) => string = (src) => src,
+): PMNode {
   const content: PMNode[] = [];
   for (const span of spans) {
     if (span.type === 'footnoteRef') {
       content.push(schema.nodes.footnoteRef!.create({ note: span.note, label: span.label }));
     } else if (span.type === 'inlineImage') {
-      content.push(schema.nodes.inlineImage!.create({ asset: span.asset, src: assets[span.asset]?.src ?? '' }));
+      content.push(schema.nodes.inlineImage!.create({ asset: span.asset, src: resolveSrc(assets[span.asset]?.src ?? '') }));
     } else {
       const marks = marksFor(span);
       // Line breaks inside a span become hard_break nodes.

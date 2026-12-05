@@ -1,8 +1,29 @@
 <script setup lang="ts">
   // One block in the canvas: the wrapper owns selection, dragging and alignment; the inside depends on the node type.
   import { computed, ref } from 'vue';
-  import { plainText, type GraphNode, type Span } from '../graph';
-  import { isBlockInCrossRange, moveNextTo, select, setFields, setImageSource, state } from '../editor';
+  import type { GraphNode, Span } from '../graph';
+  import {
+    addChildParagraph,
+    addColumn,
+    addFootnote,
+    addGalleryImage,
+    embedPreviewUrl,
+    isBlockInCrossRange,
+    mediaSrc,
+    moveNextTo,
+    openInsertPickerAfter,
+    removeFootnote,
+    select,
+    setEmbedUrl,
+    setFields,
+    setImageSource,
+    setMediaTextSource,
+    setVideoSource,
+    state,
+    updateFootnote,
+    uploadMediaFile,
+    type FootnoteItem,
+  } from '../editor';
   import SpanField from './SpanField.vue';
   import TextBlock from './TextBlock.vue';
 
@@ -17,14 +38,50 @@
     const id = node.value?.asset;
     return typeof id === 'string' ? state.graph?.assets[id] : undefined;
   });
-  const rootTag = computed(() => (node.value?.type === 'listItem' ? 'li' : node.value?.type === 'image' ? 'figure' : 'div'));
-  const hasCaption = computed(() => Boolean(plainText(node.value?.caption as Span[] | undefined)));
+  const rootTag = computed(() => (node.value?.type === 'listItem' ? 'li' : node.value?.type === 'image' || node.value?.type === 'video' ? 'figure' : 'div'));
+  const hasCaption = computed(() => Boolean((node.value?.caption as Span[] | undefined)?.length));
+  const hasCitation = computed(() => Boolean((node.value?.citation as Span[] | undefined)?.length));
+  const imageWidth = computed(() => {
+    const w = style.value.width;
+    if (typeof w === 'number') return `${w}px`;
+    if (typeof w === 'string' && w.trim()) return /^\d+$/.test(w.trim()) ? `${w.trim()}px` : w.trim();
+    return undefined;
+  });
+  const columnsTemplate = computed(() => {
+    if (node.value?.type !== 'columns') return undefined;
+    const widths = children.value.map((cid) => state.graph?.nodes[cid]?.style?.width).filter((w): w is string => typeof w === 'string' && w.trim().length > 0);
+    return widths.length === children.value.length && widths.length > 0 ? widths.join(' ') : undefined;
+  });
+  const embedIframe = computed(() => (typeof node.value?.url === 'string' ? embedPreviewUrl(node.value.url) : null));
+  const notes = computed(() => (node.value?.notes as FootnoteItem[] | undefined) ?? []);
+
   const dropAt = ref<'' | 'before' | 'after'>('');
+  const imageUpload = ref<HTMLInputElement | null>(null);
+  const videoUpload = ref<HTMLInputElement | null>(null);
+  const mediaTextUpload = ref<HTMLInputElement | null>(null);
+  const galleryUpload = ref<HTMLInputElement | null>(null);
+  let draggedHandle = false;
 
   function onDragStart(event: DragEvent) {
+    draggedHandle = true;
     event.dataTransfer?.setData('application/x-tailless-node', props.id);
     if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
     select(props.id);
+  }
+
+  function onHandleClick(event: MouseEvent) {
+    if (draggedHandle) {
+      draggedHandle = false;
+      return;
+    }
+    select(props.id);
+    const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    state.blockMenu = { id: props.id, x: box.left, y: box.bottom + 4 };
+  }
+
+  function onInsertClick(event: MouseEvent) {
+    const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    openInsertPickerAfter(props.id, box.left, box.bottom);
   }
 
   function onDragOver(event: DragEvent) {
@@ -34,6 +91,13 @@
   }
 
   function onDrop(event: DragEvent) {
+    const file = [...(event.dataTransfer?.files ?? [])].find((f) => f.type.startsWith('image/') || f.type.startsWith('video/'));
+    if (file && node.value) {
+      dropAt.value = '';
+      if (node.value.type === 'gallery' || node.value.type === 'megaGallery') void uploadMediaFile(file, { kind: 'gallery', id: props.id });
+      else if (node.value.type === 'image' || node.value.type === 'video' || node.value.type === 'mediaText') void uploadMediaFile(file, { kind: 'node', id: props.id });
+      return;
+    }
     const dragged = event.dataTransfer?.getData('application/x-tailless-node');
     const after = dropAt.value === 'after';
     dropAt.value = '';
@@ -42,6 +106,13 @@
 
   function onCodeChange(event: Event) {
     void setFields(props.id, { text: (event.target as HTMLTextAreaElement).value });
+  }
+
+  function onPickFile(event: Event, target: { kind: 'node'; id: string } | { kind: 'gallery'; id: string }) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (file) void uploadMediaFile(file, target);
   }
 </script>
 
@@ -68,7 +139,17 @@
     @dragleave.stop="dropAt = ''"
     @drop.stop.prevent="onDrop"
   >
-    <span class="handle" draggable="true" title="Drag to move; click to select" @dragstart.stop="onDragStart" @click.stop="select(id)">⠿</span>
+    <span class="block-gutter">
+      <button class="insert-btn" type="button" title="Insert block below" @click.stop="onInsertClick">+</button>
+      <span
+        class="handle"
+        draggable="true"
+        title="Drag to move; click for block menu"
+        @dragstart.stop="onDragStart"
+        @dragend="draggedHandle = false"
+        @click.stop="onHandleClick"
+      >⠿</span>
+    </span>
 
     <TextBlock v-if="node.type === 'paragraph'" :node="node" tag="p" />
     <TextBlock v-else-if="node.type === 'heading'" :node="node" :tag="`h${node.level ?? 2}`" />
@@ -81,35 +162,109 @@
     </component>
 
     <template v-else-if="node.type === 'image'">
-      <img v-if="asset" :src="asset.src" :alt="asset.alt ?? ''" draggable="false" />
-      <form v-else class="image-source" @submit.prevent="setImageSource(id, (($event.target as HTMLFormElement).elements.namedItem('src') as HTMLInputElement).value.trim())" @click.stop>
+      <img
+        v-if="asset"
+        :src="mediaSrc(asset.src)"
+        :alt="asset.alt ?? ''"
+        :style="imageWidth ? { width: imageWidth } : undefined"
+        draggable="false"
+      />
+      <form
+        v-else
+        class="media-source"
+        @submit.prevent="setImageSource(id, (($event.target as HTMLFormElement).elements.namedItem('src') as HTMLInputElement).value.trim())"
+        @click.stop
+      >
         <input name="src" type="url" placeholder="Paste an image URL and press Enter" :autofocus="state.selected === id" />
+        <button type="button" @click="imageUpload?.click()">Upload…</button>
+        <input ref="imageUpload" type="file" accept="image/*" hidden @change="onPickFile($event, { kind: 'node', id })" />
       </form>
       <figcaption v-if="asset && (hasCaption || state.selected === id)">
         <SpanField :node-id="id" field="caption" placeholder="Add a caption" />
       </figcaption>
     </template>
 
-    <div v-else-if="node.type === 'gallery' || node.type === 'megaGallery'" class="gallery" :style="{ '--columns': String(style.columns ?? 3) }">
-      <BlockItem v-for="child in children" :id="child" :key="child" />
-    </div>
+    <template v-else-if="node.type === 'video'">
+      <video v-if="asset" :src="mediaSrc(asset.src)" controls preload="metadata" />
+      <form
+        v-else
+        class="media-source"
+        @submit.prevent="setVideoSource(id, (($event.target as HTMLFormElement).elements.namedItem('src') as HTMLInputElement).value.trim())"
+        @click.stop
+      >
+        <input name="src" type="url" placeholder="Paste a video URL and press Enter" :autofocus="state.selected === id" />
+        <button type="button" @click="videoUpload?.click()">Upload…</button>
+        <input ref="videoUpload" type="file" accept="video/*" hidden @change="onPickFile($event, { kind: 'node', id })" />
+      </form>
+      <figcaption v-if="asset && (hasCaption || state.selected === id)">
+        <SpanField :node-id="id" field="caption" placeholder="Add a video caption" />
+      </figcaption>
+    </template>
 
-    <div v-else-if="node.type === 'columns'" class="columns">
-      <BlockItem v-for="child in children" :id="child" :key="child" />
-    </div>
+    <template v-else-if="node.type === 'gallery' || node.type === 'megaGallery'">
+      <div class="gallery" :style="{ '--columns': String(style.columns ?? 3) }">
+        <BlockItem v-for="child in children" :id="child" :key="child" />
+      </div>
+      <div v-if="state.selected === id || !children.length" class="container-actions" @click.stop>
+        <button type="button" @click="addGalleryImage(id)">+ Add image URL</button>
+        <button type="button" @click="galleryUpload?.click()">+ Upload image…</button>
+        <input ref="galleryUpload" type="file" accept="image/*" hidden @change="onPickFile($event, { kind: 'gallery', id })" />
+      </div>
+      <div v-if="hasCaption || state.selected === id" class="gallery-caption">
+        <SpanField :node-id="id" field="caption" placeholder="Add gallery caption" />
+      </div>
+    </template>
+
+    <template v-else-if="node.type === 'columns'">
+      <div class="columns" :style="columnsTemplate ? { gridTemplateColumns: columnsTemplate } : undefined">
+        <BlockItem v-for="child in children" :id="child" :key="child" />
+      </div>
+      <div v-if="state.selected === id" class="container-actions" @click.stop>
+        <button type="button" @click="addColumn(id)">+ Add column</button>
+      </div>
+    </template>
 
     <template v-else-if="node.type === 'mediaText'">
-      <img v-if="asset" class="media-text-image" :src="asset.src" :alt="asset.alt ?? ''" draggable="false" />
-      <BlockItem v-for="child in children" :id="child" :key="child" />
+      <div class="media-text-grid" :style="{ '--media-width': `${style.mediaWidth ?? 50}%` }">
+        <div class="media-text-media">
+          <img v-if="asset" class="media-text-image" :src="mediaSrc(asset.src)" :alt="asset.alt ?? ''" draggable="false" />
+          <form
+            v-else
+            class="media-source"
+            @submit.prevent="setMediaTextSource(id, (($event.target as HTMLFormElement).elements.namedItem('src') as HTMLInputElement).value.trim())"
+            @click.stop
+          >
+            <input name="src" type="url" placeholder="Image URL" />
+            <button type="button" @click="mediaTextUpload?.click()">Upload…</button>
+            <input ref="mediaTextUpload" type="file" accept="image/*" hidden @change="onPickFile($event, { kind: 'node', id })" />
+          </form>
+        </div>
+        <div class="media-text-body">
+          <BlockItem v-for="child in children" :id="child" :key="child" />
+          <button v-if="!children.length || state.selected === id" class="inline-add" type="button" @click.stop="addChildParagraph(id)">+ Paragraph</button>
+        </div>
+      </div>
     </template>
 
     <blockquote v-else-if="node.type === 'quote'" class="quote">
       <BlockItem v-for="child in children" :id="child" :key="child" />
+      <button v-if="!children.length || state.selected === id" class="inline-add" type="button" @click.stop="addChildParagraph(id)">+ Paragraph</button>
+      <cite v-if="hasCitation || state.selected === id" class="citation">
+        <SpanField :node-id="id" field="citation" placeholder="Add citation" />
+      </cite>
+    </blockquote>
+
+    <blockquote v-else-if="node.type === 'pullquote'" class="pullquote">
+      <TextBlock :node="node" tag="p" />
+      <cite v-if="hasCitation || state.selected === id" class="citation">
+        <SpanField :node-id="id" field="citation" placeholder="Add citation" />
+      </cite>
     </blockquote>
 
     <template v-else-if="node.type === 'group' || node.type === 'column'">
       <span v-if="style.className" class="container-label">{{ style.className }}</span>
       <BlockItem v-for="child in children" :id="child" :key="child" />
+      <button v-if="!children.length || state.selected === id" class="inline-add" type="button" @click.stop="addChildParagraph(id)">+ Paragraph</button>
     </template>
 
     <textarea
@@ -122,13 +277,42 @@
       @click.stop="select(id)"
     />
 
-    <blockquote v-else-if="node.type === 'pullquote'" class="pullquote">{{ plainText(node.inline) }}</blockquote>
-    <div v-else-if="node.type === 'embed'" class="preview">Embed · {{ node.provider || 'link' }} · {{ node.url }}</div>
-    <video v-else-if="node.type === 'video' && asset" :src="asset.src" controls preload="metadata" />
+    <div v-else-if="node.type === 'embed'" class="embed-block">
+      <form
+        v-if="!node.url"
+        class="media-source"
+        @submit.prevent="setEmbedUrl(id, (($event.target as HTMLFormElement).elements.namedItem('url') as HTMLInputElement).value)"
+        @click.stop
+      >
+        <input name="url" type="url" placeholder="Paste YouTube, Vimeo, or Sketchfab URL and press Enter" :autofocus="state.selected === id" />
+      </form>
+      <template v-else>
+        <div class="embed-meta">
+          <span>Embed · {{ node.provider || 'link' }}</span>
+          <a :href="String(node.url)" target="_blank" rel="noreferrer" @click.stop>{{ node.url }}</a>
+        </div>
+        <iframe
+          v-if="embedIframe"
+          class="embed-frame"
+          :src="embedIframe"
+          loading="lazy"
+          allowfullscreen
+        />
+      </template>
+    </div>
+
     <hr v-else-if="node.type === 'separator'" />
-    <ol v-else-if="node.type === 'footnotes'" class="footnotes">
-      <li v-for="note in node.notes as { id: string; inline: Span[] }[]" :key="note.id">{{ plainText(note.inline) }}</li>
-    </ol>
+
+    <div v-else-if="node.type === 'footnotes'" class="footnotes-block">
+      <ol class="footnotes">
+        <li v-for="note in notes" :key="note.id" :data-note-id="note.id" class="footnote-row">
+          <SpanField :node-id="id" field="notes" :value="note.inline" placeholder="Write footnote text…" @save="updateFootnote(id, note.id, $event)" />
+          <button class="footnote-del" type="button" title="Delete footnote" @click.stop="removeFootnote(id, note.id)">×</button>
+        </li>
+      </ol>
+      <button v-if="state.selected === id || !notes.length" class="inline-add" type="button" @click.stop="addFootnote(id)">+ Add footnote</button>
+    </div>
+
     <div v-else class="preview">{{ node.type }}</div>
   </component>
 </template>

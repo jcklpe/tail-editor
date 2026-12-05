@@ -1,11 +1,14 @@
 <script setup lang="ts">
-  import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-  import { TEXT_TYPES } from './graph';
+  import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+  import { plainText, TEXT_TYPES } from './graph';
   import { FRAGMENT_TYPE, parseFragment } from './clipboard';
+  import { parseRichPaste } from './paste';
   import {
     collapseTextSelection,
     copySelection,
+    deleteDoc,
     deleteSelection,
+    duplicateDoc,
     extendSelection,
     extendTextSelection,
     focusBlock,
@@ -34,10 +37,40 @@
   import { TextSelection } from 'prosemirror-state';
   import type { TextEndpoint } from './selection';
   import BlockItem from './components/BlockItem.vue';
+  import BlockMenu from './components/BlockMenu.vue';
   import DocumentTitle from './components/DocumentTitle.vue';
+  import FindBar from './components/FindBar.vue';
+  import FormatToolbar from './components/FormatToolbar.vue';
   import Inspector from './components/Inspector.vue';
-  import SlashMenu from './components/SlashMenu.vue';
   import LinkEditor from './components/LinkEditor.vue';
+  import OutlinePanel from './components/OutlinePanel.vue';
+  import SlashMenu from './components/SlashMenu.vue';
+
+  const navTab = ref<'docs' | 'outline'>('docs');
+  const search = ref('');
+  const kindFilter = ref('all');
+  const newKind = ref('post');
+
+  const filteredDocs = computed(() => {
+    const q = search.value.trim().toLowerCase();
+    return state.docs.filter((doc) => {
+      if (kindFilter.value !== 'all' && doc.kind !== kindFilter.value) return false;
+      if (!q) return true;
+      return doc.title.toLowerCase().includes(q) || doc.slug.toLowerCase().includes(q);
+    });
+  });
+
+  const wordCount = computed(() => {
+    const graph = state.graph;
+    if (!graph) return 0;
+    let count = 0;
+    for (const node of Object.values(graph.nodes)) {
+      const text = node.inline ? plainText(node.inline) : typeof node.text === 'string' ? node.text : '';
+      const words = text.trim().split(/\s+/).filter(Boolean);
+      count += words.length;
+    }
+    return count;
+  });
 
   // The clipboard catcher is a hidden field that holds focus while blocks are selected, because browsers send copy, cut and paste only to a focused field or a text selection. It does not count as a text field.
   const catcher = ref<HTMLTextAreaElement | null>(null);
@@ -62,6 +95,11 @@
   // Block-level keys: they act on the selected block or cross-block text selection when focus is not inside a text field. Moving works while typing too.
   function onKeydown(event: KeyboardEvent) {
     const mod = event.metaKey || event.ctrlKey;
+    if (mod && event.key.toLowerCase() === 'f') {
+      event.preventDefault();
+      state.findOpen = !state.findOpen;
+      return;
+    }
     if (mod && event.key.toLowerCase() === 'z' && !event.defaultPrevented && !isEditable(event.target)) {
       event.preventDefault();
       void (event.shiftKey ? redo() : undo());
@@ -146,7 +184,9 @@
   function onClipboard(event: ClipboardEvent) {
     if (!event.clipboardData || isEditable(document.activeElement)) return;
     if (event.type === 'paste') {
-      const fragment = parseFragment(event.clipboardData.getData(FRAGMENT_TYPE));
+      const fragment =
+        parseFragment(event.clipboardData.getData(FRAGMENT_TYPE)) ??
+        parseRichPaste(event.clipboardData.getData('text/html'), event.clipboardData.getData('text/plain'));
       if (state.textRange) {
         if (pasteOverTextSelection(event.clipboardData, fragment)) event.preventDefault();
       } else if (pasteAfterSelection(event.clipboardData, fragment)) {
@@ -178,7 +218,8 @@
 
   function onMouseDown(event: MouseEvent) {
     const target = event.target as Element;
-    if (event.button !== 0 || target.closest('.handle, input, textarea, select, button')) return;
+    if (state.blockMenu && !target.closest('.block-menu, .handle')) state.blockMenu = null;
+    if (event.button !== 0 || target.closest('.handle, .insert-btn, .block-menu, .format-toolbar, input, textarea, select, button')) return;
     const textId = textBlockAt(target);
     const id = blockAt(target);
     const cursor = getLastCursor();
@@ -250,6 +291,10 @@
     draggedRange = false;
   }
 
+  function confirmDelete(path: string, title: string) {
+    if (window.confirm(`Delete "${title || path}" from disk?`)) void deleteDoc(path);
+  }
+
   onMounted(() => {
     void restoreSession();
     window.addEventListener('keydown', onKeydown);
@@ -271,18 +316,52 @@
   <div class="shell">
     <nav class="documents">
       <button class="folder" :title="state.dir" @click="pickFolder">{{ state.dir ? state.dir.split('/').slice(-2).join('/') : 'Open folder…' }}</button>
-      <ul>
-        <li v-for="doc in state.docs" :key="doc.path">
-          <button :class="{ 'is-open': doc.path === state.path }" @click="openDocument(doc.path)">
-            <span>{{ doc.title }}</span>
-            <small>{{ doc.kind }}</small>
-          </button>
-        </li>
-      </ul>
-      <button v-if="state.dir" class="new-document" @click="newDocument">+ New document</button>
+
+      <div class="sidebar-tabs">
+        <button :class="{ 'is-active': navTab === 'docs' }" @click="navTab = 'docs'">Docs ({{ state.docs.length }})</button>
+        <button :class="{ 'is-active': navTab === 'outline' }" @click="navTab = 'outline'">Outline</button>
+      </div>
+
+      <template v-if="navTab === 'docs'">
+        <div v-if="state.dir" class="doc-filters">
+          <input v-model="search" class="doc-search" placeholder="Filter documents…" />
+          <select v-model="kindFilter" class="doc-kind-filter">
+            <option value="all">All kinds</option>
+            <option value="post">post</option>
+            <option value="caseStudy">caseStudy</option>
+            <option value="page">page</option>
+            <option value="settings">settings</option>
+          </select>
+        </div>
+
+        <ul>
+          <li v-for="doc in filteredDocs" :key="doc.path" class="doc-row">
+            <button class="doc-btn" :class="{ 'is-open': doc.path === state.path }" @click="openDocument(doc.path)">
+              <span>{{ doc.title || doc.slug }}</span>
+              <small>{{ doc.kind }}</small>
+            </button>
+            <span class="doc-row-actions">
+              <button type="button" title="Duplicate" @click.stop="duplicateDoc(doc.path)">⧉</button>
+              <button type="button" class="danger" title="Delete" @click.stop="confirmDelete(doc.path, doc.title)">×</button>
+            </span>
+          </li>
+        </ul>
+
+        <div v-if="state.dir" class="new-doc-row">
+          <button class="new-document" @click="newDocument(newKind)">+ New {{ newKind }}</button>
+          <select v-model="newKind" class="new-doc-kind" title="Kind for new document">
+            <option value="post">post</option>
+            <option value="caseStudy">caseStudy</option>
+            <option value="page">page</option>
+          </select>
+        </div>
+      </template>
+
+      <OutlinePanel v-else />
     </nav>
 
     <main class="canvas" @click="select(null)">
+      <FindBar />
       <article v-if="state.graph" class="document">
         <DocumentTitle :key="state.path" />
         <BlockItem v-for="id in state.graph.doc.children" :id="id" :key="id" />
@@ -291,6 +370,8 @@
     </main>
 
     <Inspector />
+    <FormatToolbar />
+    <BlockMenu />
     <SlashMenu />
     <LinkEditor />
 
@@ -298,6 +379,8 @@
 
     <footer class="status">
       <span>{{ state.saving ? 'Saving…' : state.revision ? `Saved · ${state.revision}` : '' }}</span>
+      <span v-if="state.graph" class="status-note">{{ wordCount }} words</span>
+      <button v-if="state.graph" class="status-btn" type="button" @click="state.findOpen = !state.findOpen">Find (⌘F)</button>
       <span v-if="state.status" class="status-note">{{ state.status }}</span>
       <span v-if="state.error" class="status-error">{{ state.error }}</span>
     </footer>

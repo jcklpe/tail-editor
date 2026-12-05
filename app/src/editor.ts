@@ -1,7 +1,7 @@
 // Editor state and actions. Every change becomes store operations sent through the backend; nothing here writes files.
 import type { EditorView } from 'prosemirror-view';
 import { nextTick, reactive, toRaw } from 'vue';
-import { backend, ConflictError, type DocumentSummary } from './backend';
+import { backend, ConflictError, resolveMediaSrc, type DocumentSummary } from './backend';
 import { applyLocal, newNodeId, plainText, siblingsOf, TEXT_TYPES, type Graph, type GraphNode, type Op, type Span } from './graph';
 import { turnInto, type BlockKind } from './blocks';
 import {
@@ -22,6 +22,17 @@ export type FocusTarget = { id: string; pos: 'start' | 'end' | number };
 export type SlashState = { id: string; from: number; query: string; x: number; y: number; index: number };
 // The open link editor (⌘K): which block, the current address, and where to draw it.
 export type LinkState = { id: string; href: string; x: number; y: number };
+// The floating formatting bar above a text selection.
+export type ToolbarState = {
+  id: string;
+  x: number;
+  y: number;
+  marks: Record<string, boolean>;
+  highlightClass: string;
+  hasLink: boolean;
+};
+// Block handle menu (`⠿`).
+export type BlockMenuState = { id: string; x: number; y: number };
 
 export const state = reactive({
   dir: '',
@@ -37,6 +48,9 @@ export const state = reactive({
   focus: null as FocusTarget | null,
   slash: null as SlashState | null,
   link: null as LinkState | null,
+  toolbar: null as ToolbarState | null,
+  blockMenu: null as BlockMenuState | null,
+  findOpen: false,
   saving: false,
   status: '',
   error: '',
@@ -125,6 +139,8 @@ export async function openDocument(path: string) {
     state.selected = null;
     state.range = [];
     state.textRange = null;
+    state.toolbar = null;
+    state.blockMenu = null;
     externalRevision = '';
     remember('tailless.path', path);
     stopWatching = await api.watch(path, onOutsideChange);
@@ -134,12 +150,12 @@ export async function openDocument(path: string) {
 }
 
 // Makes an untitled document in the open folder, opens it, and puts the cursor in the title with the placeholder name selected.
-export async function newDocument() {
+export async function newDocument(kind = 'post') {
   if (!state.dir) return;
   const api = await backend;
   state.error = '';
   try {
-    const { path } = await api.create(state.dir, 'Untitled', 'post');
+    const { path } = await api.create(state.dir, 'Untitled', kind);
     state.docs = await api.list(state.dir);
     await openDocument(path);
     await nextTick();
@@ -311,6 +327,7 @@ export function select(id: string | null) {
   state.selected = id;
   state.range = [];
   state.textRange = null;
+  state.blockMenu = null;
 }
 
 export function focusBlock(target: FocusTarget) {
@@ -500,12 +517,34 @@ export function convertBlock(id: string, kind: BlockKind, spans: Span[]): boolea
 export function chooseBlockKind(id: string, kind: BlockKind, spans: Span[]) {
   state.slash = null;
   const empty = !plainText(spans).trim();
-  if (empty || kind === 'separator' || kind === 'image') {
+  const insertsAfter = new Set<BlockKind>(['separator', 'image', 'video', 'embed', 'gallery', 'megaGallery', 'columns', 'group', 'mediaText', 'footnotes']);
+  if (empty || insertsAfter.has(kind)) {
     if (!convertBlock(id, kind, spans)) insertKindAfter(id, kind);
     return;
   }
   pendingText.set(id, spans);
   insertKindAfter(id, kind);
+}
+
+export function convertNodeToKind(id: string, kind: BlockKind) {
+  const graph = state.graph;
+  const node = graph?.nodes[id];
+  if (!graph || !node) return;
+  const spans = TEXT_TYPES.has(node.type) ? currentSpans(id) : [];
+  if (convertBlock(id, kind, spans)) return;
+  insertKindAfter(id, kind);
+}
+
+export function openInsertPickerAfter(id: string, x: number, y: number) {
+  const graph = state.graph;
+  if (!graph) return;
+  const { parent, list } = siblingsOf(graph, id);
+  const fresh: GraphNode = { id: newNodeId(graph, 'paragraph', ''), type: 'paragraph', inline: [] };
+  void commit([{ op: 'insert', node: fresh, parent, index: list.indexOf(id) + 1 }]);
+  if (!state.graph?.nodes[fresh.id]) return;
+  focusBlock({ id: fresh.id, pos: 'start' });
+  state.slash = { id: fresh.id, from: 0, query: '', x, y, index: 0 };
+  setSlashPicker((kind) => chooseBlockKind(fresh.id, kind, []));
 }
 
 function insertKindAfter(id: string, kind: BlockKind) {
@@ -524,7 +563,7 @@ export function splitBlock(id: string, before: Span[], after: Span[]) {
   const node = graph?.nodes[id];
   if (!graph || !node) return;
   if (node.type === 'listItem' && !plainText(before) && !plainText(after) && convertBlock(id, 'paragraph', [])) return;
-  const type = node.type === 'heading' ? 'paragraph' : node.type;
+  const type = node.type === 'heading' || node.type === 'pullquote' ? 'paragraph' : node.type;
   const fresh: GraphNode = { id: newNodeId(graph, type, plainText(after)), type, inline: after };
   const { parent, list } = siblingsOf(graph, id);
   pendingText.set(id, before);
@@ -1014,6 +1053,304 @@ export function setStyle(id: string, key: string, value: unknown) {
   if (value === '' || value === null || value === undefined) delete style[key];
   else style[key] = value;
   return setFields(id, { style: Object.keys(style).length ? style : null });
+}
+
+export function mediaSrc(src?: string): string {
+  return resolveMediaSrc(state.dir, src ?? '');
+}
+
+export type ToolbarAction =
+  | { kind: 'mark'; mark: string; className?: string }
+  | { kind: 'link' }
+  | { kind: 'footnote' }
+  | { kind: 'inlineImage'; src: string; assetId?: string };
+
+const toolbarHandlers = new Map<string, (action: ToolbarAction) => void>();
+export function registerToolbarHandler(id: string, handler: (action: ToolbarAction) => void) {
+  toolbarHandlers.set(id, handler);
+}
+export function unregisterToolbarHandler(id: string) {
+  toolbarHandlers.delete(id);
+}
+export function runToolbarAction(action: ToolbarAction) {
+  const id = state.toolbar?.id;
+  if (id) toolbarHandlers.get(id)?.(action);
+}
+
+export function duplicateBlocks(ids = selectedBlocks()) {
+  const graph = state.graph;
+  if (!graph || !ids.length) return;
+  const live = withPendingText(graph);
+  const fragment = fragmentOf(live, ids);
+  const target = ids.at(-1)!;
+  const { parent, list } = siblingsOf(live, target);
+  const { ops, roots } = pasteOps(live, fragment, parent, list.indexOf(target) + 1);
+  void commit(ops);
+  if (roots.length === 1) select(roots[0]!);
+  else if (roots.length > 1) selectRange(roots[0]!, roots.at(-1)!);
+}
+
+function makeAssetId(graph: Graph, hint: string, fallback = 'media'): string {
+  const base = `asset-${hint.toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || fallback}`;
+  let id = base;
+  for (let n = 2; graph.assets[id]; n++) id = `${base}-${n}`;
+  return id;
+}
+
+export async function uploadMediaFile(file: File, target: { kind: 'node'; id: string } | { kind: 'gallery'; id: string } | { kind: 'featured' } | { kind: 'inlineImage'; blockId: string }) {
+  if (!state.dir || !state.graph) return;
+  const api = await backend;
+  try {
+    const imported = await api.importMedia(state.dir, file);
+    const graph = state.graph;
+    const existing = Object.values(graph.assets).find((a) => a.src === imported.src);
+    const assetId = existing?.id ?? (graph.assets[imported.asset_id] ? makeAssetId(graph, file.name) : imported.asset_id);
+    const ops: Op[] = [];
+    if (!existing) {
+      const asset: Record<string, unknown> = { src: imported.src, alt: '' };
+      if (imported.width) asset.width = imported.width;
+      if (imported.height) asset.height = imported.height;
+      if (imported.kind !== 'image') asset.kind = imported.kind;
+      ops.push({ op: 'setAsset', id: assetId, asset });
+    }
+    if (target.kind === 'node') {
+      ops.push({ op: 'setFields', node: target.id, fields: { asset: assetId } });
+      await commit(ops);
+    } else if (target.kind === 'gallery') {
+      const gallery = graph.nodes[target.id];
+      const imgId = newNodeId(graph, 'image', file.name);
+      ops.push({ op: 'insert', node: { id: imgId, type: 'image', asset: assetId }, parent: target.id, index: gallery?.children?.length ?? 0 });
+      await commit(ops);
+    } else if (target.kind === 'featured') {
+      ops.push({ op: 'setDoc', fields: { featured: assetId } });
+      await commit(ops);
+    } else if (target.kind === 'inlineImage') {
+      await commit(ops);
+      toolbarHandlers.get(target.blockId)?.({ kind: 'inlineImage', src: imported.src, assetId });
+    }
+    note(`Imported ${file.name}`);
+  } catch (error) {
+    state.error = `Could not import ${file.name}: ${(error as Error).message}`;
+  }
+}
+
+export function setVideoSource(id: string, src: string) {
+  const graph = state.graph;
+  if (!graph || !src) return;
+  const assetId = makeAssetId(graph, src.split(/[?#]/)[0]!.split('/').pop() ?? '', 'video');
+  void commit([
+    { op: 'setAsset', id: assetId, asset: { src, alt: '', kind: 'video' } },
+    { op: 'setFields', node: id, fields: { asset: assetId } },
+  ]);
+}
+
+export function setMediaTextSource(id: string, src: string) {
+  setImageSource(id, src);
+}
+
+export function detectEmbedMeta(url: string): { provider?: string; kind?: string } {
+  const lower = url.toLowerCase();
+  if (lower.includes('youtube.com') || lower.includes('youtu.be')) return { provider: 'youtube', kind: 'video' };
+  if (lower.includes('vimeo.com')) return { provider: 'vimeo', kind: 'video' };
+  if (lower.includes('sketchfab.com')) return { provider: 'sketchfab', kind: 'rich' };
+  if (lower.includes('codepen.io')) return { provider: 'codepen', kind: 'rich' };
+  return { kind: 'rich' };
+}
+
+export function embedPreviewUrl(url: string): string | null {
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname.includes('youtube.com') && parsed.searchParams.get('v')) {
+      return `https://www.youtube.com/embed/${parsed.searchParams.get('v')}`;
+    }
+    if (parsed.hostname === 'youtu.be' && parsed.pathname.slice(1)) {
+      return `https://www.youtube.com/embed/${parsed.pathname.slice(1)}`;
+    }
+    if (parsed.hostname.includes('vimeo.com') && /^\/\d+/.test(parsed.pathname)) {
+      return `https://player.vimeo.com/video${parsed.pathname}`;
+    }
+    if (parsed.hostname.includes('sketchfab.com')) {
+      const m = parsed.pathname.match(/([a-f0-9]{32})/i);
+      if (m) return `https://sketchfab.com/models/${m[1]}/embed`;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+export function setEmbedUrl(id: string, url: string) {
+  const trimmed = url.trim();
+  if (!trimmed) return;
+  const { provider, kind } = detectEmbedMeta(trimmed);
+  void setFields(id, { url: trimmed, provider: provider ?? null, kind: kind ?? null });
+}
+
+export function addGalleryImage(galleryId: string, src?: string) {
+  const graph = state.graph;
+  const gallery = graph?.nodes[galleryId];
+  if (!graph || !gallery) return;
+  const index = gallery.children?.length ?? 0;
+  if (src?.trim()) {
+    const assetId = makeAssetId(graph, src.split(/[?#]/)[0]!.split('/').pop() ?? '', 'image');
+    const imgId = newNodeId(graph, 'image', '');
+    void commit([
+      { op: 'setAsset', id: assetId, asset: { src: src.trim(), alt: '' } },
+      { op: 'insert', node: { id: imgId, type: 'image', asset: assetId }, parent: galleryId, index },
+    ]);
+    select(imgId);
+  } else {
+    const imgId = newNodeId(graph, 'image', '');
+    void commit([{ op: 'insert', node: { id: imgId, type: 'image' }, parent: galleryId, index }]);
+    select(imgId);
+  }
+}
+
+export function addChildParagraph(parentId: string) {
+  const graph = state.graph;
+  const parent = graph?.nodes[parentId];
+  if (!graph || !parent) return;
+  const fresh: GraphNode = { id: newNodeId(graph, 'paragraph', ''), type: 'paragraph', inline: [] };
+  void commit([{ op: 'insert', node: fresh, parent: parentId, index: parent.children?.length ?? 0 }]);
+  focusBlock({ id: fresh.id, pos: 'start' });
+}
+
+export function addColumn(columnsId: string) {
+  const graph = state.graph;
+  const cols = graph?.nodes[columnsId];
+  if (!graph || !cols) return;
+  const taken = new Set<string>();
+  const colId = newNodeId(graph, 'column', '', taken);
+  const pId = newNodeId(graph, 'paragraph', '', taken);
+  void commit([
+    { op: 'insert', node: { id: colId, type: 'column', children: [] }, parent: columnsId, index: cols.children?.length ?? 0 },
+    { op: 'insert', node: { id: pId, type: 'paragraph', inline: [] }, parent: colId, index: 0 },
+  ]);
+  focusBlock({ id: pId, pos: 'start' });
+}
+
+export interface FootnoteItem {
+  id: string;
+  inline: Span[];
+}
+
+export function ensureFootnoteAndInsert(insertRef: (noteId: string, label: string) => void) {
+  const graph = state.graph;
+  if (!graph) return;
+  const existing = Object.values(graph.nodes).find((n) => n.type === 'footnotes');
+  const notes = ([...((existing?.notes as FootnoteItem[] | undefined) ?? [])] as FootnoteItem[]);
+  const noteId = `fn-${Math.random().toString(36).slice(2, 8)}`;
+  const label = String(notes.length + 1);
+  notes.push({ id: noteId, inline: [] });
+  if (existing) {
+    void commit([{ op: 'setFields', node: existing.id, fields: { notes } }]);
+  } else {
+    const fnId = newNodeId(graph, 'footnotes', '');
+    void commit([{ op: 'insert', node: { id: fnId, type: 'footnotes', notes }, parent: null, index: graph.doc.children.length }]);
+  }
+  insertRef(noteId, label);
+}
+
+export function addFootnote(footnotesId: string) {
+  const node = state.graph?.nodes[footnotesId];
+  if (!node) return;
+  const notes = [...((node.notes as FootnoteItem[] | undefined) ?? [])];
+  notes.push({ id: `fn-${Math.random().toString(36).slice(2, 8)}`, inline: [] });
+  void setFields(footnotesId, { notes });
+}
+
+export function updateFootnote(footnotesId: string, noteId: string, inline: Span[]) {
+  const node = state.graph?.nodes[footnotesId];
+  if (!node) return;
+  const notes = ((node.notes as FootnoteItem[] | undefined) ?? []).map((n) => (n.id === noteId ? { ...n, inline } : n));
+  void setFields(footnotesId, { notes });
+}
+
+export function removeFootnote(footnotesId: string, noteId: string) {
+  const graph = state.graph;
+  const node = graph?.nodes[footnotesId];
+  if (!graph || !node) return;
+  const live = withPendingText(graph);
+  const ops: Op[] = [];
+  // Strip any footnoteRef spans pointing at the removed note so validation stays clean.
+  for (const n of Object.values(live.nodes)) {
+    for (const field of ['inline', 'caption', 'citation'] as const) {
+      const spans = n[field] as Span[] | undefined;
+      if (!Array.isArray(spans) || !spans.some((s) => s.type === 'footnoteRef' && s.note === noteId)) continue;
+      const cleaned = spans.filter((s) => !(s.type === 'footnoteRef' && s.note === noteId));
+      if (field === 'inline') {
+        pendingText.delete(n.id);
+        ops.push({ op: 'setInline', node: n.id, inline: cleaned });
+      } else {
+        ops.push({ op: 'setFields', node: n.id, fields: { [field]: cleaned.length ? cleaned : null } });
+      }
+    }
+  }
+  const notes = ((node.notes as FootnoteItem[] | undefined) ?? []).filter((n) => n.id !== noteId);
+  ops.push({ op: 'setFields', node: footnotesId, fields: { notes } });
+  void commit(ops);
+}
+
+export function setDocFields(fields: Record<string, unknown>) {
+  if (!state.graph) return;
+  void commit([{ op: 'setDoc', fields }]);
+  const listed = state.docs.find((doc) => doc.path === state.path);
+  if (listed) {
+    if (typeof fields.title === 'string') listed.title = fields.title;
+    if (typeof fields.kind === 'string') listed.kind = fields.kind;
+    if (typeof fields.excerpt === 'string') listed.excerpt = fields.excerpt;
+    if (typeof fields.date === 'string') listed.date = fields.date;
+  }
+}
+
+export function renameCurrentSlug(slug: string) {
+  if (!state.path || !slug.trim()) return;
+  renameDocument(state.path, slug.trim());
+}
+
+export async function duplicateDoc(path: string) {
+  if (!state.dir) return;
+  const api = await backend;
+  try {
+    const { path: copyPath } = await api.duplicate(path);
+    state.docs = await api.list(state.dir);
+    await openDocument(copyPath);
+    note('Duplicated document');
+  } catch (error) {
+    state.error = `Could not duplicate: ${(error as Error).message}`;
+  }
+}
+
+export async function deleteDoc(path: string) {
+  if (!state.dir) return;
+  const api = await backend;
+  try {
+    await api.remove(path);
+    state.docs = await api.list(state.dir);
+    if (state.path === path) {
+      stopWatching?.();
+      stopWatching = null;
+      state.path = '';
+      state.graph = null;
+      state.revision = '';
+      state.selected = null;
+      state.range = [];
+      state.textRange = null;
+      const next = state.docs[0]?.path;
+      if (next) await openDocument(next);
+    }
+    note('Deleted document');
+  } catch (error) {
+    state.error = `Could not delete: ${(error as Error).message}`;
+  }
+}
+
+export function registerInlineImageAsset(src: string): string | null {
+  const graph = state.graph;
+  if (!graph || !src.trim()) return null;
+  const assetId = makeAssetId(graph, src.split(/[?#]/)[0]!.split('/').pop() ?? '', 'inline');
+  void commit([{ op: 'setAsset', id: assetId, asset: { src: src.trim(), alt: '' } }]);
+  return assetId;
 }
 
 // Development builds expose the live editor state for debugging in the browser console.

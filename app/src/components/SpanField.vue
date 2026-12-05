@@ -9,12 +9,13 @@
   import { docToSpans, sameSpans, schema, spansToDoc } from '../spans';
   import { changedByBrowserHistory, redrawEditor, select, setFields, state } from '../editor';
 
-  const props = defineProps<{ nodeId: string; field: string; placeholder: string }>();
+  const props = defineProps<{ nodeId: string; field: string; placeholder: string; value?: Span[] }>();
+  const emit = defineEmits<{ save: [spans: Span[]] }>();
   const host = ref<HTMLElement | null>(null);
   let view: EditorView | null = null;
   let timer: number | undefined;
 
-  const spans = () => (state.graph?.nodes[props.nodeId]?.[props.field] as Span[] | undefined) ?? [];
+  const spans = () => props.value ?? (state.graph?.nodes[props.nodeId]?.[props.field] as Span[] | undefined) ?? [];
   const create = () =>
     EditorState.create({
       doc: spansToDoc(spans(), state.graph?.assets),
@@ -24,6 +25,9 @@
           Escape: () => (view?.dom.blur(), true),
           'Mod-b': toggleMark(schema.marks.strong!),
           'Mod-i': toggleMark(schema.marks.em!),
+          'Mod-u': toggleMark(schema.marks.underline!),
+          'Mod-e': toggleMark(schema.marks.code!),
+          'Shift-Mod-x': toggleMark(schema.marks.s!),
         }),
         keymap(baseKeymap),
       ],
@@ -33,7 +37,10 @@
     window.clearTimeout(timer);
     if (!view) return;
     const next = docToSpans(view.state.doc);
-    if (!sameSpans(next, spans())) void setFields(props.nodeId, { [props.field]: next.length ? next : null });
+    if (!sameSpans(next, spans())) {
+      if (props.value !== undefined) emit('save', next);
+      else void setFields(props.nodeId, { [props.field]: next.length ? next : null });
+    }
   }
 
   onMounted(() => {

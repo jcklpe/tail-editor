@@ -49,7 +49,7 @@ export type Op =
   | { op: 'setAsset'; id: string; asset: Record<string, unknown> | null };
 
 // Block types whose text is edited inline with ProseMirror.
-export const TEXT_TYPES = new Set(['paragraph', 'heading', 'listItem']);
+export const TEXT_TYPES = new Set(['paragraph', 'heading', 'listItem', 'pullquote']);
 
 export function siblingsOf(graph: Graph, id: string): { parent: string | null; list: string[] } {
   const parent = graph.nodes[id]?.parent ?? null;

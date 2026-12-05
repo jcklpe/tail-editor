@@ -1,7 +1,26 @@
-// Block kinds the editor can create or convert to, and the store operations each conversion needs. Conversions keep the block's ID where the node survives (paragraph to heading, paragraph to list item, wrapping in a quote), because agents and compositions refer to blocks by ID.
+// Block kinds the editor can create or convert to, and the store operations each conversion needs. Conversions keep the block's ID where the node survives, because agents and compositions refer to blocks by ID.
 import { newNodeId, plainText, siblingsOf, type Graph, type GraphNode, type Op, type Span } from './graph';
 
-export type BlockKind = 'paragraph' | 'heading1' | 'heading2' | 'heading3' | 'bulleted' | 'numbered' | 'quote' | 'code' | 'separator' | 'image';
+export type BlockKind =
+  | 'paragraph'
+  | 'heading1'
+  | 'heading2'
+  | 'heading3'
+  | 'bulleted'
+  | 'numbered'
+  | 'quote'
+  | 'pullquote'
+  | 'code'
+  | 'separator'
+  | 'image'
+  | 'gallery'
+  | 'megaGallery'
+  | 'columns'
+  | 'group'
+  | 'mediaText'
+  | 'video'
+  | 'embed'
+  | 'footnotes';
 
 export const BLOCK_KINDS: { kind: BlockKind; label: string; hint: string; keywords: string }[] = [
   { kind: 'paragraph', label: 'Text', hint: 'Plain paragraph', keywords: 'paragraph text p' },
@@ -11,9 +30,18 @@ export const BLOCK_KINDS: { kind: BlockKind; label: string; hint: string; keywor
   { kind: 'bulleted', label: 'Bulleted list', hint: '-', keywords: 'ul unordered list bullet' },
   { kind: 'numbered', label: 'Numbered list', hint: '1.', keywords: 'ol ordered list number' },
   { kind: 'quote', label: 'Quote', hint: '>', keywords: 'blockquote citation' },
+  { kind: 'pullquote', label: 'Pullquote', hint: 'Highlight quote', keywords: 'pullquote callout quote' },
   { kind: 'code', label: 'Code', hint: '```', keywords: 'pre snippet' },
   { kind: 'separator', label: 'Separator', hint: '---', keywords: 'hr divider rule line' },
-  { kind: 'image', label: 'Image', hint: 'From a URL', keywords: 'picture photo img figure' },
+  { kind: 'image', label: 'Image', hint: 'URL or file', keywords: 'picture photo img figure' },
+  { kind: 'gallery', label: 'Gallery', hint: 'Grid of images', keywords: 'photos images grid' },
+  { kind: 'megaGallery', label: 'Mega Gallery', hint: 'Masonry + lightbox', keywords: 'masonry gallery photos videos' },
+  { kind: 'columns', label: 'Columns', hint: 'Side by side', keywords: 'layout grid split columns' },
+  { kind: 'group', label: 'Group', hint: 'Panel container', keywords: 'container section panel group' },
+  { kind: 'mediaText', label: 'Media & Text', hint: 'Image beside copy', keywords: 'media text split image' },
+  { kind: 'video', label: 'Video', hint: 'MP4, WebM or URL', keywords: 'video movie clip' },
+  { kind: 'embed', label: 'Embed', hint: 'YouTube, Vimeo, Sketchfab', keywords: 'youtube vimeo sketchfab iframe embed' },
+  { kind: 'footnotes', label: 'Footnotes', hint: 'Numbered endnotes', keywords: 'notes citations footnotes' },
 ];
 
 // Markdown-style prefixes typed at the start of a paragraph, followed by a space.
@@ -43,7 +71,7 @@ export interface Conversion {
 }
 
 const headingLevel = (kind: BlockKind) => ({ heading1: 1, heading2: 2, heading3: 3 })[kind as 'heading1'];
-const isTextBlock = (node: GraphNode) => node.type === 'paragraph' || node.type === 'heading';
+const isTextBlock = (node: GraphNode) => node.type === 'paragraph' || node.type === 'heading' || node.type === 'pullquote';
 
 // Turns block `id`, whose text is now `spans`, into `kind`. Returns undefined when the conversion does not apply to this block.
 export function turnInto(graph: Graph, id: string, kind: BlockKind, spans: Span[]): Conversion | undefined {
@@ -53,8 +81,8 @@ export function turnInto(graph: Graph, id: string, kind: BlockKind, spans: Span[
   const index = list.indexOf(id);
   const text: Op = { op: 'setInline', node: id, inline: spans };
 
-  if (kind === 'paragraph' || headingLevel(kind)) {
-    const type = kind === 'paragraph' ? 'paragraph' : 'heading';
+  if (kind === 'paragraph' || kind === 'pullquote' || headingLevel(kind)) {
+    const type = kind === 'paragraph' ? 'paragraph' : kind === 'pullquote' ? 'pullquote' : 'heading';
     const level = headingLevel(kind) ?? null;
     if (isTextBlock(node)) {
       const ops: Op[] = [text];
@@ -63,7 +91,6 @@ export function turnInto(graph: Graph, id: string, kind: BlockKind, spans: Span[
       return { ops, focus: id };
     }
     if (node.type === 'listItem' && parent && !node.children?.length) {
-      // Out of the list: the item becomes a block just before or after its list (middle items go after it).
       const listNode = graph.nodes[parent]!;
       const outer = siblingsOf(graph, parent);
       const at = outer.list.indexOf(parent) + (index === 0 ? 0 : 1);
@@ -82,7 +109,6 @@ export function turnInto(graph: Graph, id: string, kind: BlockKind, spans: Span[
     }
     if (!isTextBlock(node)) return undefined;
     const asItem: Op[] = [text, { op: 'setType', node: id, type: 'listItem' }, { op: 'setFields', node: id, fields: { level: null } }];
-    // Join a matching list right above instead of starting a new one.
     const above = graph.nodes[list[index - 1] ?? ''];
     if (above?.type === 'list' && Boolean(above.ordered) === Boolean(ordered)) {
       return { ops: [{ op: 'move', node: id, parent: above.id, index: above.children?.length ?? 0 }, ...asItem], focus: id };
@@ -99,10 +125,10 @@ export function turnInto(graph: Graph, id: string, kind: BlockKind, spans: Span[
   if (kind === 'quote') {
     if (!isTextBlock(node)) return undefined;
     const quoteId = newNodeId(graph, 'quote', plainText(spans));
-    return {
-      ops: [{ op: 'insert', node: { id: quoteId, type: 'quote', children: [] }, parent, index }, { op: 'move', node: id, parent: quoteId, index: 0 }, text],
-      focus: id,
-    };
+    const ops: Op[] = [{ op: 'insert', node: { id: quoteId, type: 'quote', children: [] }, parent, index }];
+    if (node.type !== 'paragraph') ops.push({ op: 'setType', node: id, type: 'paragraph' }, { op: 'setFields', node: id, fields: { level: null } });
+    ops.push({ op: 'move', node: id, parent: quoteId, index: 0 }, text);
+    return { ops, focus: id };
   }
 
   if (kind === 'code') {
@@ -110,17 +136,120 @@ export function turnInto(graph: Graph, id: string, kind: BlockKind, spans: Span[
     return { ops: [{ op: 'insert', node: code, parent, index }, { op: 'delete', node: id }], select: code.id };
   }
 
-  // Separators and images go in place of an empty block, or after a block with text.
   const empty = !plainText(spans).trim();
-  const fresh: GraphNode =
-    kind === 'separator' ? { id: newNodeId(graph, 'separator', ''), type: 'separator' } : { id: newNodeId(graph, 'image', ''), type: 'image' };
-  if (empty) {
-    const ops: Op[] = [{ op: 'insert', node: fresh, parent, index }];
-    if (kind === 'image') return { ops: [...ops, { op: 'delete', node: id }], select: fresh.id };
-    return { ops: [...ops, text], focus: id };
+  const insertAt = empty ? index : index + 1;
+  const taken = new Set<string>();
+  const prefixOps: Op[] = empty ? [] : [text];
+  const tailDelete: Op[] = empty ? [{ op: 'delete', node: id }] : [];
+
+  if (kind === 'separator') {
+    const sep: GraphNode = { id: newNodeId(graph, 'separator', '', taken), type: 'separator' };
+    if (empty) return { ops: [{ op: 'insert', node: sep, parent, index }, text], focus: id };
+    const after: GraphNode = { id: newNodeId(graph, 'paragraph', '', taken), type: 'paragraph', inline: [] };
+    return {
+      ops: [text, { op: 'insert', node: sep, parent, index: index + 1 }, { op: 'insert', node: after, parent, index: index + 2 }],
+      focus: after.id,
+    };
   }
-  const ops: Op[] = [text, { op: 'insert', node: fresh, parent, index: index + 1 }];
-  if (kind === 'image') return { ops, select: fresh.id };
-  const after: GraphNode = { id: newNodeId(graph, 'paragraph', ''), type: 'paragraph', inline: [] };
-  return { ops: [...ops, { op: 'insert', node: after, parent, index: index + 2 }], focus: after.id };
+
+  if (kind === 'image' || kind === 'video' || kind === 'embed') {
+    const fresh: GraphNode = { id: newNodeId(graph, kind, '', taken), type: kind };
+    return { ops: [...prefixOps, { op: 'insert', node: fresh, parent, index: insertAt }, ...tailDelete], select: fresh.id };
+  }
+
+  if (kind === 'gallery' || kind === 'megaGallery') {
+    if (node.type === 'gallery' || node.type === 'megaGallery') {
+      return { ops: node.type === kind ? [] : [{ op: 'setType', node: id, type: kind }], select: id };
+    }
+    const galId = newNodeId(graph, kind, '', taken);
+    const img: GraphNode = { id: newNodeId(graph, 'image', '', taken), type: 'image' };
+    const gal: GraphNode = { id: galId, type: kind, style: { columns: 3 }, children: [] };
+    return {
+      ops: [...prefixOps, { op: 'insert', node: gal, parent, index: insertAt }, { op: 'insert', node: img, parent: galId, index: 0 }, ...tailDelete],
+      select: galId,
+    };
+  }
+
+  if (kind === 'columns') {
+    const colsId = newNodeId(graph, 'columns', '', taken);
+    const c1 = newNodeId(graph, 'column', '', taken);
+    const c2 = newNodeId(graph, 'column', '', taken);
+    const p1 = newNodeId(graph, 'paragraph', '', taken);
+    const p2 = newNodeId(graph, 'paragraph', '', taken);
+    return {
+      ops: [
+        ...prefixOps,
+        { op: 'insert', node: { id: colsId, type: 'columns', children: [] }, parent, index: insertAt },
+        { op: 'insert', node: { id: c1, type: 'column', children: [] }, parent: colsId, index: 0 },
+        { op: 'insert', node: { id: c2, type: 'column', children: [] }, parent: colsId, index: 1 },
+        { op: 'insert', node: { id: p1, type: 'paragraph', inline: [] }, parent: c1, index: 0 },
+        { op: 'insert', node: { id: p2, type: 'paragraph', inline: [] }, parent: c2, index: 0 },
+        ...tailDelete,
+      ],
+      focus: p1,
+    };
+  }
+
+  if (kind === 'group' || kind === 'mediaText') {
+    const boxId = newNodeId(graph, kind, '', taken);
+    const pId = newNodeId(graph, 'paragraph', '', taken);
+    const box: GraphNode = { id: boxId, type: kind, children: [] };
+    if (kind === 'mediaText') box.style = { mediaWidth: 50 };
+    return {
+      ops: [
+        ...prefixOps,
+        { op: 'insert', node: box, parent, index: insertAt },
+        { op: 'insert', node: { id: pId, type: 'paragraph', inline: [] }, parent: boxId, index: 0 },
+        ...tailDelete,
+      ],
+      focus: pId,
+    };
+  }
+
+  if (kind === 'footnotes') {
+    const existing = Object.values(graph.nodes).find((n) => n.type === 'footnotes');
+    if (existing) return { ops: [], select: existing.id };
+    const fnId = newNodeId(graph, 'footnotes', '', taken);
+    return {
+      ops: [
+        ...prefixOps,
+        { op: 'insert', node: { id: fnId, type: 'footnotes', notes: [{ id: `fn-${Date.now().toString(36)}`, inline: [] }] }, parent, index: insertAt },
+        ...tailDelete,
+      ],
+      select: fnId,
+    };
+  }
+
+  return undefined;
+}
+
+// Available target conversions for an existing block (used by the Inspector and block handle menu).
+export function convertibleTargets(node: GraphNode): { kind: BlockKind; label: string }[] {
+  if (isTextBlock(node)) {
+    return [
+      { kind: 'paragraph', label: 'Paragraph' },
+      { kind: 'heading1', label: 'Heading 1' },
+      { kind: 'heading2', label: 'Heading 2' },
+      { kind: 'heading3', label: 'Heading 3' },
+      { kind: 'bulleted', label: 'Bulleted list' },
+      { kind: 'numbered', label: 'Numbered list' },
+      { kind: 'quote', label: 'Quote' },
+      { kind: 'pullquote', label: 'Pullquote' },
+      { kind: 'code', label: 'Code' },
+    ];
+  }
+  if (node.type === 'listItem') {
+    return [
+      { kind: 'paragraph', label: 'Paragraph' },
+      { kind: 'heading2', label: 'Heading 2' },
+      { kind: 'pullquote', label: 'Pullquote' },
+    ];
+  }
+  if (node.type === 'gallery' || node.type === 'megaGallery') {
+    return [
+      { kind: 'gallery', label: 'Gallery' },
+      { kind: 'megaGallery', label: 'Mega Gallery' },
+    ];
+  }
+  return [];
 }

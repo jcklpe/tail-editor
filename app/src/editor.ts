@@ -1,5 +1,5 @@
 // Editor state and actions. Every change becomes store operations sent through the backend; nothing here writes files.
-import { reactive, toRaw } from 'vue';
+import { nextTick, reactive, toRaw } from 'vue';
 import { backend, ConflictError, type DocumentSummary } from './backend';
 import { applyLocal, newNodeId, plainText, siblingsOf, TEXT_TYPES, type Graph, type GraphNode, type Op, type Span } from './graph';
 import { turnInto, type BlockKind } from './blocks';
@@ -102,6 +102,26 @@ export async function openDocument(path: string) {
     });
   } catch (error) {
     state.error = `Could not open ${path}: ${(error as Error).message}`;
+  }
+}
+
+// Makes an untitled document in the open folder, opens it, and puts the cursor in the title with the placeholder name selected.
+export async function newDocument() {
+  if (!state.dir) return;
+  const api = await backend;
+  state.error = '';
+  try {
+    const { path } = await api.create(state.dir, 'Untitled', 'post');
+    state.docs = await api.list(state.dir);
+    await openDocument(path);
+    await nextTick();
+    const title = document.querySelector<HTMLElement>('.document-title');
+    if (title) {
+      title.focus();
+      window.getSelection()?.selectAllChildren(title);
+    }
+  } catch (error) {
+    state.error = `Could not create a document: ${(error as Error).message}`;
   }
 }
 

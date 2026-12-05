@@ -1,4 +1,4 @@
-// Browser-mode backend for development: the same three commands the Tauri app exposes, served over HTTP.
+// Browser-mode backend for development: the same commands the Tauri app exposes, served over HTTP.
 // Reads and writes go through the `tailless` CLI, so the browser build uses the exact write path the desktop app and agents use.
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -64,6 +64,9 @@ export function devBackend(): Plugin {
             const { path: file, base, ops } = JSON.parse(await body(req));
             await run(['apply', file, '-', '--base', base], JSON.stringify(ops));
             send(200, JSON.parse(await run(['read', file])));
+          } else if (url.pathname === '/create' && req.method === 'POST') {
+            const { dir, title, kind } = JSON.parse(await body(req));
+            send(200, JSON.parse(await run(['new', dir, '--title', title, '--kind', kind])));
           } else {
             send(404, { error: 'not found' });
           }

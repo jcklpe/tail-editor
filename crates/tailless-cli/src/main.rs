@@ -35,6 +35,15 @@ enum Command {
         #[arg(long)]
         base: Option<String>,
     },
+    /// Create a new document in a folder, named after its title, and print its path.
+    New {
+        dir: PathBuf,
+        #[arg(long)]
+        title: String,
+        /// Document kind, such as "post" or "project".
+        #[arg(long, default_value = "post")]
+        kind: String,
+    },
     /// Rewrite documents in canonical formatting without changing their content.
     Format { files: Vec<PathBuf> },
 }
@@ -115,6 +124,10 @@ fn run(command: Command) -> Result<(), StoreError> {
             };
             let saved = apply_to_file(&file, &base, &ops)?;
             println!("{}", json!({ "applied": ops.len(), "revision": saved.revision }));
+        }
+        Command::New { dir, title, kind } => {
+            let (path, loaded) = tailless_store::create(&dir, &kind, &title)?;
+            println!("{}", json!({ "path": path, "revision": loaded.revision }));
         }
         Command::Format { files } => {
             for file in &files {

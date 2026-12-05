@@ -20,6 +20,8 @@ export interface Backend {
   list(dir: string): Promise<DocumentSummary[]>;
   read(path: string): Promise<Loaded>;
   apply(path: string, base: string, ops: Op[]): Promise<Loaded>;
+  // Makes a new document in `dir` named after its title; never overwrites. Resolves to the new file's path.
+  create(dir: string, title: string, kind: string): Promise<{ path: string }>;
   // Calls back with the new revision whenever the file changes on disk. Returns a function that stops watching.
   watch(path: string, onChange: (revision: string) => void): Promise<() => void>;
   pickFolder(): Promise<string | null>;
@@ -47,6 +49,7 @@ async function desktopBackend(): Promise<Backend> {
     list: (dir) => call('list_documents', { dir }),
     read: (path) => call('read_document', { path }),
     apply: (path, base, ops) => call('apply_operations', { path, base, ops }),
+    create: (dir, title, kind) => call('create_document', { dir, title, kind }),
     async watch(path, onChange) {
       await call('watch_document', { path });
       const unlisten = await listen<{ path: string; revision: string }>('document-changed', (event) => {
@@ -75,6 +78,8 @@ function browserBackend(): Backend {
     read: (path) => request(`/api/read?path=${encodeURIComponent(path)}`),
     apply: (path, base, ops) =>
       request('/api/apply', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ path, base, ops }) }),
+    create: (dir, title, kind) =>
+      request('/api/create', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ dir, title, kind }) }),
     async watch(path, onChange) {
       // No file events in the browser bridge; poll the revision instead.
       let last = '';

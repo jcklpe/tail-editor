@@ -46,6 +46,7 @@ tailless validate path/to/doc.json
 tailless outline path/to/doc.json          # the block tree with IDs
 tailless show path/to/doc.json some-node    # one node and its subtree
 tailless revision path/to/doc.json
+tailless new path/to/folder --title "A title"   # a new document; prints its path
 echo '[{"op":"setInline","node":"some-node","inline":[{"text":"New text"}]}]' \
   | tailless apply path/to/doc.json - --base <revision>
 ```

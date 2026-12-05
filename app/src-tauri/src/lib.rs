@@ -68,6 +68,17 @@ fn apply_operations(path: String, base: String, ops: Vec<Op>) -> Result<Loaded, 
     Ok(Loaded { graph: saved.graph, revision: saved.revision })
 }
 
+#[derive(Serialize)]
+struct Created {
+    path: String,
+}
+
+#[tauri::command]
+fn create_document(dir: String, title: String, kind: String) -> Result<Created, String> {
+    let (path, _) = tailless_store::create(Path::new(&dir), &kind, &title).map_err(message)?;
+    Ok(Created { path: path.to_string_lossy().into_owned() })
+}
+
 // Watches the open document's folder (saves replace the file by rename, so the file itself cannot be watched) and emits `document-changed` with the new revision.
 #[tauri::command]
 fn watch_document(app: AppHandle, state: State<'_, WatchState>, path: String) -> Result<(), String> {
@@ -99,7 +110,7 @@ pub fn run() {
             app.manage(WatchState::default());
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![list_documents, read_document, apply_operations, watch_document])
+        .invoke_handler(tauri::generate_handler![list_documents, read_document, apply_operations, create_document, watch_document])
         .run(tauri::generate_context!())
         .expect("error while running tailless");
 }

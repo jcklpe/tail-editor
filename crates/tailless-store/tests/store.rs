@@ -127,3 +127,16 @@ fn set_asset_adds_and_removes_unreferenced_assets() {
     let missing_src = apply(&graph, &serde_json::from_value::<Vec<Op>>(json!([{ "op": "setAsset", "id": "asset-x", "asset": { "alt": "no src" } }])).unwrap());
     assert!(matches!(missing_src, Err(StoreError::Op { .. })));
 }
+
+#[test]
+fn create_makes_a_valid_document_without_overwriting() {
+    let dir = std::env::temp_dir().join(format!("tailless-create-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    let (first, loaded) = tailless_store::create(&dir, "post", "Hello, World!").unwrap();
+    assert_eq!(first.file_name().unwrap(), "hello-world.json");
+    assert_eq!(loaded.graph.doc.title, "Hello, World!");
+    assert_eq!(load(&first).unwrap().revision, loaded.revision);
+    let (second, _) = tailless_store::create(&dir, "post", "Hello world").unwrap();
+    assert_eq!(second.file_name().unwrap(), "hello-world-2.json");
+    fs::remove_dir_all(&dir).unwrap();
+}

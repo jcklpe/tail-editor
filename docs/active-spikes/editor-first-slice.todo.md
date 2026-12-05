@@ -32,7 +32,6 @@ Everything planned for the slice is implemented and committed. The browser dev b
 ## To Do
 - [ ] Check the goal "the website's preview updates when the editor saves": point the editor at my-website's trial folder and watch `/dev/content-graph`. Not attempted; those trial files are not committed in my-website yet.
 - [ ] Text selection across blocks (select, delete or copy across paragraphs). Each block is its own editor today.
-- [ ] New document from the sidebar.
 
 ## Ready for Human QA
 - Tauri commands: list documents, open, apply operations; file watcher event. Implemented and built; not seen working. Run `VITE_TAILLESS_CONTENT_DIR=<copy of fixtures> npm --prefix app run desktop`, pick a folder with the sidebar's folder button (native dialog), open the USCIS case study, type, and confirm the file on disk changes. Then run a `tailless apply` on the same file and confirm the editor shows "Updated from disk" and the new text.
@@ -72,3 +71,4 @@ Everything planned for the slice is implemented and committed. The browser dev b
 - Added: Enter in the slash menu also reached the app's block shortcuts after the block had become an image, so it inserted a paragraph after the image. Block shortcuts now ignore keys a text block already handled.
 - Added: development builds expose the live editor state as `window.tailless` for debugging in the browser console.
 - List indentation: Tab and Shift-Tab on list items. 2026-12-04: Tab moves the item into a nested list under the item above (created when missing, same ordering); Shift-Tab moves it out to just after its parent item and removes an emptied nested list. The cursor stays where it was. Checked in the browser. Items below an outdented item stay in the nested list (Notion would carry them along).
+- New document from the sidebar. 2026-12-04: `tailless-store::create` writes a new file named after the title with one empty paragraph, never overwriting (a taken name gets `-2`, `-3`…); exposed as `tailless new <dir> --title … --kind …`, a Tauri command and the browser bridge. The sidebar's "+ New document" opens it with the title selected. Checked in the browser and on disk. The file name and slug keep the first title (`untitled`); renaming files is left for later.

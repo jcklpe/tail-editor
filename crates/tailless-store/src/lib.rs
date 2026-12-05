@@ -81,6 +81,48 @@ pub fn save(path: &Path, graph: &Graph, base_revision: &str) -> Result<String, S
     Ok(revision_of(text.as_bytes()))
 }
 
+// Creates a new document file in `dir`, named after the title, holding one empty paragraph to start typing in. Never overwrites: a taken name gets a numeric suffix.
+pub fn create(dir: &Path, kind: &str, title: &str) -> Result<(PathBuf, Loaded), StoreError> {
+    let slug = slugify(title);
+    let slug = if slug.is_empty() { "untitled".to_string() } else { slug };
+    let mut name = slug.clone();
+    let mut n = 2;
+    while dir.join(format!("{name}.json")).exists() {
+        name = format!("{slug}-{n}");
+        n += 1;
+    }
+    let path = dir.join(format!("{name}.json"));
+    let graph: Graph = serde_json::from_value(serde_json::json!({
+        "doc": { "schema": graph::SCHEMA, "id": format!("{kind}-{name}"), "kind": kind, "slug": name, "title": title, "children": ["p-start"] },
+        "nodes": { "p-start": { "id": "p-start", "type": "paragraph", "inline": [] } },
+        "assets": {}
+    }))
+    .map_err(|source| StoreError::Parse { path: path.clone(), source })?;
+    let errors = validate(&graph);
+    if !errors.is_empty() {
+        return Err(StoreError::Invalid(errors));
+    }
+    let text = to_canonical_json(&graph);
+    let io = |source| StoreError::Io { path: path.clone(), source };
+    let mut file = fs::OpenOptions::new().write(true).create_new(true).open(&path).map_err(io)?;
+    file.write_all(text.as_bytes()).map_err(io)?;
+    file.sync_all().map_err(io)?;
+    Ok((path.clone(), Loaded { graph, revision: revision_of(text.as_bytes()) }))
+}
+
+// Lowercase words joined by hyphens, for file names and slugs.
+pub fn slugify(text: &str) -> String {
+    let mut out = String::new();
+    for c in text.to_lowercase().chars() {
+        if c.is_alphanumeric() {
+            out.push(c);
+        } else if !out.is_empty() && !out.ends_with('-') {
+            out.push('-');
+        }
+    }
+    out.trim_end_matches('-').chars().take(60).collect::<String>().trim_end_matches('-').to_string()
+}
+
 // Loads, applies operations, and saves in one step. The base revision guards against edits made since the caller last read the file.
 pub fn apply_to_file(path: &Path, base_revision: &str, ops: &[Op]) -> Result<Loaded, StoreError> {
     let loaded = load(path)?;

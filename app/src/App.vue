@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { onBeforeUnmount, onMounted } from 'vue';
   import { TEXT_TYPES } from './graph';
-  import { deleteBlock, focusBlock, insertParagraphAfter, moveBy, openDocument, pickFolder, redo, restoreSession, select, state, undo } from './editor';
+  import { deleteBlock, focusBlock, insertParagraphAfter, moveBy, newDocument, openDocument, pickFolder, redo, restoreSession, select, state, undo } from './editor';
   import BlockItem from './components/BlockItem.vue';
   import DocumentTitle from './components/DocumentTitle.vue';
   import Inspector from './components/Inspector.vue';
@@ -67,6 +67,7 @@
           </button>
         </li>
       </ul>
+      <button v-if="state.dir" class="new-document" @click="newDocument">+ New document</button>
     </nav>
 
     <main class="canvas" @click="select(null)">

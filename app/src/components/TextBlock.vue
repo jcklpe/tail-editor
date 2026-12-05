@@ -9,12 +9,14 @@
   import { docToSpans, sameSpans, schema, spansToDoc } from '../spans';
   import { filterKinds, SHORTCUTS, type BlockKind } from '../blocks';
   import {
+    changedByBrowserHistory,
     chooseBlockKind,
     convertBlock,
     focusNeighbour,
     indentItem,
     mergeWithPrevious,
     outdentItem,
+    redrawEditor,
     openLinkEditor,
     redo,
     select,
@@ -184,6 +186,7 @@
       attributes: { class: 'text-editor', spellcheck: 'true' },
       dispatchTransaction(tr) {
         if (!view) return;
+        if (tr.docChanged && changedByBrowserHistory()) return redrawEditor(view);
         view.updateState(view.state.apply(tr));
         if (tr.docChanged) {
           const spans = docToSpans(view.state.doc);

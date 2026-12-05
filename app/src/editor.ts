@@ -1,4 +1,5 @@
 // Editor state and actions. Every change becomes store operations sent through the backend; nothing here writes files.
+import type { EditorView } from 'prosemirror-view';
 import { nextTick, reactive, toRaw } from 'vue';
 import { backend, ConflictError, type DocumentSummary } from './backend';
 import { applyLocal, newNodeId, plainText, siblingsOf, TEXT_TYPES, type Graph, type GraphNode, type Op, type Span } from './graph';
@@ -229,8 +230,32 @@ async function step(from: HistoryEntry[], to: HistoryEntry[], pick: (entry: Hist
   }
 }
 
-export const undo = () => step(undoStack, redoStack, (entry) => entry.undo, 'Undone');
-export const redo = () => step(redoStack, undoStack, (entry) => entry.redo, 'Redone');
+let lastStepAt = 0;
+export const undo = () => ((lastStepAt = Date.now()), step(undoStack, redoStack, (entry) => entry.undo, 'Undone'));
+export const redo = () => ((lastStepAt = Date.now()), step(redoStack, undoStack, (entry) => entry.redo, 'Redone'));
+
+// The browser's own undo and redo (the Edit menu, or a shortcut that reaches it) would rewrite a text field behind its editor's back, so they are turned into the document-wide undo, unless a key handler has just run that. Where the browser offers no cancelable event first, the text has already changed: editors check `changedByBrowserHistory` and throw that change away.
+let browserHistoryAt = 0;
+export const changedByBrowserHistory = () => Date.now() - browserHistoryAt < 100;
+
+function onBrowserHistory(event: Event) {
+  const type = (event as InputEvent).inputType;
+  if (type !== 'historyUndo' && type !== 'historyRedo') return;
+  if (event.type === 'beforeinput') event.preventDefault();
+  else browserHistoryAt = Date.now();
+  if (Date.now() - lastStepAt > 100) void (type === 'historyUndo' ? undo() : redo());
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('beforeinput', onBrowserHistory, true);
+  document.addEventListener('input', onBrowserHistory, true);
+}
+
+// Redraws an editor from its own state, replacing whatever the browser put in its DOM.
+export function redrawEditor(view: EditorView) {
+  const keep = view.state;
+  view.updateState(keep.apply(keep.tr.delete(0, keep.doc.content.size)));
+  view.updateState(keep);
+}
 
 // Structural changes always carry any pending text first, so operations reach the store in the order they happened.
 function commit(ops: Op[]) {

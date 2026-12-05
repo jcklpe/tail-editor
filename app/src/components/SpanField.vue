@@ -7,7 +7,7 @@
   import { EditorView } from 'prosemirror-view';
   import type { Span } from '../graph';
   import { docToSpans, sameSpans, schema, spansToDoc } from '../spans';
-  import { select, setFields, state } from '../editor';
+  import { changedByBrowserHistory, redrawEditor, select, setFields, state } from '../editor';
 
   const props = defineProps<{ nodeId: string; field: string; placeholder: string }>();
   const host = ref<HTMLElement | null>(null);
@@ -42,6 +42,7 @@
       attributes: { class: 'span-field' },
       dispatchTransaction(tr) {
         if (!view) return;
+        if (tr.docChanged && changedByBrowserHistory()) return redrawEditor(view);
         view.updateState(view.state.apply(tr));
         if (tr.docChanged) {
           window.clearTimeout(timer);

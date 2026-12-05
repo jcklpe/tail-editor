@@ -1,4 +1,4 @@
-// `tailless`: read and change content graphs from the command line. Every change goes through tailless-store, the same write path the editor uses.
+// `tailless-cli`: read and change content graphs from the command line. Every change goes through tailless-store, the same write path the editor uses.
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 use tailless_store::{apply_to_file, load, save, validate, Graph, Op, StoreError};
 
 #[derive(Parser)]
-#[command(name = "tailless", version, about = "Read and change tailless content graphs")]
+#[command(name = "tailless-cli", version, about = "Read and change tailless content graphs")]
 struct Cli {
     #[command(subcommand)]
     command: Command,

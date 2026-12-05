@@ -7,7 +7,7 @@ The project's direction is in the [brief](docs/brief.md); current work is indexe
 
 ## Layout
 - `crates/tailless-store`: the format, validation, operations, and the only code that writes content files.
-- `crates/tailless-cli`: the `tailless` command, for agents and scripts.
+- `crates/tailless-cli`: the `tailless-cli` command, for agents and scripts.
 - `app/`: the editor, Vue + ProseMirror in a Tauri 2 shell (`app/src-tauri`). It also runs in a browser for development.
 - `fixtures/`: 25 real documents converted from WordPress, used by the tests and as sample content.
 - `prototypes/wp-to-graph/`: the converter that produced the fixtures.
@@ -48,23 +48,23 @@ Keys: type in any text block; Enter splits, Backspace at the start merges into t
 
 ## Edit content from an agent or script
 ```sh
-tailless list path/to/folder
-tailless validate path/to/doc.json
-tailless outline path/to/doc.json          # the block tree with IDs
-tailless show path/to/doc.json some-node    # one node and its subtree
-tailless revision path/to/doc.json
-tailless new path/to/folder --title "A title"   # a new document; prints its path
-tailless rename path/to/doc.json --slug "new name"   # renames the file; slug and ID follow
-tailless duplicate path/to/doc.json
-tailless delete path/to/doc.json
-tailless import-media path/to/folder path/to/image.png
+tailless-cli list path/to/folder
+tailless-cli validate path/to/doc.json
+tailless-cli outline path/to/doc.json          # the block tree with IDs
+tailless-cli show path/to/doc.json some-node    # one node and its subtree
+tailless-cli revision path/to/doc.json
+tailless-cli new path/to/folder --title "A title"   # a new document; prints its path
+tailless-cli rename path/to/doc.json --slug "new name"   # renames the file; slug and ID follow
+tailless-cli duplicate path/to/doc.json
+tailless-cli delete path/to/doc.json
+tailless-cli import-media path/to/folder path/to/image.png
 echo '[{"op":"setInline","node":"some-node","inline":[{"text":"New text"}]}]' \
-  | tailless apply path/to/doc.json - --base <revision>
+  | tailless-cli apply path/to/doc.json - --base <revision>
 ```
 
 For MCP clients, build and run the stdio server `cargo run -q -p tailless-mcp` (`target/debug/tailless-mcp` after `cargo build -p tailless-mcp`).
 
-The binary is `target/debug/tailless` after the build above, or `cargo run -q -p tailless-cli -- <args>`. Operations and their rules are in [docs/content-graph.md](docs/content-graph.md). An open editor picks up the change from disk.
+The binary is `target/debug/tailless-cli` after the build above, or `cargo run -q -p tailless-cli -- <args>`. Operations and their rules are in [docs/content-graph.md](docs/content-graph.md). An open editor picks up the change from disk.
 
 ## Validate
 ```sh

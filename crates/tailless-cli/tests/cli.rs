@@ -3,7 +3,7 @@ use std::process::Command;
 #[test]
 fn cli_list_duplicate_delete_and_import_media() {
     let dir = tempfile::tempdir().unwrap();
-    let bin = env!("CARGO_BIN_EXE_tailless");
+    let bin = env!("CARGO_BIN_EXE_tailless-cli");
 
     let created = Command::new(bin)
         .args(["new", dir.path().to_str().unwrap(), "--title", "CLI Check", "--kind", "post"])

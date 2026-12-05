@@ -1,12 +1,12 @@
 // Browser-mode backend for development: the same commands the Tauri app exposes, served over HTTP.
-// Reads and writes go through the `tailless` CLI, so the browser build uses the exact write path the desktop app and agents use.
+// Reads and writes go through `tailless-cli`, so the browser build uses the exact write path the desktop app and agents use.
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Plugin } from 'vite';
 
-const cli = path.resolve(import.meta.dirname, '../target/debug/tailless');
+const cli = path.resolve(import.meta.dirname, '../target/debug/tailless-cli');
 
 const MIME: Record<string, string> = {
   '.png': 'image/png',
@@ -26,7 +26,7 @@ const MIME: Record<string, string> = {
 function run(args: string[], input?: string | Buffer): Promise<string> {
   return new Promise((resolve, reject) => {
     if (!existsSync(cli)) {
-      reject(new Error(`The tailless CLI is not built. Run: cargo build -p tailless-cli`));
+      reject(new Error(`The tailless-cli binary is not built. Run: cargo build -p tailless-cli`));
       return;
     }
     const child = execFile(cli, args, { maxBuffer: 64 * 1024 * 1024 }, (error, stdout, stderr) => {

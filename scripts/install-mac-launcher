@@ -131,7 +131,7 @@ export VITE_TAILLESS_CONTENT_DIR="\$CONTENT_DIR"
 first_doc="\$(find "\$CONTENT_DIR" -maxdepth 2 -name '*.json' ! -name 'site-settings.json' | sort | head -n 1 || true)"
 [ -n "\$first_doc" ] && export VITE_TAILLESS_DOCUMENT="\$first_doc"
 
-if [ ! -x "\$TAILLESS_ROOT/target/debug/tailless" ]; then
+if [ ! -x "\$TAILLESS_ROOT/target/debug/tailless-cli" ]; then
   cargo build -q -p tailless-cli --manifest-path "\$TAILLESS_ROOT/Cargo.toml" >>"\$LOG_FILE" 2>&1 || fail_dialog "Building tailless-cli failed."
 fi
 

@@ -21,20 +21,43 @@ const read = (file: string): Graph => JSON.parse(cli(['read', file])).graph;
 const apply = (file: string, ops: Op[]) => cli(['apply', file, '-'], JSON.stringify(ops));
 
 describe('turnInto all block kinds', { timeout: 120_000 }, () => {
-  const kinds: BlockKind[] = ['pullquote', 'gallery', 'group', 'video', 'embed', 'footnotes'];
+  const kinds: BlockKind[] = ['heading1', 'heading4', 'heading6', 'pullquote', 'code', 'gallery', 'group', 'video', 'embed', 'footnotes'];
 
   for (const kind of kinds) {
     it(`converts/inserts ${kind} and validates in the real store`, () => {
       const file = freshDoc();
       const before = read(file);
       const p = before.doc.children.find((id) => before.nodes[id]!.type === 'paragraph')!;
-      const conv = turnInto(before, p, kind, []);
+      const conv = turnInto(before, p, kind, [], kind === 'code' ? { language: 'ts' } : undefined);
       expect(conv).toBeDefined();
       apply(file, conv!.ops);
       const after = read(file);
       expect(applyLocal(before, conv!.ops)).toEqual(after);
     });
   }
+
+  it('unwraps quoted paragraph and empty code block back into plain paragraph', () => {
+    const file = freshDoc();
+    const before = read(file);
+    const p = before.doc.children.find((id) => before.nodes[id]!.type === 'paragraph')!;
+
+    const quoteConv = turnInto(before, p, 'quote', [{ text: 'Quoted' }])!;
+    apply(file, quoteConv.ops);
+    const quoted = read(file);
+    const unwrapQuote = turnInto(quoted, p, 'paragraph', [{ text: 'Quoted' }])!;
+    apply(file, unwrapQuote.ops);
+    expect(read(file).nodes[p]!.parent).toBeUndefined();
+
+    const codeConv = turnInto(read(file), p, 'code', [], { language: 'enzo' })!;
+    apply(file, codeConv.ops);
+    const coded = read(file);
+    expect(coded.nodes[codeConv.select!]!.language).toBe('enzo');
+    const unwrapCode = turnInto(coded, codeConv.select!, 'paragraph', [])!;
+    apply(file, unwrapCode.ops);
+    const finalDoc = read(file);
+    expect(finalDoc.nodes[codeConv.select!]!.type).toBe('paragraph');
+    expect(finalDoc.nodes[codeConv.select!]!.language).toBeUndefined();
+  });
 });
 
 describe('rich paste parsing', { timeout: 120_000 }, () => {

@@ -89,13 +89,6 @@
       </label>
 
       <label v-if="node.type === 'heading'">
-        Level
-        <select :value="node.level" @change="setFields(node.id, { level: Number(($event.target as HTMLSelectElement).value) })">
-          <option v-for="level in [1, 2, 3, 4, 5, 6]" :key="level" :value="level">H{{ level }}</option>
-        </select>
-      </label>
-
-      <label v-if="node.type === 'heading'">
         Anchor ID
         <input :value="node.anchor ?? ''" placeholder="e.g. starting-small" @change="setFields(node.id, { anchor: ($event.target as HTMLInputElement).value.trim() || null })" />
       </label>

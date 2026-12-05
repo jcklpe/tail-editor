@@ -7,6 +7,7 @@
   import { EditorView } from 'prosemirror-view';
   import type { Span } from '../graph';
   import { docToSpans, sameSpans, schema, spansToDoc } from '../spans';
+  import { createTyporaPlugin } from '../typora';
   import { changedByBrowserHistory, redrawEditor, select, setFields, state } from '../editor';
 
   const props = defineProps<{ nodeId: string; field: string; placeholder: string; value?: Span[] }>();
@@ -20,6 +21,7 @@
     EditorState.create({
       doc: spansToDoc(spans(), state.graph?.assets),
       plugins: [
+        createTyporaPlugin(),
         keymap({
           Enter: () => (view?.dom.blur(), true),
           Escape: () => (view?.dom.blur(), true),

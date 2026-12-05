@@ -50,6 +50,14 @@ export const schema = new Schema({
       toDOM: (mark) => ['mark', mark.attrs.className ? { class: mark.attrs.className } : {}, 0],
       parseDOM: [{ tag: 'mark', getAttrs: (dom) => ({ className: (dom as HTMLElement).className }) }],
     },
+    // Transient Typora marker characters revealed while editing a formatted span or focused heading; never serialized into graph spans.
+    mdSyntax: {
+      attrs: { role: { default: 'marker' }, group: { default: '' } },
+      inclusive: false,
+      excludes: 'strong em underline s code kbd sup sub highlight link mdSyntax',
+      toDOM: (mark) => ['span', { class: `md-syntax md-syntax--${mark.attrs.role}` }, 0],
+      parseDOM: [{ tag: 'span.md-syntax' }],
+    },
   },
 });
 
@@ -108,8 +116,9 @@ export function docToSpans(doc: PMNode): Span[] {
     else spans.push({ text, ...marks });
   };
   doc.forEach((child) => {
-    if (child.isText) pushText(child.text ?? '', spanMarks(child.marks));
-    else if (child.type.name === 'hard_break') pushText('\n', spans.at(-1)?.type === undefined ? pickMarks(spans.at(-1)) : {});
+    if (child.isText) {
+      if (!schema.marks.mdSyntax!.isInSet(child.marks)) pushText(child.text ?? '', spanMarks(child.marks));
+    } else if (child.type.name === 'hard_break') pushText('\n', spans.at(-1)?.type === undefined ? pickMarks(spans.at(-1)) : {});
     else if (child.type.name === 'footnoteRef') spans.push({ type: 'footnoteRef', note: child.attrs.note, label: child.attrs.label });
     else if (child.type.name === 'inlineImage') spans.push({ type: 'inlineImage', asset: child.attrs.asset });
   });

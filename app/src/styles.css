@@ -104,8 +104,15 @@ body.is-selecting-blocks, body.is-selecting-blocks * { user-select: none; cursor
 
 .text-block { margin: 0; outline: none; white-space: pre-wrap; }
 .text-block:empty::before, .text-block:has(> br:only-child)::before { content: attr(data-placeholder); opacity: 0.35; pointer-events: none; }
-h1.text-block, h2.text-block, h3.text-block, h4.text-block { font: italic 500 1.5rem/1.25 'IBM Plex Mono', ui-monospace, monospace; margin-top: 1.5rem; }
-h3.text-block, h4.text-block { font-size: 1.2rem; }
+h1.text-block, h2.text-block, h3.text-block, h4.text-block, h5.text-block, h6.text-block { font: italic 500 1.5rem/1.25 'IBM Plex Mono', ui-monospace, monospace; margin-top: 1.5rem; }
+h1.text-block { font-size: 1.85rem; }
+h2.text-block { font-size: 1.5rem; }
+h3.text-block { font-size: 1.25rem; }
+h4.text-block { font-size: 1.1rem; }
+h5.text-block { font-size: 1rem; }
+h6.text-block { font-size: 0.92rem; }
+.md-syntax { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-style: normal; font-weight: 400; opacity: 0.45; letter-spacing: 0; }
+.md-syntax--heading { font-size: 0.78em; color: var(--accent); opacity: 0.55; }
 .text-block a, .span-field a { color: var(--accent); }
 .text-block code, .span-field code { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.9em; background: var(--line); padding: 0 0.2em; border-radius: 2px; }
 .text-block kbd, .span-field kbd { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.85em; border: 1px solid var(--line); border-radius: 3px; padding: 0 0.3em; background: var(--chrome); }
@@ -130,6 +137,8 @@ h3.text-block, h4.text-block { font-size: 1.2rem; }
 .quote, .pullquote { margin: 0; padding-left: 1rem; border-left: 3px solid var(--accent); }
 .pullquote .text-block { font-size: 1.2rem; font-style: italic; }
 .citation { display: block; margin-top: 0.4rem; font-size: 0.85rem; opacity: 0.75; font-style: normal; }
+.code-wrap { position: relative; }
+.code-lang { position: absolute; right: 8px; top: 6px; font: 11px/1 'IBM Plex Mono', ui-monospace, monospace; color: #e8e9f0; opacity: 0.5; pointer-events: none; }
 .code { display: block; width: 100%; padding: 12px; border: 0; border-radius: 4px; background: #0c112b; color: #e8e9f0; font: 13px/1.5 'IBM Plex Mono', ui-monospace, monospace; resize: vertical; }
 .preview, .missing { padding: 10px 12px; border: 1px solid var(--line); border-radius: 4px; font-size: 13px; opacity: 0.75; overflow-wrap: anywhere; }
 .block--video video { display: block; max-width: 100%; }

@@ -3,7 +3,7 @@
   import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
   import { baseKeymap, toggleMark } from 'prosemirror-commands';
   import { keymap } from 'prosemirror-keymap';
-  import { EditorState, Plugin, Selection, TextSelection } from 'prosemirror-state';
+  import { EditorState, Plugin, TextSelection } from 'prosemirror-state';
   import { Decoration, DecorationSet, EditorView } from 'prosemirror-view';
   import type { GraphNode } from '../graph';
   import { docToSpans, sameSpans, schema, spansToDoc } from '../spans';
@@ -31,6 +31,7 @@
     registerToolbarHandler,
     select,
     selectAllBlocks,
+    setHeadingLevel,
     setLastCursor,
     setSlashPicker,
     splitBlock,
@@ -41,6 +42,7 @@
     updateText,
     uploadMediaFile,
   } from '../editor';
+  import { canonicalCursorPos, createTyporaPlugin, focusWithTypora, typoraKey } from '../typora';
 
   const props = defineProps<{ node: GraphNode; tag: string }>();
   const host = ref<HTMLElement | null>(null);
@@ -176,12 +178,38 @@
     return EditorState.create({
       doc: spansToDoc(props.node.inline, state.graph?.assets, mediaSrc),
       plugins: [
+        createTyporaPlugin({
+          headingLevel: () => (props.node.type === 'heading' ? Number(props.node.level ?? 2) : null),
+          onHeadingLevel: (level, cursorOffset) => {
+            if (!view) return;
+            setHeadingLevel(props.node.id, level, docToSpans(view.state.doc), cursorOffset);
+          },
+          onHeadingToParagraph: (cursorOffset) => {
+            if (!view) return;
+            void convertBlock(props.node.id, 'paragraph', docToSpans(view.state.doc), { pos: cursorOffset });
+          },
+        }),
         crossSelectionPlugin,
         slashKeys,
         keymap({
           Enter: (s) => {
-            const before = docToSpans(s.doc.cut(0, s.selection.from));
-            const after = docToSpans(s.doc.cut(s.selection.to));
+            const fullText = textOf(s, 0, s.doc.content.size);
+            if (props.node.type === 'paragraph' && s.selection.empty) {
+              const fence = /^```([a-zA-Z0-9_-]*)$/.exec(fullText);
+              if (fence) {
+                void convertBlock(props.node.id, 'code', [], fence[1] ? { language: fence[1] } : undefined);
+                return true;
+              }
+              if (/^---+$/.test(fullText)) {
+                void convertBlock(props.node.id, 'separator', []);
+                return true;
+              }
+            }
+            const prefixLen = typoraKey.getState(s)?.headingPrefixLen ?? 0;
+            const from = Math.max(prefixLen, s.selection.from);
+            const to = Math.max(prefixLen, s.selection.to);
+            const before = docToSpans(s.doc.cut(0, from));
+            const after = docToSpans(s.doc.cut(to));
             void splitBlock(props.node.id, before, after);
             return true;
           },
@@ -190,15 +218,28 @@
             return true;
           },
           Backspace: (s) => {
+            const prefixLen = typoraKey.getState(s)?.headingPrefixLen ?? 0;
+            if (props.node.type === 'heading' && s.selection.empty && (s.selection.from === 0 || s.selection.from === prefixLen)) {
+              const afterPrefix = prefixLen ? docToSpans(s.doc.cut(prefixLen)) : docToSpans(s.doc);
+              void convertBlock(props.node.id, 'paragraph', afterPrefix, { pos: 0 });
+              return true;
+            }
             if (!atStart(s)) return false;
-            // Like Notion: Backspace at the start of a heading, pullquote, or list item first turns it into a plain paragraph.
-            if (props.node.type !== 'paragraph') void convertBlock(props.node.id, 'paragraph', docToSpans(s.doc));
-            else void mergeWithPrevious(props.node.id, docToSpans(s.doc));
+            // Backspace at the start of a heading, pullquote, list item, or quoted paragraph unwraps it into a top-level paragraph.
+            if (props.node.type !== 'paragraph') {
+              void convertBlock(props.node.id, 'paragraph', docToSpans(s.doc), { pos: 0 });
+              return true;
+            }
+            const spans = docToSpans(s.doc);
+            if (!mergeWithPrevious(props.node.id, spans)) {
+              const parent = props.node.parent ? state.graph?.nodes[props.node.parent] : undefined;
+              if (parent?.type === 'quote') void convertBlock(props.node.id, 'paragraph', spans, { pos: 0 });
+            }
             return true;
           },
           // Shift-↑/↓ on the first or last line extends a cross-block text selection; whole-block ranges start via Esc then Shift-↑/↓.
-          'Shift-ArrowUp': (s, _d, v) => (v?.endOfTextblock('up') ? extendTextSelection(props.node.id, s.selection.anchor, -1) : false),
-          'Shift-ArrowDown': (s, _d, v) => (v?.endOfTextblock('down') ? extendTextSelection(props.node.id, s.selection.anchor, 1) : false),
+          'Shift-ArrowUp': (s, _d, v) => (v?.endOfTextblock('up') ? extendTextSelection(props.node.id, canonicalCursorPos(s, s.selection.anchor), -1) : false),
+          'Shift-ArrowDown': (s, _d, v) => (v?.endOfTextblock('down') ? extendTextSelection(props.node.id, canonicalCursorPos(s, s.selection.anchor), 1) : false),
           // A second ⌘A, once all of this block's text is selected, selects every block.
           'Mod-a': (s) => (s.selection.from === 0 && s.selection.to === s.doc.content.size ? (selectAllBlocks(), true) : false),
           ArrowUp: (s) => (atStart(s) ? (focusNeighbour(props.node.id, -1), true) : false),
@@ -244,7 +285,7 @@
           emitted.add(JSON.stringify(spans));
           updateText(props.node.id, spans);
         }
-        if (tr.selectionSet) setLastCursor(props.node.id, view.state.selection.anchor);
+        if (tr.selectionSet) setLastCursor(props.node.id, canonicalCursorPos(view.state, view.state.selection.anchor));
         if (tr.docChanged || tr.selectionSet) {
           updateSlash();
           updateToolbar();
@@ -284,9 +325,9 @@
           setSlashPicker(pickSlash);
           return false;
         }
-        // Markdown shortcuts: a known prefix at the very start of a paragraph or heading, then a space.
+        // Markdown shortcuts: a known prefix at the very start of a paragraph, then a space.
         const kind = text === ' ' && editor.state.selection.empty ? SHORTCUTS[textOf(editor.state, 0, from)] : undefined;
-        if (kind && (props.node.type === 'paragraph' || props.node.type === 'heading')) {
+        if (kind && props.node.type === 'paragraph') {
           void convertBlock(props.node.id, kind, docToSpans(editor.state.doc.cut(to)));
           return true;
         }
@@ -295,7 +336,7 @@
       handleDOMEvents: {
         focus: () => {
           select(props.node.id);
-          if (view) setLastCursor(props.node.id, view.state.selection.anchor);
+          if (view) setLastCursor(props.node.id, canonicalCursorPos(view.state, view.state.selection.anchor));
           updateToolbar();
           return false;
         },
@@ -363,10 +404,15 @@
       }
       if (emitted.has(JSON.stringify(incoming))) return;
       emitted.clear();
-      const selection = view.state.selection;
+      const wasFocused = view.hasFocus();
+      const canonical = canonicalCursorPos(view.state, view.state.selection.from);
       view.updateState(createState());
-      const pos = Math.min(selection.from, view.state.doc.content.size);
-      view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, pos)));
+      if (wasFocused) {
+        focusWithTypora(view, canonical, props.node.type === 'heading' ? Number(props.node.level ?? 2) : null);
+      } else {
+        const pos = Math.min(canonical, view.state.doc.content.size);
+        view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, pos)));
+      }
     },
   );
 
@@ -374,20 +420,13 @@
     const target = state.focus;
     if (!view || !target || target.id !== props.node.id) return;
     state.focus = null;
-    const doc = view.state.doc;
-    const selection =
-      target.pos === 'start'
-        ? Selection.atStart(doc)
-        : target.pos === 'end'
-          ? Selection.atEnd(doc)
-          : TextSelection.create(doc, Math.min(target.pos, doc.content.size));
-    view.dispatch(view.state.tr.setSelection(selection));
-    view.focus();
+    const level = props.node.type === 'heading' ? Number(props.node.level ?? 2) : null;
+    focusWithTypora(view, target.pos, level);
   }
 
   watch(() => state.focus, applyFocus);
 </script>
 
 <template>
-  <component :is="tag" ref="host" class="text-block" :data-placeholder="node.type === 'heading' ? 'Heading' : node.type === 'listItem' ? 'List item' : 'Type / for blocks'" />
+  <component :is="tag" ref="host" class="text-block" :data-placeholder="node.type === 'heading' ? 'Heading' : node.type === 'listItem' ? 'List item' : 'Write Markdown, or / for media'" />
 </template>

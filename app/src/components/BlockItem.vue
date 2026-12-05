@@ -1,13 +1,15 @@
 <script setup lang="ts">
   // One block in the canvas: the wrapper owns selection, dragging and alignment; the inside depends on the node type.
-  import { computed, ref } from 'vue';
+  import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
   import type { GraphNode, Span } from '../graph';
   import {
     addChildParagraph,
     addColumn,
     addFootnote,
     addGalleryImage,
+    convertBlock,
     embedPreviewUrl,
+    focusNeighbour,
     isBlockInCrossRange,
     mediaSrc,
     moveNextTo,
@@ -57,6 +59,8 @@
   const videoUpload = ref<HTMLInputElement | null>(null);
   const mediaTextUpload = ref<HTMLInputElement | null>(null);
   const galleryUpload = ref<HTMLInputElement | null>(null);
+  const codeEl = ref<HTMLTextAreaElement | null>(null);
+  let codeTimer: number | undefined;
   let draggedHandle = false;
 
   function onDragStart(event: DragEvent) {
@@ -102,8 +106,43 @@
   }
 
   function onCodeChange(event: Event) {
+    window.clearTimeout(codeTimer);
     void setFields(props.id, { text: (event.target as HTMLTextAreaElement).value });
   }
+
+  function onCodeInput(event: Event) {
+    const value = (event.target as HTMLTextAreaElement).value;
+    window.clearTimeout(codeTimer);
+    codeTimer = window.setTimeout(() => void setFields(props.id, { text: value }), 400);
+  }
+
+  function onCodeKeydown(event: KeyboardEvent) {
+    const target = event.target as HTMLTextAreaElement;
+    if (event.key === 'Backspace' && target.value === '') {
+      event.preventDefault();
+      void convertBlock(props.id, 'paragraph', []);
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      target.blur();
+      select(props.id);
+    } else if (event.key === 'ArrowUp' && target.selectionStart === 0 && target.selectionEnd === 0) {
+      event.preventDefault();
+      focusNeighbour(props.id, -1);
+    } else if (event.key === 'ArrowDown' && target.selectionStart === target.value.length && target.selectionEnd === target.value.length) {
+      event.preventDefault();
+      focusNeighbour(props.id, 1);
+    }
+  }
+
+  function applyCodeFocus() {
+    if (node.value?.type === 'code' && state.focus?.id === props.id && codeEl.value) {
+      state.focus = null;
+      codeEl.value.focus();
+    }
+  }
+  onMounted(applyCodeFocus);
+  watch(() => state.focus, applyCodeFocus, { flush: 'post' });
+  onBeforeUnmount(() => window.clearTimeout(codeTimer));
 
   function onPickFile(event: Event, target: { kind: 'node'; id: string } | { kind: 'gallery'; id: string }) {
     const input = event.target as HTMLInputElement;
@@ -148,7 +187,7 @@
     </span>
 
     <TextBlock v-if="node.type === 'paragraph'" :node="node" tag="p" />
-    <TextBlock v-else-if="node.type === 'heading'" :node="node" :tag="`h${node.level ?? 2}`" />
+    <TextBlock v-else-if="node.type === 'heading'" :key="`h${node.level ?? 2}`" :node="node" :tag="`h${node.level ?? 2}`" />
     <template v-else-if="node.type === 'listItem'">
       <TextBlock :node="node" tag="div" />
       <BlockItem v-for="child in children" :id="child" :key="child" />
@@ -264,15 +303,20 @@
       <button v-if="!children.length || state.selected === id" class="inline-add" type="button" @click.stop="addChildParagraph(id)">+ Paragraph</button>
     </template>
 
-    <textarea
-      v-else-if="node.type === 'code'"
-      class="code"
-      :value="String(node.text ?? '')"
-      spellcheck="false"
-      :rows="Math.min(24, String(node.text ?? '').split('\n').length + 1)"
-      @change="onCodeChange"
-      @click.stop="select(id)"
-    />
+    <div v-else-if="node.type === 'code'" class="code-wrap">
+      <span v-if="node.language" class="code-lang">{{ node.language }}</span>
+      <textarea
+        ref="codeEl"
+        class="code"
+        :value="String(node.text ?? '')"
+        spellcheck="false"
+        :rows="Math.max(3, Math.min(24, String(node.text ?? '').split('\n').length + 1))"
+        @input="onCodeInput"
+        @change="onCodeChange"
+        @keydown="onCodeKeydown"
+        @click.stop="select(id)"
+      />
+    </div>
 
     <div v-else-if="node.type === 'embed'" class="embed-block">
       <form

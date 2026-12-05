@@ -6,6 +6,9 @@ export type BlockKind =
   | 'heading1'
   | 'heading2'
   | 'heading3'
+  | 'heading4'
+  | 'heading5'
+  | 'heading6'
   | 'bulleted'
   | 'numbered'
   | 'quote'
@@ -19,30 +22,24 @@ export type BlockKind =
   | 'embed'
   | 'footnotes';
 
+// Only non-Markdown media/container inserts belong in the + / / menu; headings, lists, quotes, code, and separators are written inline with Markdown.
 export const BLOCK_KINDS: { kind: BlockKind; label: string; hint: string; keywords: string }[] = [
-  { kind: 'paragraph', label: 'Text', hint: 'Plain paragraph', keywords: 'paragraph text p' },
-  { kind: 'heading1', label: 'Heading 1', hint: '#', keywords: 'h1 title heading' },
-  { kind: 'heading2', label: 'Heading 2', hint: '##', keywords: 'h2 subtitle heading' },
-  { kind: 'heading3', label: 'Heading 3', hint: '###', keywords: 'h3 heading' },
-  { kind: 'bulleted', label: 'Bulleted list', hint: '-', keywords: 'ul unordered list bullet' },
-  { kind: 'numbered', label: 'Numbered list', hint: '1.', keywords: 'ol ordered list number' },
-  { kind: 'quote', label: 'Quote', hint: '>', keywords: 'blockquote citation' },
-  { kind: 'pullquote', label: 'Pullquote', hint: 'Highlight quote', keywords: 'pullquote callout quote' },
-  { kind: 'code', label: 'Code', hint: '```', keywords: 'pre snippet' },
-  { kind: 'separator', label: 'Separator', hint: '---', keywords: 'hr divider rule line' },
   { kind: 'image', label: 'Image', hint: 'URL or file', keywords: 'picture photo img figure' },
   { kind: 'gallery', label: 'Gallery', hint: 'Images in reading order', keywords: 'photos images collection' },
-  { kind: 'group', label: 'Group', hint: 'Related blocks', keywords: 'container section group' },
   { kind: 'video', label: 'Video', hint: 'MP4, WebM or URL', keywords: 'video movie clip' },
   { kind: 'embed', label: 'Embed', hint: 'YouTube, Vimeo, Sketchfab', keywords: 'youtube vimeo sketchfab iframe embed' },
+  { kind: 'pullquote', label: 'Pullquote', hint: 'Highlighted quote', keywords: 'pullquote callout quote' },
   { kind: 'footnotes', label: 'Footnotes', hint: 'Numbered endnotes', keywords: 'notes citations footnotes' },
 ];
 
-// Markdown-style prefixes typed at the start of a paragraph, followed by a space.
+// Markdown-style prefixes typed at the start of a paragraph or heading, followed by a space.
 export const SHORTCUTS: Record<string, BlockKind> = {
   '#': 'heading1',
   '##': 'heading2',
   '###': 'heading3',
+  '####': 'heading4',
+  '#####': 'heading5',
+  '######': 'heading6',
   '-': 'bulleted',
   '*': 'bulleted',
   '1.': 'numbered',
@@ -64,11 +61,12 @@ export interface Conversion {
   select?: string;
 }
 
-const headingLevel = (kind: BlockKind) => ({ heading1: 1, heading2: 2, heading3: 3 })[kind as 'heading1'];
+const headingLevel = (kind: BlockKind) =>
+  ({ heading1: 1, heading2: 2, heading3: 3, heading4: 4, heading5: 5, heading6: 6 })[kind as 'heading1'];
 const isTextBlock = (node: GraphNode) => node.type === 'paragraph' || node.type === 'heading' || node.type === 'pullquote';
 
 // Turns block `id`, whose text is now `spans`, into `kind`. Returns undefined when the conversion does not apply to this block.
-export function turnInto(graph: Graph, id: string, kind: BlockKind, spans: Span[]): Conversion | undefined {
+export function turnInto(graph: Graph, id: string, kind: BlockKind, spans: Span[], options?: { language?: string }): Conversion | undefined {
   const node = graph.nodes[id];
   if (!node) return undefined;
   const { parent, list } = siblingsOf(graph, id);
@@ -78,6 +76,20 @@ export function turnInto(graph: Graph, id: string, kind: BlockKind, spans: Span[
   if (kind === 'paragraph' || kind === 'pullquote' || headingLevel(kind)) {
     const type = kind === 'paragraph' ? 'paragraph' : kind === 'pullquote' ? 'pullquote' : 'heading';
     const level = headingLevel(kind) ?? null;
+    if (kind === 'paragraph' && node.type === 'paragraph' && parent && graph.nodes[parent]?.type === 'quote') {
+      const quoteNode = graph.nodes[parent]!;
+      const outer = siblingsOf(graph, parent);
+      const at = outer.list.indexOf(parent) + (index === 0 ? 0 : 1);
+      const ops: Op[] = [{ op: 'move', node: id, parent: outer.parent, index: at }, text];
+      if ((quoteNode.children?.length ?? 0) <= 1) ops.push({ op: 'delete', node: parent });
+      return { ops, focus: id };
+    }
+    if (node.type === 'code') {
+      return {
+        ops: [{ op: 'setType', node: id, type: 'paragraph' }, { op: 'setFields', node: id, fields: { text: null, language: null } }, text],
+        focus: id,
+      };
+    }
     if (isTextBlock(node)) {
       const ops: Op[] = [text];
       if (node.type !== type) ops.push({ op: 'setType', node: id, type });
@@ -126,8 +138,13 @@ export function turnInto(graph: Graph, id: string, kind: BlockKind, spans: Span[
   }
 
   if (kind === 'code') {
-    const code: GraphNode = { id: newNodeId(graph, 'code', plainText(spans)), type: 'code', text: plainText(spans) };
-    return { ops: [{ op: 'insert', node: code, parent, index }, { op: 'delete', node: id }], select: code.id };
+    const code: GraphNode = {
+      id: newNodeId(graph, 'code', plainText(spans)),
+      type: 'code',
+      text: plainText(spans),
+      ...(options?.language ? { language: options.language } : {}),
+    };
+    return { ops: [{ op: 'insert', node: code, parent, index }, { op: 'delete', node: id }], focus: code.id, select: code.id };
   }
 
   const empty = !plainText(spans).trim();
@@ -193,27 +210,7 @@ export function turnInto(graph: Graph, id: string, kind: BlockKind, spans: Span[
   return undefined;
 }
 
-// Available target conversions for an existing block (used by the Inspector and block handle menu).
-export function convertibleTargets(node: GraphNode): { kind: BlockKind; label: string }[] {
-  if (isTextBlock(node)) {
-    return [
-      { kind: 'paragraph', label: 'Paragraph' },
-      { kind: 'heading1', label: 'Heading 1' },
-      { kind: 'heading2', label: 'Heading 2' },
-      { kind: 'heading3', label: 'Heading 3' },
-      { kind: 'bulleted', label: 'Bulleted list' },
-      { kind: 'numbered', label: 'Numbered list' },
-      { kind: 'quote', label: 'Quote' },
-      { kind: 'pullquote', label: 'Pullquote' },
-      { kind: 'code', label: 'Code' },
-    ];
-  }
-  if (node.type === 'listItem') {
-    return [
-      { kind: 'paragraph', label: 'Paragraph' },
-      { kind: 'heading2', label: 'Heading 2' },
-      { kind: 'pullquote', label: 'Pullquote' },
-    ];
-  }
+// Prose conversions (headings, lists, quotes, code) happen via Markdown syntax directly in text.
+export function convertibleTargets(_node: GraphNode): { kind: BlockKind; label: string }[] {
   return [];
 }

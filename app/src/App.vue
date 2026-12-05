@@ -34,6 +34,7 @@
     state,
     undo,
   } from './editor';
+  import { canonicalCursorPos } from './typora';
   import { TextSelection } from 'prosemirror-state';
   import type { TextEndpoint } from './selection';
   import BlockItem from './components/BlockItem.vue';
@@ -213,7 +214,8 @@
   function posInTextBlock(id: string, clientX: number, clientY: number): number | null {
     const view = getEditorView(id);
     if (!view) return null;
-    return view.posAtCoords({ left: clientX, top: clientY })?.pos ?? null;
+    const raw = view.posAtCoords({ left: clientX, top: clientY })?.pos ?? null;
+    return raw === null ? null : canonicalCursorPos(view.state, raw);
   }
 
   function onMouseDown(event: MouseEvent) {

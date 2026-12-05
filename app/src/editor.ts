@@ -501,16 +501,34 @@ export function applyLink(href: string | null) {
 }
 
 // Converts a block in place (see blocks.ts). Returns false when the conversion does not apply to this block.
-export function convertBlock(id: string, kind: BlockKind, spans: Span[]): boolean {
+export function convertBlock(
+  id: string,
+  kind: BlockKind,
+  spans: Span[],
+  options?: { language?: string; pos?: FocusTarget['pos'] },
+): boolean {
   const graph = state.graph;
-  const conversion = graph && turnInto(graph, id, kind, spans);
+  const conversion = graph && turnInto(graph, id, kind, spans, options);
   if (!conversion) return false;
   pendingText.delete(id);
   state.slash = null;
   void commit(conversion.ops);
-  if (conversion.focus && state.graph?.nodes[conversion.focus]) focusBlock({ id: conversion.focus, pos: 'start' });
+  if (conversion.focus && state.graph?.nodes[conversion.focus]) focusBlock({ id: conversion.focus, pos: options?.pos ?? 'start' });
   else if (conversion.select && state.graph?.nodes[conversion.select]) select(conversion.select);
   return true;
+}
+
+// Updates a heading's Markdown `#` level in place while keeping focus and cursor position across tag changes.
+export function setHeadingLevel(id: string, level: number, spans: Span[], cursorPos: number) {
+  const node = state.graph?.nodes[id];
+  if (!node || node.type !== 'heading') return;
+  pendingText.delete(id);
+  state.focus = { id, pos: cursorPos };
+  state.selected = id;
+  void commit([
+    { op: 'setInline', node: id, inline: spans },
+    { op: 'setFields', node: id, fields: { level } },
+  ]);
 }
 
 // Slash menu choice. An empty block becomes the chosen kind; a block with text keeps it and the new block goes after it.
@@ -603,7 +621,7 @@ function textBlocksInOrder(): string[] {
   const visit = (id: string) => {
     const node = graph.nodes[id];
     if (!node) return;
-    if (TEXT_TYPES.has(node.type)) out.push(id);
+    if (TEXT_TYPES.has(node.type) || node.type === 'code') out.push(id);
     node.children?.forEach(visit);
   };
   graph.doc.children.forEach(visit);

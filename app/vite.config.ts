@@ -7,5 +7,5 @@ export default defineConfig({
   plugins: [vue(), devBackend()],
   clearScreen: false,
   server: { port: 1420, strictPort: true },
-  test: { environment: 'jsdom' },
+  test: { environment: 'jsdom', globalSetup: './tests/cli.ts' },
 });

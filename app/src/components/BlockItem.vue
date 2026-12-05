@@ -54,7 +54,7 @@
       `block--${node.type}`,
       align && `align-${align}`,
       style.className,
-      { 'is-selected': state.selected === id, 'drop-before': dropAt === 'before', 'drop-after': dropAt === 'after' },
+      { 'is-selected': state.selected === id, 'in-range': state.range.includes(id), 'drop-before': dropAt === 'before', 'drop-after': dropAt === 'after' },
     ]"
     :data-node="id"
     @click.stop="select(id)"

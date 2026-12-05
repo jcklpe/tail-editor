@@ -60,7 +60,7 @@ export function siblingsOf(graph: Graph, id: string): { parent: string | null; l
 const prefixes: Record<string, string> = { paragraph: 'p' };
 
 // IDs are readable and fixed at creation: type prefix plus the first words of the text, or a short random tail for empty blocks.
-export function newNodeId(graph: Graph, type: string, text: string): string {
+export function newNodeId(graph: Graph, type: string, text: string, taken?: Set<string>): string {
   const words = text
     .toLowerCase()
     .normalize('NFKD')
@@ -74,7 +74,8 @@ export function newNodeId(graph: Graph, type: string, text: string): string {
     .slice(0, 40);
   const base = `${prefixes[type] ?? type}-${words || Math.random().toString(16).slice(2, 8)}`;
   let id = base;
-  for (let n = 2; graph.nodes[id]; n++) id = `${base}-${n}`;
+  for (let n = 2; graph.nodes[id] || taken?.has(id); n++) id = `${base}-${n}`;
+  taken?.add(id);
   return id;
 }
 

@@ -8,18 +8,23 @@
   import type { GraphNode } from '../graph';
   import { docToSpans, sameSpans, schema, spansToDoc } from '../spans';
   import { filterKinds, SHORTCUTS, type BlockKind } from '../blocks';
+  import { FRAGMENT_TYPE, parseFragment } from '../clipboard';
   import {
     changedByBrowserHistory,
     chooseBlockKind,
     convertBlock,
+    extendSelection,
     focusNeighbour,
     indentItem,
     mergeWithPrevious,
-    outdentItem,
-    redrawEditor,
     openLinkEditor,
+    outdentItem,
+    pasteFragment,
+    pasteLines,
     redo,
+    redrawEditor,
     select,
+    selectAllBlocks,
     setSlashPicker,
     splitBlock,
     state,
@@ -128,6 +133,11 @@
     pickSlash(item.kind);
     return true;
   }
+  function selectBlocksFromHere(direction: -1 | 1) {
+    view?.dom.blur();
+    select(props.node.id);
+    extendSelection(direction);
+  }
   const atEnd = (s: EditorState) => s.selection.empty && s.selection.to === s.doc.content.size;
 
   function createState() {
@@ -153,6 +163,11 @@
             else void mergeWithPrevious(props.node.id, docToSpans(s.doc));
             return true;
           },
+          // Shift-↑/↓ on the first or last line leaves the text and selects blocks, starting with this one.
+          'Shift-ArrowUp': (_s, _d, v) => (v?.endOfTextblock('up') ? (selectBlocksFromHere(-1), true) : false),
+          'Shift-ArrowDown': (_s, _d, v) => (v?.endOfTextblock('down') ? (selectBlocksFromHere(1), true) : false),
+          // A second ⌘A, once all of this block's text is selected, selects every block.
+          'Mod-a': (s) => (s.selection.from === 0 && s.selection.to === s.doc.content.size ? (selectAllBlocks(), true) : false),
           ArrowUp: (s) => (atStart(s) ? (focusNeighbour(props.node.id, -1), true) : false),
           ArrowLeft: (s) => (atStart(s) ? (focusNeighbour(props.node.id, -1), true) : false),
           ArrowDown: (s) => (atEnd(s) ? (focusNeighbour(props.node.id, 1), true) : false),
@@ -194,6 +209,27 @@
           updateText(props.node.id, spans);
         }
         if (tr.docChanged || tr.selectionSet) updateSlash();
+      },
+      handlePaste(editor, event) {
+        const data = event.clipboardData;
+        if (!data) return false;
+        const { from, to } = editor.state.selection;
+        const before = docToSpans(editor.state.doc.cut(0, from));
+        const after = docToSpans(editor.state.doc.cut(to));
+        const fragment = parseFragment(data.getData(FRAGMENT_TYPE));
+        if (fragment) {
+          pasteFragment(props.node.id, fragment, before, after);
+          return true;
+        }
+        // Several lines of text become several blocks; a single line pastes normally, keeping its formatting.
+        const lines = data
+          .getData('text/plain')
+          .replace(/\r\n?/g, '\n')
+          .replace(/^\n+|\n+$/g, '')
+          .split(/\n+/);
+        if (lines.length < 2) return false;
+        pasteLines(props.node.id, before, after, lines);
+        return true;
       },
       handleTextInput(editor, from, to, text) {
         const before = from === 0 ? '' : textOf(editor.state, from - 1, from);

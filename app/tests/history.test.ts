@@ -1,21 +1,18 @@
 // Undo operations and the editor's local apply are checked against the real store: each edit is applied with the CLI, then its undo and redo must restore the exact earlier file contents.
-import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
+import { cli, root } from './cli';
 import type { Graph, Op } from '../src/graph';
 import { applyLocal } from '../src/graph';
 import { restoreOps } from '../src/history';
 
-const root = path.resolve(import.meta.dirname, '../..');
 const dir = mkdtempSync(path.join(tmpdir(), 'tailless-history-'));
 const file = path.join(dir, 'doc.json');
 copyFileSync(path.join(root, 'fixtures/design-system-operations-at-uscis.json'), file);
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
-const cli = (args: string[], input?: string) =>
-  execFileSync('cargo', ['run', '-q', '-p', 'tailless-cli', '--', ...args], { cwd: root, input, encoding: 'utf8' });
 const read = (): Graph => JSON.parse(cli(['read', file])).graph;
 const apply = (ops: Op[]) => cli(['apply', file, '-'], JSON.stringify(ops));
 

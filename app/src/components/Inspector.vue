@@ -18,7 +18,11 @@
 
 <template>
   <aside class="inspector">
-    <template v-if="node">
+    <template v-if="state.range.length">
+      <p class="inspector-label">{{ state.range.length }} blocks selected</p>
+      <p class="inspector-meta">Delete removes them, ⌘C and ⌘X copy and cut, ⇧↑/↓ change the selection, ⌘⇧↑/↓ move them.</p>
+    </template>
+    <template v-else-if="node">
       <p class="inspector-label">Block</p>
       <button class="node-id" title="Copy ID" @click="copyId">{{ node.id }}</button>
       <p class="inspector-meta">{{ node.type }}<template v-if="node.parent"> · in {{ node.parent }}</template></p>

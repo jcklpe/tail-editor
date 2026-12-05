@@ -4,6 +4,8 @@ import { nextTick, reactive, toRaw } from 'vue';
 import { backend, ConflictError, type DocumentSummary } from './backend';
 import { applyLocal, newNodeId, plainText, siblingsOf, TEXT_TYPES, type Graph, type GraphNode, type Op, type Span } from './graph';
 import { turnInto, type BlockKind } from './blocks';
+import { FRAGMENT_TYPE, fragmentOf, pasteOps, toHtml, toMarkdown, type Fragment } from './clipboard';
+import { blockRange, stepHead } from './selection';
 import { clearHistory, record, redoStack, undoStack, type HistoryEntry } from './history';
 
 export type FocusTarget = { id: string; pos: 'start' | 'end' | number };
@@ -19,6 +21,8 @@ export const state = reactive({
   graph: null as Graph | null,
   revision: '',
   selected: null as string | null,
+  // Several sibling blocks selected together (see selection.ts). Empty unless at least two are selected; `selected` is null meanwhile.
+  range: [] as string[],
   focus: null as FocusTarget | null,
   slash: null as SlashState | null,
   link: null as LinkState | null,
@@ -278,11 +282,70 @@ export function updateText(id: string, spans: Span[]) {
 
 export function select(id: string | null) {
   state.selected = id;
+  state.range = [];
 }
 
 export function focusBlock(target: FocusTarget) {
   state.focus = target;
-  state.selected = target.id;
+  select(target.id);
+}
+
+// The fixed end of the current range; Shift-arrows and Shift-click move the other end.
+let rangeAnchor = '';
+
+// Selects the blocks from `anchor` to `head` (widened to siblings). Text editing stops, as in Notion, so keys act on the blocks.
+export function selectRange(anchor: string, head: string) {
+  const graph = state.graph;
+  if (!graph) return;
+  const range = blockRange(graph, anchor, head);
+  if (range.length <= 1) {
+    select(range[0] ?? anchor);
+    return;
+  }
+  rangeAnchor = documentIndex(graph, anchor) <= documentIndex(graph, head) ? range[0]! : range.at(-1)!;
+  state.range = range;
+  state.selected = null;
+  state.slash = null;
+  state.focus = null;
+  if (document.activeElement instanceof HTMLElement && document.activeElement.closest('.document')) document.activeElement.blur();
+  window.getSelection()?.removeAllRanges();
+}
+
+// Where a block falls in reading order, counting containers before their contents.
+function documentIndex(graph: Graph, id: string): number {
+  let index = 0;
+  let found = -1;
+  const visit = (child: string) => {
+    if (found >= 0) return;
+    if (child === id) found = index;
+    index++;
+    graph.nodes[child]?.children?.forEach(visit);
+  };
+  graph.doc.children.forEach(visit);
+  return found;
+}
+
+// The blocks that keys like Delete and ⌘C act on: the range, or the one selected block.
+export function selectedBlocks(): string[] {
+  return state.range.length ? [...state.range] : state.selected ? [state.selected] : [];
+}
+
+// The anchor for extending the selection: the range's fixed end, or the selected block.
+export const selectionAnchor = () => (state.range.length ? rangeAnchor : state.selected);
+
+// Shift-↑/↓: grows or shrinks the selection by one sibling.
+export function extendSelection(direction: -1 | 1) {
+  const graph = state.graph;
+  const blocks = selectedBlocks();
+  const anchor = selectionAnchor();
+  if (!graph || !blocks.length || !anchor) return;
+  const head = stepHead(graph, blocks, anchor, direction);
+  if (head) selectRange(anchor, head);
+}
+
+export function selectAllBlocks() {
+  const children = state.graph?.doc.children ?? [];
+  if (children.length) selectRange(children[0]!, children.at(-1)!);
 }
 
 // The open slash menu's text block registers how to apply a choice, so the menu can be clicked as well as driven by keys.
@@ -400,6 +463,20 @@ export function moveBy(id: string, delta: -1 | 1) {
   return commit([{ op: 'move', node: id, parent, index }]);
 }
 
+// ⌘⇧↑/↓ on a range: the sibling just past the range moves to its other side, which shifts the whole range by one.
+export function moveSelectionBy(delta: -1 | 1) {
+  const graph = state.graph;
+  const blocks = selectedBlocks();
+  if (!graph || !blocks.length) return;
+  if (blocks.length === 1) return moveBy(blocks[0]!, delta);
+  const { parent, list } = siblingsOf(graph, blocks[0]!);
+  const first = list.indexOf(blocks[0]!);
+  const last = list.indexOf(blocks.at(-1)!);
+  const neighbour = list[delta === -1 ? first - 1 : last + 1];
+  if (!neighbour) return;
+  return commit([{ op: 'move', node: neighbour, parent, index: delta === -1 ? last : first }]);
+}
+
 // Drag and drop: place `id` before or after `target`, in the target's parent.
 export function moveNextTo(id: string, target: string, after: boolean) {
   const graph = state.graph;
@@ -421,9 +498,125 @@ export function deleteBlock(id: string) {
   if (!graph) return;
   const order = textBlocksInOrder();
   const neighbour = order[order.indexOf(id) - 1] ?? order[order.indexOf(id) + 1];
-  pendingText.delete(id);
+  dropPendingInside(graph, [id]);
   void commit([{ op: 'delete', node: id }]);
-  state.selected = neighbour && state.graph?.nodes[neighbour] ? neighbour : null;
+  select(neighbour && state.graph?.nodes[neighbour] ? neighbour : null);
+}
+
+// Unsent typing in blocks that are about to be deleted would otherwise be sent for blocks that no longer exist.
+function dropPendingInside(graph: Graph, ids: string[]) {
+  const visit = (id: string) => {
+    pendingText.delete(id);
+    graph.nodes[id]?.children?.forEach(visit);
+  };
+  ids.forEach(visit);
+}
+
+// Deletes the selected blocks and selects the block that now takes their place.
+export function deleteSelection() {
+  const graph = state.graph;
+  const blocks = selectedBlocks();
+  if (!graph || !blocks.length) return;
+  if (blocks.length === 1) return deleteBlock(blocks[0]!);
+  const { list } = siblingsOf(graph, blocks[0]!);
+  const neighbour = list[list.indexOf(blocks.at(-1)!) + 1] ?? list[list.indexOf(blocks[0]!) - 1] ?? null;
+  dropPendingInside(graph, blocks);
+  void commit(blocks.map((node) => ({ op: 'delete', node })));
+  select(neighbour);
+}
+
+// ⌘C and ⌘X on selected blocks: the blocks as graph JSON for pasting back into tailless, plus Markdown and HTML for other apps.
+export function copySelection(data: DataTransfer, cut: boolean): boolean {
+  const graph = state.graph;
+  const blocks = selectedBlocks();
+  if (!graph || !blocks.length) return false;
+  const fragment = fragmentOf(withPendingText(graph), blocks);
+  data.setData(FRAGMENT_TYPE, JSON.stringify(fragment));
+  data.setData('text/plain', toMarkdown(fragment));
+  data.setData('text/html', toHtml(fragment));
+  note(`${cut ? 'Cut' : 'Copied'} ${blocks.length === 1 ? 'a block' : `${blocks.length} blocks`}`);
+  if (cut) deleteSelection();
+  return true;
+}
+
+// Pastes copied blocks after `id`, or in its place when it is an empty paragraph. Pasting into the middle of a text block splits it around the blocks.
+export function pasteFragment(id: string, fragment: Fragment, before?: Span[], after?: Span[]) {
+  const graph = state.graph;
+  const node = graph?.nodes[id];
+  if (!graph || !node || !fragment.roots.length) return;
+  const { parent, list } = siblingsOf(graph, id);
+  const index = list.indexOf(id);
+  const head = before ?? currentSpans(id);
+  const tail = after ?? [];
+  const emptyBlock = TEXT_TYPES.has(node.type) && !node.children?.length && !plainText(head).trim() && !plainText(tail).trim();
+  const at = emptyBlock || (before && !plainText(head).trim()) ? index : index + 1;
+  const { ops, roots } = pasteOps(graph, fragment, parent, at);
+  const extra: Op[] = [];
+  if (emptyBlock) {
+    pendingText.delete(id);
+    extra.push({ op: 'delete', node: id });
+  } else if (before) {
+    if (!plainText(head).trim()) pendingText.set(id, tail);
+    else {
+      pendingText.set(id, head);
+      if (plainText(tail).trim()) {
+        const type = node.type === 'heading' ? 'paragraph' : node.type;
+        const rest: GraphNode = { id: newNodeId(graph, type, plainText(tail)), type, inline: tail };
+        extra.push({ op: 'insert', node: rest, parent, index: at + roots.length });
+      }
+    }
+  }
+  void commit([...ops, ...extra]);
+  const last = roots.at(-1)!;
+  if (roots.length === 1 && TEXT_TYPES.has(state.graph?.nodes[last]?.type ?? '')) focusBlock({ id: last, pos: 'end' });
+  else if (roots.length === 1) select(last);
+  else selectRange(roots[0]!, last);
+}
+
+// Pasting several lines of plain text into a text block: the first line joins the text before the cursor, the last line the text after it, and each line between becomes its own block.
+export function pasteLines(id: string, before: Span[], after: Span[], lines: string[]) {
+  const graph = state.graph;
+  const node = graph?.nodes[id];
+  if (!graph || !node || lines.length < 2) return;
+  const { parent, list } = siblingsOf(graph, id);
+  const type = node.type === 'listItem' ? 'listItem' : 'paragraph';
+  const taken = new Set<string>();
+  const ops: Op[] = [];
+  const lastText = lines.at(-1)!;
+  lines.slice(1).forEach((line, i) => {
+    const inline: Span[] = i === lines.length - 2 ? [...(line ? [{ text: line }] : []), ...after] : line ? [{ text: line }] : [];
+    const fresh: GraphNode = { id: newNodeId(graph, type, line, taken), type, inline };
+    ops.push({ op: 'insert', node: fresh, parent, index: list.indexOf(id) + 1 + i });
+  });
+  pendingText.set(id, [...before, ...(lines[0] ? [{ text: lines[0] }] : [])]);
+  void commit(ops);
+  const last = ops.at(-1) as Extract<Op, { op: 'insert' }>;
+  if (state.graph?.nodes[last.node.id]) focusBlock({ id: last.node.id, pos: lastText.length });
+}
+
+// Pasting while blocks are selected (not editing text): copied blocks or lines of text go after the selection.
+export function pasteAfterSelection(data: DataTransfer, fragment: Fragment | null): boolean {
+  const graph = state.graph;
+  const blocks = selectedBlocks();
+  if (!graph || !blocks.length) return false;
+  const target = blocks.at(-1)!;
+  if (fragment) {
+    pasteFragment(target, fragment);
+    return true;
+  }
+  const lines = data
+    .getData('text/plain')
+    .replace(/\r\n?/g, '\n')
+    .split(/\n+/)
+    .filter((line) => line.trim());
+  if (!lines.length) return false;
+  const { parent, list } = siblingsOf(graph, target);
+  const taken = new Set<string>();
+  const roots = lines.map((line) => ({ id: newNodeId(graph, 'paragraph', line, taken), type: 'paragraph', inline: [{ text: line }] }) as GraphNode);
+  void commit(roots.map((node, i) => ({ op: 'insert', node, parent, index: list.indexOf(target) + 1 + i })));
+  if (roots.length === 1) focusBlock({ id: roots[0]!.id, pos: 'end' });
+  else selectRange(roots[0]!.id, roots.at(-1)!.id);
+  return true;
 }
 
 export function insertParagraphAfter(id: string) {

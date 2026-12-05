@@ -59,6 +59,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* Blocks. Wrappers must not create new formatting contexts (no overflow, flex or flow-root), or text would stop wrapping around floated images. */
 .block { position: relative; margin: 0 0 1rem; border-radius: 3px; }
 .block.is-selected { outline: 2px solid var(--accent); outline-offset: 4px; }
+.block.in-range { background: color-mix(in srgb, var(--accent) 14%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent); }
+.block.in-range > .handle { opacity: 0.55; }
+body.is-selecting-blocks, body.is-selecting-blocks * { user-select: none; cursor: default; }
 .block.drop-before { box-shadow: 0 -3px 0 var(--accent); }
 .block.drop-after { box-shadow: 0 3px 0 var(--accent); }
 .handle {
@@ -144,3 +147,4 @@ h3.text-block, h4.text-block { font-size: 1.2rem; }
 .span-field { outline: none; min-height: 1.4em; }
 .span-field:empty::before, .span-field:has(> br:only-child)::before { content: attr(data-placeholder); opacity: 0.4; pointer-events: none; }
 .inspector textarea { width: 100%; font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); color: inherit; resize: vertical; }
+.clipboard-catcher { position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0; }

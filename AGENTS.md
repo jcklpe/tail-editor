@@ -11,6 +11,8 @@ Use the complete `project-workflows/` package at the parent gitlink's exact shar
 
 This project has not adopted the agent-policy system; there is no policy index. Do not create one unless the author asks.
 
+Coordination is local (`coordination.mode = "local"`): no forge, issues or pull requests. Work is tracked in [TODO.md](TODO.md) and spike pairs, and one branch is enough for solo work.
+
 ## Documentation
 - [README.md](README.md): what the project is, how to run and check it, and how to clone it.
 - [TODO.md](TODO.md): short index of active spikes, QA waiting on the author, and recent history.

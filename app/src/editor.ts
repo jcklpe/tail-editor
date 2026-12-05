@@ -133,7 +133,8 @@ export async function newDocument() {
 export async function restoreSession() {
   const dir = recall('tailless.dir') || (import.meta.env.VITE_TAILLESS_CONTENT_DIR as string | undefined) || '';
   if (dir) await openFolder(dir);
-  const path = recall('tailless.path');
+  // VITE_TAILLESS_DOCUMENT opens a document at start when none is remembered, for scripted checks of the desktop app.
+  const path = recall('tailless.path') || (import.meta.env.VITE_TAILLESS_DOCUMENT as string | undefined) || '';
   if (path && state.docs.some((doc) => doc.path === path)) await openDocument(path);
 }
 

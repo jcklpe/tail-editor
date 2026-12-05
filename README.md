@@ -36,7 +36,7 @@ VITE_TAILLESS_CONTENT_DIR=/path/to/content npm --prefix app run desktop
 VITE_TAILLESS_CONTENT_DIR=/path/to/content npm --prefix app run dev
 ```
 
-The folder can also be picked from the editor's sidebar; the last folder and document are remembered.
+The folder can also be picked from the editor's sidebar; the last folder and document are remembered. `VITE_TAILLESS_DOCUMENT=/path/to/content/some-doc.json` opens that document at start when none is remembered.
 
 Keys: type in any text block; Enter splits, Backspace at the start merges into the previous block, arrows at a block's edge move between blocks. Esc selects the block you are in; with a block selected, arrows move the selection, Enter edits, Backspace deletes, Esc selects the parent. ⌘⇧↑/↓ moves the selected block. Drag the ⠿ handle to reorder. Drag from one block into another, Shift-click, or Shift-↑/↓ from a block's first or last line to select several blocks; a second ⌘A selects them all. Selected blocks can be deleted, copied, cut and moved together; copies paste back into tailless as the same blocks, and into other apps as Markdown or HTML. Pasting several lines of text makes one block per line. The right sidebar shows the node ID and its settings, including alignment (left and right float images).
 

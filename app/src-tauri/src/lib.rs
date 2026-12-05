@@ -79,10 +79,19 @@ fn create_document(dir: String, title: String, kind: String) -> Result<Created, 
     Ok(Created { path: path.to_string_lossy().into_owned() })
 }
 
-// Watches the open document's folder (saves replace the file by rename, so the file itself cannot be watched) and emits `document-changed` with the new revision.
+// Watches the open document's folder and emits `document-changed` with the new revision.
 #[tauri::command]
 fn watch_document(app: AppHandle, state: State<'_, WatchState>, path: String) -> Result<(), String> {
-    let target = PathBuf::from(&path);
+    let changed = path.clone();
+    let watcher = watch_file(PathBuf::from(&path), move |revision| {
+        let _ = app.emit("document-changed", DocumentChanged { path: changed.clone(), revision });
+    })?;
+    *state.0.lock().map_err(message)? = Some(watcher);
+    Ok(())
+}
+
+// Calls `on_change` with the new revision whenever the file's content changes. It watches the folder, because saves replace the file by rename and a watch on the file itself would end with the first save.
+fn watch_file(target: PathBuf, on_change: impl Fn(String) + Send + 'static) -> Result<notify::RecommendedWatcher, String> {
     let dir = target.parent().ok_or("document has no folder")?.to_path_buf();
     let name = target.file_name().ok_or("document has no file name")?.to_os_string();
     let mut last = tailless_store::current_revision(&target).unwrap_or_default();
@@ -94,13 +103,12 @@ fn watch_document(app: AppHandle, state: State<'_, WatchState>, path: String) ->
         let Ok(revision) = tailless_store::current_revision(&target) else { return };
         if revision != last {
             last = revision.clone();
-            let _ = app.emit("document-changed", DocumentChanged { path: path.clone(), revision });
+            on_change(revision);
         }
     })
     .map_err(message)?;
     watcher.watch(&dir, RecursiveMode::NonRecursive).map_err(message)?;
-    *state.0.lock().map_err(message)? = Some(watcher);
-    Ok(())
+    Ok(watcher)
 }
 
 pub fn run() {
@@ -113,4 +121,63 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![list_documents, read_document, apply_operations, create_document, watch_document])
         .run(tauri::generate_context!())
         .expect("error while running tailless");
+}
+
+// The commands are plain functions under the Tauri attribute, so they are tested here directly against copies of the fixtures. What the webview does with them is checked in the running app.
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::mpsc;
+    use std::time::Duration;
+
+    fn folder(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("tailless-desktop-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures");
+        for file in ["design-system-operations-at-uscis.json", "building-enzo-ff87e5fd67f1.json"] {
+            std::fs::copy(fixtures.join(file), dir.join(file)).unwrap();
+        }
+        dir
+    }
+
+    #[test]
+    fn lists_reads_applies_and_creates() {
+        let dir = folder("commands");
+        let docs = list_documents(dir.to_string_lossy().into_owned()).unwrap();
+        assert_eq!(docs.len(), 2);
+        let uscis = docs.iter().find(|d| d.slug.contains("uscis")).unwrap();
+        assert_eq!(uscis.title, "Design System Operations at USCIS");
+
+        let loaded = read_document(uscis.path.clone()).unwrap();
+        let first = loaded.graph.doc.children[0].clone();
+        let ops: Vec<Op> = serde_json::from_value(serde_json::json!([{ "op": "setInline", "node": first, "inline": [{ "text": "Changed" }] }])).unwrap();
+        let saved = apply_operations(uscis.path.clone(), loaded.revision.clone(), ops.clone()).unwrap();
+        assert_ne!(saved.revision, loaded.revision);
+        assert_eq!(Graph::plain_text(&saved.graph.nodes[&first]), "Changed");
+        // A write based on an old revision is refused, so the editor can retry against the latest one.
+        let Err(stale) = apply_operations(uscis.path.clone(), loaded.revision, ops) else { panic!("a stale write was accepted") };
+        assert!(stale.starts_with("conflict"), "{stale}");
+
+        let created = create_document(dir.to_string_lossy().into_owned(), "Fresh notes".into(), "post".into()).unwrap();
+        assert!(created.path.ends_with("fresh-notes.json"));
+        assert_eq!(list_documents(dir.to_string_lossy().into_owned()).unwrap().len(), 3);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn reports_changes_made_by_others() {
+        let dir = folder("watch");
+        let file = dir.join("design-system-operations-at-uscis.json");
+        let (sender, changes) = mpsc::channel();
+        let _watcher = watch_file(file.clone(), move |revision| sender.send(revision).unwrap()).unwrap();
+        std::thread::sleep(Duration::from_millis(200));
+        let loaded = tailless_store::load(&file).unwrap();
+        let first = loaded.graph.doc.children[0].clone();
+        let ops: Vec<Op> = serde_json::from_value(serde_json::json!([{ "op": "setInline", "node": first, "inline": [{ "text": "From an agent" }] }])).unwrap();
+        let saved = tailless_store::apply_to_file(&file, &loaded.revision, &ops).unwrap();
+        let reported = changes.recv_timeout(Duration::from_secs(5)).expect("no change reported");
+        assert_eq!(reported, saved.revision);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 }

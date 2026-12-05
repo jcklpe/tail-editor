@@ -14,10 +14,7 @@ export type BlockKind =
   | 'separator'
   | 'image'
   | 'gallery'
-  | 'megaGallery'
-  | 'columns'
   | 'group'
-  | 'mediaText'
   | 'video'
   | 'embed'
   | 'footnotes';
@@ -34,11 +31,8 @@ export const BLOCK_KINDS: { kind: BlockKind; label: string; hint: string; keywor
   { kind: 'code', label: 'Code', hint: '```', keywords: 'pre snippet' },
   { kind: 'separator', label: 'Separator', hint: '---', keywords: 'hr divider rule line' },
   { kind: 'image', label: 'Image', hint: 'URL or file', keywords: 'picture photo img figure' },
-  { kind: 'gallery', label: 'Gallery', hint: 'Images in reading order', keywords: 'photos images grid' },
-  { kind: 'megaGallery', label: 'Mega Gallery', hint: 'Masonry + lightbox', keywords: 'masonry gallery photos videos' },
-  { kind: 'columns', label: 'Entries', hint: 'Ordered groups of blocks', keywords: 'layout grid split columns' },
-  { kind: 'group', label: 'Group', hint: 'Related blocks', keywords: 'container section panel group' },
-  { kind: 'mediaText', label: 'Media & Text', hint: 'Image and related text', keywords: 'media text split image' },
+  { kind: 'gallery', label: 'Gallery', hint: 'Images in reading order', keywords: 'photos images collection' },
+  { kind: 'group', label: 'Group', hint: 'Related blocks', keywords: 'container section group' },
   { kind: 'video', label: 'Video', hint: 'MP4, WebM or URL', keywords: 'video movie clip' },
   { kind: 'embed', label: 'Embed', hint: 'YouTube, Vimeo, Sketchfab', keywords: 'youtube vimeo sketchfab iframe embed' },
   { kind: 'footnotes', label: 'Footnotes', hint: 'Numbered endnotes', keywords: 'notes citations footnotes' },
@@ -157,44 +151,20 @@ export function turnInto(graph: Graph, id: string, kind: BlockKind, spans: Span[
     return { ops: [...prefixOps, { op: 'insert', node: fresh, parent, index: insertAt }, ...tailDelete], select: fresh.id };
   }
 
-  if (kind === 'gallery' || kind === 'megaGallery') {
-    if (node.type === 'gallery' || node.type === 'megaGallery') {
-      return { ops: node.type === kind ? [] : [{ op: 'setType', node: id, type: kind }], select: id };
-    }
+  if (kind === 'gallery') {
     const galId = newNodeId(graph, kind, '', taken);
     const img: GraphNode = { id: newNodeId(graph, 'image', '', taken), type: 'image' };
-    const gal: GraphNode = { id: galId, type: kind, style: { columns: 3 }, children: [] };
+    const gal: GraphNode = { id: galId, type: kind, children: [] };
     return {
       ops: [...prefixOps, { op: 'insert', node: gal, parent, index: insertAt }, { op: 'insert', node: img, parent: galId, index: 0 }, ...tailDelete],
       select: galId,
     };
   }
 
-  if (kind === 'columns') {
-    const colsId = newNodeId(graph, 'columns', '', taken);
-    const c1 = newNodeId(graph, 'column', '', taken);
-    const c2 = newNodeId(graph, 'column', '', taken);
-    const p1 = newNodeId(graph, 'paragraph', '', taken);
-    const p2 = newNodeId(graph, 'paragraph', '', taken);
-    return {
-      ops: [
-        ...prefixOps,
-        { op: 'insert', node: { id: colsId, type: 'columns', children: [] }, parent, index: insertAt },
-        { op: 'insert', node: { id: c1, type: 'column', children: [] }, parent: colsId, index: 0 },
-        { op: 'insert', node: { id: c2, type: 'column', children: [] }, parent: colsId, index: 1 },
-        { op: 'insert', node: { id: p1, type: 'paragraph', inline: [] }, parent: c1, index: 0 },
-        { op: 'insert', node: { id: p2, type: 'paragraph', inline: [] }, parent: c2, index: 0 },
-        ...tailDelete,
-      ],
-      focus: p1,
-    };
-  }
-
-  if (kind === 'group' || kind === 'mediaText') {
+  if (kind === 'group') {
     const boxId = newNodeId(graph, kind, '', taken);
     const pId = newNodeId(graph, 'paragraph', '', taken);
     const box: GraphNode = { id: boxId, type: kind, children: [] };
-    if (kind === 'mediaText') box.style = { mediaWidth: 50 };
     return {
       ops: [
         ...prefixOps,
@@ -243,12 +213,6 @@ export function convertibleTargets(node: GraphNode): { kind: BlockKind; label: s
       { kind: 'paragraph', label: 'Paragraph' },
       { kind: 'heading2', label: 'Heading 2' },
       { kind: 'pullquote', label: 'Pullquote' },
-    ];
-  }
-  if (node.type === 'gallery' || node.type === 'megaGallery') {
-    return [
-      { kind: 'gallery', label: 'Gallery' },
-      { kind: 'megaGallery', label: 'Mega Gallery' },
     ];
   }
   return [];

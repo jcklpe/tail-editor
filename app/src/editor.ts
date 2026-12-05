@@ -517,7 +517,7 @@ export function convertBlock(id: string, kind: BlockKind, spans: Span[]): boolea
 export function chooseBlockKind(id: string, kind: BlockKind, spans: Span[]) {
   state.slash = null;
   const empty = !plainText(spans).trim();
-  const insertsAfter = new Set<BlockKind>(['separator', 'image', 'video', 'embed', 'gallery', 'megaGallery', 'columns', 'group', 'mediaText', 'footnotes']);
+  const insertsAfter = new Set<BlockKind>(['separator', 'image', 'video', 'embed', 'gallery', 'group', 'footnotes']);
   if (empty || insertsAfter.has(kind)) {
     if (!convertBlock(id, kind, spans)) insertKindAfter(id, kind);
     return;
@@ -1075,6 +1075,27 @@ export function unregisterToolbarHandler(id: string) {
 export function runToolbarAction(action: ToolbarAction) {
   const id = state.toolbar?.id;
   if (id) toolbarHandlers.get(id)?.(action);
+}
+
+// Group a contiguous selection in one store transaction so its order and node references survive.
+export function canGroupBlocks(ids: string[]) {
+  const graph = state.graph;
+  if (!graph || !ids.length || !graph.nodes[ids[0]!]) return false;
+  const { parent, list } = siblingsOf(graph, ids[0]!);
+  if (parent && !['group', 'column', 'quote', 'mediaText'].includes(graph.nodes[parent]!.type)) return false;
+  const start = list.indexOf(ids[0]!);
+  return start >= 0 && ids.every((id, i) => list[start + i] === id);
+}
+
+export function groupBlocks(ids: string[]) {
+  const graph = state.graph;
+  if (!graph || !canGroupBlocks(ids)) return;
+  const { parent, list } = siblingsOf(graph, ids[0]!);
+  const id = newNodeId(graph, 'group', '');
+  const ops: Op[] = [{ op: 'insert', node: { id, type: 'group', children: [] }, parent, index: list.indexOf(ids[0]!) }];
+  ids.forEach((node, index) => ops.push({ op: 'move', node, parent: id, index }));
+  void commit(ops);
+  select(id);
 }
 
 export function duplicateBlocks(ids = selectedBlocks()) {

@@ -2,7 +2,7 @@
   // Context menu opened by clicking a block's ⠿ handle: convert, duplicate, reorder, or delete.
   import { computed } from 'vue';
   import { convertibleTargets } from '../blocks';
-  import { convertNodeToKind, deleteBlock, duplicateBlocks, moveBy, state } from '../editor';
+  import { canGroupBlocks, groupBlocks, convertNodeToKind, deleteBlock, duplicateBlocks, moveBy, state } from '../editor';
 
   const node = computed(() => (state.blockMenu ? state.graph?.nodes[state.blockMenu.id] : undefined));
   const targets = computed(() => (node.value ? convertibleTargets(node.value) : []));
@@ -23,6 +23,7 @@
 <template>
   <div v-if="state.blockMenu && node" class="block-menu" :style="position" @mousedown.prevent @click.stop>
     <div class="block-menu-actions">
+      <button v-if="canGroupBlocks([node.id])" @click="groupBlocks([node.id]); close()">Group block</button>
       <button @click="duplicateBlocks([node.id]); close()">Duplicate</button>
       <button @click="moveBy(node.id, -1); close()">Move up</button>
       <button @click="moveBy(node.id, 1); close()">Move down</button>

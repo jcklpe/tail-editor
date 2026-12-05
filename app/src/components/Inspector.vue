@@ -4,6 +4,8 @@
   import { convertibleTargets, type BlockKind } from '../blocks';
   import {
     addColumn,
+    canGroupBlocks,
+    groupBlocks,
     addGalleryImage,
     convertNodeToKind,
     deleteBlock,
@@ -69,13 +71,13 @@
       <p class="inspector-label">{{ state.range.length }} blocks selected</p>
       <p class="inspector-meta">Delete removes them, ⌘C and ⌘X copy and cut, ⇧↑/↓ change the selection, ⌘⇧↑/↓ move them.</p>
       <div class="inspector-actions">
+        <button v-if="canGroupBlocks(state.range)" @click="groupBlocks(state.range)">Group selection</button>
         <button @click="duplicateBlocks()">Duplicate</button>
       </div>
     </template>
 
     <template v-else-if="node">
       <p class="inspector-label">Block</p>
-      <button class="node-id" title="Copy ID" @click="copyId">{{ node.id }}</button>
       <p class="inspector-meta">{{ node.type }}<template v-if="node.parent"> · <button type="button" @click="select(node.parent)">Select parent</button></template></p>
 
       <label v-if="targets.length">
@@ -205,6 +207,7 @@
 
       <details>
         <summary>Stored node</summary>
+        <button class="node-id" title="Copy ID" @click="copyId">{{ node.id }}</button>
         <pre>{{ JSON.stringify(node, null, 2) }}</pre>
       </details>
     </template>

@@ -7,6 +7,13 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 // Operations that turn `from` into `to`. Only nodes that differ are touched, so changes made elsewhere (by an agent, say) are left alone.
 export function restoreOps(from: Graph, to: Graph): Op[] {
   const ops: Op[] = [];
+  // Assets `to` needs exist before nodes refer to them; assets it lacks are removed at the end, once nothing refers to them.
+  for (const [id, asset] of Object.entries(to.assets)) {
+    if (!same(from.assets[id], asset)) {
+      const { id: _id, ...fields } = asset;
+      ops.push({ op: 'setAsset', id, asset: fields });
+    }
+  }
   // Type changes into a container come first so children can be placed inside; changes into a leaf come after its children have moved out.
   const retyped = Object.keys(to.nodes).filter((id) => from.nodes[id] && from.nodes[id]!.type !== to.nodes[id]!.type);
   for (const id of retyped.filter((id) => to.nodes[id]!.children)) ops.push({ op: 'setType', node: id, type: to.nodes[id]!.type });
@@ -52,6 +59,7 @@ export function restoreOps(from: Graph, to: Graph): Op[] {
   const { schema: _s2, id: _i2, children: _c2, ...docAfter } = to.doc;
   const docFields = fieldChanges(docBefore, docAfter);
   if (docFields) ops.push({ op: 'setDoc', fields: docFields });
+  for (const id of Object.keys(from.assets)) if (!to.assets[id]) ops.push({ op: 'setAsset', id, asset: null });
   return ops;
 }
 

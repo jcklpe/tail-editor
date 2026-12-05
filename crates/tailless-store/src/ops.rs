@@ -2,7 +2,7 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
-use crate::graph::{Doc, Graph, Node, LEAF_TYPES};
+use crate::graph::{Asset, Doc, Graph, Node, LEAF_TYPES};
 use crate::validate::validate;
 use crate::StoreError;
 
@@ -20,6 +20,8 @@ pub enum Op {
         kind: String,
     },
     SetDoc { fields: Map<String, Value> },
+    // Adds or replaces an asset (`src` required); `null` removes it. Validation rejects removing an asset that is still referenced.
+    SetAsset { id: String, asset: Option<Map<String, Value>> },
 }
 
 const RESERVED_FIELDS: &[&str] = &["id", "type", "parent", "children"];
@@ -123,6 +125,15 @@ fn apply_one(graph: &mut Graph, op: &Op) -> Result<(), String> {
                 }
             }
             graph.doc = serde_json::from_value::<Doc>(Value::Object(doc)).map_err(|error| error.to_string())?;
+        }
+        Op::SetAsset { id, asset: None } => {
+            graph.assets.shift_remove(id).ok_or_else(|| format!("no asset {id:?}"))?;
+        }
+        Op::SetAsset { id, asset: Some(fields) } => {
+            let mut fields = fields.clone();
+            fields.insert("id".into(), Value::String(id.clone()));
+            let asset: Asset = serde_json::from_value(Value::Object(fields)).map_err(|error| format!("asset {id:?}: {error}"))?;
+            graph.assets.insert(id.clone(), asset);
         }
     }
     Ok(())

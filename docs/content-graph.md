@@ -69,5 +69,6 @@ All changes go through operations applied by the store. A batch of operations is
 | `delete` | `node` | Removes a node and its subtree. |
 | `setType` | `node`, `type` | Changes a node's type in place, keeping its ID, fields and position. A node with children cannot become a leaf type. Pair it with `setFields` for fields the new type needs, such as a heading's `level`. |
 | `setDoc` | `fields` | Merges fields into the document's metadata (`title`, `slug`, `kind`, `excerpt` and so on); a `null` value removes the field. `schema`, `id` and `children` cannot be set this way. |
+| `setAsset` | `id`, `asset` (fields with at least `src`, or `null`) | Adds or replaces an asset; `null` removes it. Removing an asset that is still referenced fails validation. |
 
 Every write names the revision it was based on (a hash of the file contents). If the file changed since then, the write fails with a conflict and the caller reloads.

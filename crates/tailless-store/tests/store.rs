@@ -109,3 +109,21 @@ fn set_doc_changes_metadata_but_not_identity() {
     let refused = apply(&graph, &serde_json::from_value::<Vec<Op>>(json!([{ "op": "setDoc", "fields": { "id": "other" } }])).unwrap());
     assert!(matches!(refused, Err(StoreError::Op { .. })));
 }
+
+#[test]
+fn set_asset_adds_and_removes_unreferenced_assets() {
+    let graph = uscis();
+    let ops: Vec<Op> = serde_json::from_value(json!([
+        { "op": "setAsset", "id": "asset-new", "asset": { "src": "https://example.org/a.png", "alt": "A" } },
+        { "op": "insert", "node": { "id": "image-new", "type": "image", "asset": "asset-new" }, "parent": null, "index": 0 },
+    ]))
+    .unwrap();
+    let next = apply(&graph, &ops).unwrap();
+    assert_eq!(next.assets["asset-new"].src, "https://example.org/a.png");
+    let still_used = apply(&next, &serde_json::from_value::<Vec<Op>>(json!([{ "op": "setAsset", "id": "asset-new", "asset": null }])).unwrap());
+    assert!(matches!(still_used, Err(StoreError::Invalid(_))));
+    let removed = apply(&next, &serde_json::from_value::<Vec<Op>>(json!([{ "op": "delete", "node": "image-new" }, { "op": "setAsset", "id": "asset-new", "asset": null }])).unwrap()).unwrap();
+    assert!(!removed.assets.contains_key("asset-new"));
+    let missing_src = apply(&graph, &serde_json::from_value::<Vec<Op>>(json!([{ "op": "setAsset", "id": "asset-x", "asset": { "alt": "no src" } }])).unwrap());
+    assert!(matches!(missing_src, Err(StoreError::Op { .. })));
+}

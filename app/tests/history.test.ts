@@ -52,6 +52,12 @@ describe('restoreOps', { timeout: 120_000 }, () => {
 
   it('undoes metadata changes', () => checkUndoRedo(() => [{ op: 'setDoc', fields: { title: 'Another title' } }]));
 
+  it('undoes adding an image with a new asset', () =>
+    checkUndoRedo(() => [
+      { op: 'setAsset', id: 'asset-new', asset: { src: 'https://example.org/a.png', alt: '' } },
+      { op: 'insert', node: { id: 'image-new', type: 'image', asset: 'asset-new' }, parent: null, index: 2 },
+    ]));
+
   it('undoes inserting a list with an item', () =>
     checkUndoRedo(() => [
       { op: 'insert', node: { id: 'list-new', type: 'list', children: [] }, parent: null, index: 1 },

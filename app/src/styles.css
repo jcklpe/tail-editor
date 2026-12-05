@@ -135,3 +135,10 @@ h3.text-block, h4.text-block { font-size: 1.2rem; }
 .link-editor input { width: 280px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); color: inherit; font: inherit; }
 .link-editor button { padding: 4px 10px; border: 1px solid var(--line); border-radius: 4px; background: none; color: inherit; font: inherit; cursor: pointer; }
 .link-editor button.danger { color: var(--danger); }
+
+.document-title:focus { outline: none; }
+.document-title:empty::before { content: attr(data-placeholder); opacity: 0.35; }
+.image-source input { width: 100%; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 4px; background: none; color: inherit; font: inherit; }
+.span-field { outline: none; min-height: 1.4em; }
+.span-field:empty::before, .span-field:has(> br:only-child)::before { content: attr(data-placeholder); opacity: 0.4; pointer-events: none; }
+.inspector textarea { width: 100%; font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); color: inherit; resize: vertical; }

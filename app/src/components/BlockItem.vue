@@ -2,7 +2,8 @@
   // One block in the canvas: the wrapper owns selection, dragging and alignment; the inside depends on the node type.
   import { computed, ref } from 'vue';
   import { plainText, type GraphNode, type Span } from '../graph';
-  import { moveNextTo, select, setFields, state } from '../editor';
+  import { moveNextTo, select, setFields, setImageSource, state } from '../editor';
+  import SpanField from './SpanField.vue';
   import TextBlock from './TextBlock.vue';
 
   defineOptions({ name: 'BlockItem' });
@@ -17,7 +18,7 @@
     return typeof id === 'string' ? state.graph?.assets[id] : undefined;
   });
   const rootTag = computed(() => (node.value?.type === 'listItem' ? 'li' : node.value?.type === 'image' ? 'figure' : 'div'));
-  const caption = computed(() => plainText(node.value?.caption as Span[] | undefined));
+  const hasCaption = computed(() => Boolean(plainText(node.value?.caption as Span[] | undefined)));
   const dropAt = ref<'' | 'before' | 'after'>('');
 
   function onDragStart(event: DragEvent) {
@@ -75,8 +76,12 @@
 
     <template v-else-if="node.type === 'image'">
       <img v-if="asset" :src="asset.src" :alt="asset.alt ?? ''" draggable="false" />
-      <span v-else class="missing">Missing asset {{ node.asset }}</span>
-      <figcaption v-if="caption">{{ caption }}</figcaption>
+      <form v-else class="image-source" @submit.prevent="setImageSource(id, (($event.target as HTMLFormElement).elements.namedItem('src') as HTMLInputElement).value.trim())" @click.stop>
+        <input name="src" type="url" placeholder="Paste an image URL and press Enter" :autofocus="state.selected === id" />
+      </form>
+      <figcaption v-if="asset && (hasCaption || state.selected === id)">
+        <SpanField :node-id="id" field="caption" placeholder="Add a caption" />
+      </figcaption>
     </template>
 
     <div v-else-if="node.type === 'gallery' || node.type === 'megaGallery'" class="gallery" :style="{ '--columns': String(style.columns ?? 3) }">

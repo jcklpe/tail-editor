@@ -3,6 +3,7 @@
   import { TEXT_TYPES } from './graph';
   import { deleteBlock, focusBlock, insertParagraphAfter, moveBy, openDocument, pickFolder, redo, restoreSession, select, state, undo } from './editor';
   import BlockItem from './components/BlockItem.vue';
+  import DocumentTitle from './components/DocumentTitle.vue';
   import Inspector from './components/Inspector.vue';
   import SlashMenu from './components/SlashMenu.vue';
   import LinkEditor from './components/LinkEditor.vue';
@@ -18,6 +19,8 @@
       void (event.shiftKey ? redo() : undo());
       return;
     }
+    // A key a text block already handled (Enter in the slash menu, say) must not also act on the block selected as a result.
+    if (event.defaultPrevented) return;
     const id = state.selected;
     const graph = state.graph;
     if (!id || !graph?.nodes[id]) return;
@@ -68,7 +71,7 @@
 
     <main class="canvas" @click="select(null)">
       <article v-if="state.graph" class="document">
-        <h1 class="document-title">{{ state.graph.doc.title }}</h1>
+        <DocumentTitle :key="state.path" />
         <BlockItem v-for="id in state.graph.doc.children" :id="id" :key="id" />
       </article>
       <p v-else class="empty">Open a folder of content graphs, then pick a document.</p>

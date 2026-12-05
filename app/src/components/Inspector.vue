@@ -1,10 +1,14 @@
 <script setup lang="ts">
   // Settings for the selected block. Every control writes a store operation.
   import { computed } from 'vue';
-  import { deleteBlock, insertParagraphAfter, moveBy, setFields, setStyle, state } from '../editor';
+  import { deleteBlock, insertParagraphAfter, moveBy, setFields, setImageSource, setStyle, state, updateAsset } from '../editor';
 
   const node = computed(() => (state.selected ? state.graph?.nodes[state.selected] : undefined));
   const style = computed(() => (node.value?.style ?? {}) as Record<string, unknown>);
+  const asset = computed(() => {
+    const id = node.value?.asset;
+    return typeof id === 'string' ? state.graph?.assets[id] : undefined;
+  });
   const alignments = ['', 'left', 'right', 'center', 'wide', 'full'];
 
   function copyId() {
@@ -41,6 +45,31 @@
           @change="setStyle(node.id, 'className', ($event.target as HTMLInputElement).value.trim())"
         />
       </label>
+
+      <template v-if="node.type === 'image'">
+        <label>
+          Image URL
+          <input
+            :value="asset?.src ?? ''"
+            type="url"
+            placeholder="https://…"
+            @change="
+              asset
+                ? updateAsset(asset.id, { src: ($event.target as HTMLInputElement).value.trim() })
+                : setImageSource(node.id, ($event.target as HTMLInputElement).value.trim())
+            "
+          />
+        </label>
+        <label v-if="asset">
+          Alt text
+          <textarea
+            :value="String(asset.alt ?? '')"
+            rows="3"
+            placeholder="Describe the image for people who cannot see it"
+            @change="updateAsset(asset.id, { alt: ($event.target as HTMLTextAreaElement).value.trim() })"
+          />
+        </label>
+      </template>
 
       <label v-if="node.type === 'code'">
         Language

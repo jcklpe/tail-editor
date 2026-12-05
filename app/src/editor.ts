@@ -390,6 +390,40 @@ export function insertParagraphAfter(id: string) {
   focusBlock({ id: fresh.id, pos: 'start' });
 }
 
+export function setTitle(title: string) {
+  if (!state.graph || title === state.graph.doc.title) return;
+  void commit([{ op: 'setDoc', fields: { title } }]);
+  const listed = state.docs.find((doc) => doc.path === state.path);
+  if (listed) listed.title = title;
+}
+
+// Gives an image block its picture: a new asset from the URL, referenced by the block.
+export function setImageSource(id: string, src: string) {
+  const graph = state.graph;
+  if (!graph || !src) return;
+  const name = src.split(/[?#]/)[0]!.split('/').pop() ?? '';
+  const base = `asset-${name.toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'image'}`;
+  let assetId = base;
+  for (let n = 2; graph.assets[assetId]; n++) assetId = `${base}-${n}`;
+  void commit([
+    { op: 'setAsset', id: assetId, asset: { src, alt: '' } },
+    { op: 'setFields', node: id, fields: { asset: assetId } },
+  ]);
+}
+
+export function updateAsset(assetId: string, fields: Record<string, unknown>) {
+  const asset = state.graph?.assets[assetId];
+  if (!asset) return;
+  const { id: _id, ...current } = asset;
+  const next: Record<string, unknown> = { ...current };
+  for (const [key, value] of Object.entries(fields)) {
+    if (value === null || value === '') delete next[key];
+    else next[key] = value;
+  }
+  if (!next.src) return;
+  void commit([{ op: 'setAsset', id: assetId, asset: next }]);
+}
+
 export function setFields(id: string, fields: Record<string, unknown>) {
   return commit([{ op: 'setFields', node: id, fields }]);
 }
@@ -400,3 +434,6 @@ export function setStyle(id: string, key: string, value: unknown) {
   else style[key] = value;
   return setFields(id, { style: Object.keys(style).length ? style : null });
 }
+
+// Development builds expose the live editor state for debugging in the browser console.
+if (import.meta.env.DEV) Object.assign(window, { tailless: { state, undoStack, redoStack, pendingText } });

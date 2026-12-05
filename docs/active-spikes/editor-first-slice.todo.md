@@ -32,8 +32,6 @@ Everything planned for the slice is implemented and committed. The browser dev b
 ## To Do
 - [ ] Check the goal "the website's preview updates when the editor saves": point the editor at my-website's trial folder and watch `/dev/content-graph`. Not attempted; those trial files are not committed in my-website yet.
 - [ ] Text selection across blocks (select, delete or copy across paragraphs). Each block is its own editor today.
-- [ ] Editable document title.
-- [ ] Image editing: caption in the canvas, alt text and source in the inspector.
 - [ ] List indentation: Tab and Shift-Tab on list items.
 - [ ] New document from the sidebar.
 
@@ -70,3 +68,7 @@ Everything planned for the slice is implemented and committed. The browser dev b
 - Added: Enter in an empty list item ends the list; Backspace at the start of a heading or list item turns it into a paragraph first, as in Notion.
 - Added: the browser build's file poll no longer reports the editor's own saves as "Updated from disk".
 - Links: ⌘K adds, edits or removes a link on the selected text. 2026-12-04: with the cursor inside a link, ⌘K edits that link; an empty address removes it. Checked in the browser: the span saved with its `href`. A link split by other marks (part bold) is only edited in the segment the cursor is in.
+- Editable document title. 2026-12-04: edited in place, saved with `setDoc` on blur or Enter (Enter then moves into the first text block); the sidebar list follows. Checked in the browser and on disk.
+- Image editing: caption in the canvas, alt text and source in the inspector. 2026-12-04: an image block without a picture shows a URL field; the URL becomes a new asset (`setAsset`) referenced by the block. Captions are a small rich-text field under the image (`SpanField.vue`), shown when the image is selected or already has one. Checked in the browser: `/image`, URL, caption and alt text all saved to disk.
+- Added: Enter in the slash menu also reached the app's block shortcuts after the block had become an image, so it inserted a paragraph after the image. Block shortcuts now ignore keys a text block already handled.
+- Added: development builds expose the live editor state as `window.tailless` for debugging in the browser console.

@@ -26,17 +26,23 @@ cargo build -p tailless-cli
 ```
 
 ## Run the editor
-The editor opens a folder of content graph files. Work on a copy of `fixtures/`, not the fixtures themselves.
-
 ```sh
-cp -R fixtures /path/to/content
-# desktop app
-VITE_TAILLESS_CONTENT_DIR=/path/to/content npm --prefix app run desktop
-# or in a browser at http://127.0.0.1:1420 (uses the CLI behind a dev-only endpoint; build it first)
-VITE_TAILLESS_CONTENT_DIR=/path/to/content npm --prefix app run dev
+scripts/try              # desktop app on a sandbox copy of fixtures/
+scripts/try --browser    # the same in a browser, at http://127.0.0.1:1420
+scripts/try --fresh      # start the sandbox over from fixtures/
+scripts/try --dir PATH   # your own folder of content graph files
 ```
 
-The folder can also be picked from the editor's sidebar; the last folder and document are remembered. `VITE_TAILLESS_DOCUMENT=/path/to/content/some-doc.json` opens that document at start when none is remembered.
+The sandbox is a copy of `fixtures/` in the system temp folder: edits survive between runs and never touch the fixtures. The script installs the app's packages when they are missing and builds the CLI. The first desktop build takes a few minutes.
+
+Underneath, it runs the app with the content folder in an environment variable:
+
+```sh
+VITE_TAILLESS_CONTENT_DIR=/path/to/content npm --prefix app run desktop
+VITE_TAILLESS_CONTENT_DIR=/path/to/content npm --prefix app run dev   # browser; needs the CLI built
+```
+
+A folder given this way wins over the one remembered from last time; without it, the last folder picked in the sidebar opens, along with its last document. `VITE_TAILLESS_DOCUMENT=/path/to/content/some-doc.json` opens that document at start when none is remembered.
 
 Keys: type in any text block; Enter splits, Backspace at the start merges into the previous block, arrows at a block's edge move between blocks. Esc selects the block you are in; with a block selected, arrows move the selection, Enter edits, Backspace deletes, Esc selects the parent. ⌘⇧↑/↓ moves the selected block. Drag the ⠿ handle to reorder. Drag from one block into another, Shift-click, or Shift-↑/↓ from a block's first or last line to select several blocks; a second ⌘A selects them all. Selected blocks can be deleted, copied, cut and moved together; copies paste back into tailless as the same blocks, and into other apps as Markdown or HTML. Pasting several lines of text makes one block per line. The right sidebar shows the node ID and its settings, including alignment (left and right float images).
 

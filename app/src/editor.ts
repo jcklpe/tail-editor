@@ -141,11 +141,13 @@ export async function newDocument() {
 }
 
 export async function restoreSession() {
-  const dir = recall('tailless.dir') || (import.meta.env.VITE_TAILLESS_CONTENT_DIR as string | undefined) || '';
+  // A folder given at launch wins over the remembered one, so `scripts/try` always opens its sandbox.
+  const dir = (import.meta.env.VITE_TAILLESS_CONTENT_DIR as string | undefined) || recall('tailless.dir') || '';
   if (dir) await openFolder(dir);
   // VITE_TAILLESS_DOCUMENT opens a document at start when none is remembered, for scripted checks of the desktop app.
-  const path = recall('tailless.path') || (import.meta.env.VITE_TAILLESS_DOCUMENT as string | undefined) || '';
-  if (path && state.docs.some((doc) => doc.path === path)) await openDocument(path);
+  const listed = (path: string | undefined) => (path && state.docs.some((doc) => doc.path === path) ? path : '');
+  const path = listed(recall('tailless.path')) || listed(import.meta.env.VITE_TAILLESS_DOCUMENT as string | undefined);
+  if (path) await openDocument(path);
 }
 
 // A graph from the store or disk, with typing that has not been sent yet laid on top, so adopting it never takes text away from a block being typed in.

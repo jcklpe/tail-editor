@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Try the editor on a sandbox copy of the sample content, in one command.
+#
+#   scripts/try              desktop app on the sandbox (made from fixtures/ the first time)
+#   scripts/try --browser    the same, in a browser at http://127.0.0.1:1420
+#   scripts/try --fresh      start the sandbox over from fixtures/ first
+#   scripts/try --dir PATH   use your own folder of content graph files instead
+#
+# The sandbox lives in the system temp folder, so edits survive between runs but never touch fixtures/. Ctrl-C stops the app.
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+sandbox="${TMPDIR:-/tmp}"
+sandbox="${sandbox%/}/tailless-try"
+mode=desktop
+fresh=0
+dir=""
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --browser) mode=browser ;;
+    --fresh) fresh=1 ;;
+    --dir) dir="${2:?--dir needs a folder}"; shift ;;
+    -h|--help) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "Unknown option: $1 (see scripts/try --help)" >&2; exit 2 ;;
+  esac
+  shift
+done
+
+for tool in cargo npm; do
+  command -v "$tool" >/dev/null || { echo "Needs $tool. See README.md, Setup." >&2; exit 1; }
+done
+
+if [ -z "$dir" ]; then
+  dir="$sandbox"
+  if [ "$fresh" = 1 ] || [ ! -d "$dir" ]; then
+    rm -rf "$dir"
+    mkdir -p "$dir"
+    cp "$root"/fixtures/*.json "$dir"/
+    echo "Sandbox made from fixtures/: $dir"
+  else
+    echo "Using the sandbox from last time (scripts/try --fresh starts over): $dir"
+  fi
+fi
+dir="$(cd "$dir" && pwd)"
+
+if lsof -iTCP:1420 -sTCP:LISTEN >/dev/null 2>&1; then
+  echo "Port 1420 is in use, probably by another tailless run. Stop that one first." >&2
+  exit 1
+fi
+
+[ -d "$root/app/node_modules" ] || { echo "Installing the app's packages…"; npm --prefix "$root/app" install; }
+echo "Building the tailless CLI…"
+cargo build -q -p tailless-cli --manifest-path "$root/Cargo.toml"
+
+export VITE_TAILLESS_CONTENT_DIR="$dir"
+first="$(ls "$dir"/*.json 2>/dev/null | head -n 1 || true)"
+uscis="$dir/design-system-operations-at-uscis.json"
+export VITE_TAILLESS_DOCUMENT="$([ -f "$uscis" ] && echo "$uscis" || echo "$first")"
+
+if [ "$mode" = browser ]; then
+  echo "Opening http://127.0.0.1:1420 once the dev server is up. Ctrl-C to stop."
+  (for _ in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:1420 && break; sleep 0.5; done
+   command -v open >/dev/null && open http://127.0.0.1:1420 || true) &
+  exec npm --prefix "$root/app" run dev
+else
+  echo "Starting the desktop app (the first build takes a few minutes). Ctrl-C to stop."
+  exec npm --prefix "$root/app" run desktop
+fi

@@ -34,6 +34,8 @@ export interface Graph {
   };
   nodes: Record<string, GraphNode>;
   assets: Record<string, GraphAsset>;
+  // Other top-level fields, such as a converter's report, which the store keeps untouched.
+  [field: string]: unknown;
 }
 
 export type Op =
@@ -172,5 +174,5 @@ export function applyLocal(graph: Graph, ops: Op[]): Graph {
         break;
     }
   }
-  return { doc, nodes, assets };
+  return { ...graph, doc, nodes, assets };
 }

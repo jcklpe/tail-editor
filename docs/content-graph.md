@@ -12,6 +12,7 @@ The stored format for tailless content, schema `content-graph/0.1`. One JSON fil
 - `doc`: document metadata (`id`, `kind` such as `post` or `caseStudy`, `slug`, `title`, optional `excerpt`, `date`, `featured` asset ID) and `children`, the ordered top-level node IDs.
 - `nodes`: a flat map from node ID to node. Nesting is expressed with `children` (ordered child IDs) and `parent` (the parent's ID; absent at top level).
 - `assets`: media referenced by nodes (`src`, `alt`, optional `width`, `height`, `kind` such as `video`, and `wpId` from the WordPress import).
+- Any other top-level field (the WordPress converter writes a `report`) is carried through saves unchanged.
 
 ## Node IDs
 IDs are readable and derived from content when a node is created: a type prefix plus the first words of its text, for example `heading-starting-small` or `group-impact-panel-impact`, with `-2`, `-3` suffixes for duplicates. An ID never changes after creation, even when the text does, so references from agents, other documents and art-direction notes stay valid.

@@ -140,3 +140,20 @@ fn create_makes_a_valid_document_without_overwriting() {
     assert_eq!(second.file_name().unwrap(), "hello-world-2.json");
     fs::remove_dir_all(&dir).unwrap();
 }
+
+#[test]
+fn unknown_top_level_fields_survive_a_save() {
+    let mut value = serde_json::to_value(uscis()).unwrap();
+    value["report"] = json!({ "raw": [], "droppedAttrs": {} });
+    let dir = std::env::temp_dir().join(format!("tailless-extra-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("doc.json");
+    fs::write(&file, serde_json::to_string(&value).unwrap()).unwrap();
+    let loaded = load(&file).unwrap();
+    let ops = vec![Op::SetDoc { fields: serde_json::from_value(json!({ "title": "Changed" })).unwrap() }];
+    apply_to_file(&file, &loaded.revision, &ops).unwrap();
+    let saved: serde_json::Value = serde_json::from_str(&fs::read_to_string(&file).unwrap()).unwrap();
+    assert_eq!(saved["report"], json!({ "raw": [], "droppedAttrs": {} }));
+    assert_eq!(saved["doc"]["title"], "Changed");
+    fs::remove_dir_all(&dir).unwrap();
+}

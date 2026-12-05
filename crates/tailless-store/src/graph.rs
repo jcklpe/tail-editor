@@ -11,6 +11,9 @@ pub struct Graph {
     pub nodes: IndexMap<String, Node>,
     #[serde(default)]
     pub assets: IndexMap<String, Asset>,
+    // Top-level fields the store does not use (a converter's report, say), kept so saving never drops them.
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

@@ -47,6 +47,8 @@ Agent proposals adopted for this slice (revisit freely):
 ## Open questions
 - How the editor and an agent should merge concurrent edits to the same block, beyond reloading on conflict.
 - Whether node IDs stay content-derived (readable, set at creation) or gain a separate stable key once text changes make the readable ID stale. Current rule: IDs never change after creation, even if text changes.
+- Whether saves should write `nodes` in reading order. Undo puts a restored node at the end of the map, so a delete then undo leaves the same content in a different byte order, which shows up as a diff in a git-tracked content folder. Writing nodes in reading order would make files byte-stable, but 12 of the 25 fixtures are not in that order and would be reformatted once on their next save.
+- Whether to support text selections that start and end partway through different blocks (Gutenberg does). Whole-block ranges cover select, delete, copy and move; partial ranges would need one ProseMirror editor for the whole document instead of one per block.
 - Where real content lives long-term: inside my-website, or its own content repo that sites read.
 
 ## Related

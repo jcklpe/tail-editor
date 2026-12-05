@@ -175,3 +175,23 @@ fn rename_moves_the_file_and_updates_slug_and_id() {
     assert_eq!(same, renamed);
     fs::remove_dir_all(&dir).unwrap();
 }
+
+#[test]
+fn canonical_json_keeps_nodes_in_reading_order() {
+    let dir = std::env::temp_dir().join(format!("tailless-order-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("doc.json");
+    fs::copy(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/design-system-operations-at-uscis.json"), &file).unwrap();
+    let initial = load(&file).unwrap();
+    save(&file, &initial.graph, &initial.revision).unwrap();
+    let normalized = load(&file).unwrap();
+    let index = normalized.graph.doc.children.iter().position(|id| normalized.graph.nodes[id].children.is_none()).unwrap();
+    let target = normalized.graph.doc.children[index].clone();
+    let deleted = apply_to_file(&file, &normalized.revision, &[Op::Delete { node: target.clone() }]).unwrap();
+    let mut restored_node = normalized.graph.nodes[&target].clone();
+    restored_node.parent = None;
+    let restored = apply_to_file(&file, &deleted.revision, &[Op::Insert { node: restored_node, parent: None, index }]).unwrap();
+    assert_eq!(restored.revision, normalized.revision);
+    fs::remove_dir_all(&dir).unwrap();
+}

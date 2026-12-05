@@ -4,10 +4,10 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { cli, root } from './cli';
-import { fragmentOf, parseFragment, pasteOps, toHtml, toMarkdown } from '../src/clipboard';
+import { crossBlockFragmentOf, fragmentOf, parseFragment, pasteOps, toHtml, toMarkdown } from '../src/clipboard';
 import type { Graph, Op } from '../src/graph';
-import { applyLocal } from '../src/graph';
-import { blockRange, stepHead } from '../src/selection';
+import { applyLocal, plainText } from '../src/graph';
+import { blockRange, orderedTextRange, replaceCrossBlockTextOps, stepHead } from '../src/selection';
 
 const dir = mkdtempSync(path.join(tmpdir(), 'tailless-clipboard-'));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -114,5 +114,75 @@ describe('copy formats', () => {
     const html = toHtml(fragment);
     expect(html).toMatch(/^<h\d>/);
     expect(html).toMatch(/<(ul|ol)><li>/);
+  });
+});
+
+describe('cross-block partial text selection', { timeout: 120_000 }, () => {
+  it('orders backwards selections and collects complete blocks strictly between ends', () => {
+    const graph = read(copyOf(USCIS));
+    const ordered = orderedTextRange(graph, {
+      anchor: { id: graph.doc.children[3]!, pos: 5 },
+      head: { id: graph.doc.children[0]!, pos: 3 },
+    });
+    expect(ordered).not.toBeNull();
+    expect(ordered!.start.id).toBe(graph.doc.children[0]);
+    expect(ordered!.end.id).toBe(graph.doc.children[3]);
+    expect(ordered!.betweenRoots).toEqual(graph.doc.children.slice(1, 3));
+  });
+
+  it('copies partial start/end text plus whole intermediate blocks', () => {
+    const graph = read(copyOf(USCIS));
+    const p1 = graph.doc.children.find((id) => graph.nodes[id]!.type === 'paragraph')!;
+    const idx = graph.doc.children.indexOf(p1);
+    const p2 = graph.doc.children.slice(idx + 1).find((id) => graph.nodes[id]!.type === 'paragraph')!;
+    const t1 = plainText(graph.nodes[p1]!.inline);
+    const t2 = plainText(graph.nodes[p2]!.inline);
+    const fragment = crossBlockFragmentOf(graph, {
+      anchor: { id: p1, pos: 4 },
+      head: { id: p2, pos: Math.min(6, t2.length) },
+    })!;
+    expect(plainText(fragment.nodes[p1]!.inline)).toBe(t1.slice(4));
+    expect(plainText(fragment.nodes[p2]!.inline)).toBe(t2.slice(0, Math.min(6, t2.length)));
+    expect(fragment.roots.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('replaces selected text across blocks, joins ends, and validates in the real store', () => {
+    const file = copyOf(USCIS);
+    const before = read(file);
+    const p1 = before.doc.children.find((id) => before.nodes[id]!.type === 'paragraph')!;
+    const p1Idx = before.doc.children.indexOf(p1);
+    const p2 = before.doc.children.slice(p1Idx + 2).find((id) => before.nodes[id]!.type === 'paragraph')!;
+    const t1 = plainText(before.nodes[p1]!.inline);
+    const t2 = plainText(before.nodes[p2]!.inline);
+    const plan = replaceCrossBlockTextOps(
+      before,
+      { anchor: { id: p1, pos: 3 }, head: { id: p2, pos: 5 } },
+      [{ text: 'X' }],
+    )!;
+    apply(file, plan.ops);
+    const after = read(file);
+    expect(applyLocal(before, plan.ops)).toEqual(after);
+    expect(plainText(after.nodes[p1]!.inline)).toBe(t1.slice(0, 3) + 'X' + t2.slice(5));
+    expect(after.nodes[p2]).toBeUndefined();
+    expect(plan.cursorPos).toBe(4);
+  });
+
+  it('prunes an emptied list when cross-block delete consumes its only item', () => {
+    const file = copyOf(USCIS);
+    const before = read(file);
+    const list = nodeOf(before, (n) => n.type === 'list' && !n.parent);
+    const firstP = before.doc.children.find((id) => before.nodes[id]!.type === 'paragraph')!;
+    const items = list.children!;
+    const ops: Op[] = items.slice(1).map((node) => ({ op: 'delete', node }));
+    apply(file, ops);
+    const oneItemGraph = read(file);
+    const plan = replaceCrossBlockTextOps(oneItemGraph, {
+      anchor: { id: firstP, pos: 2 },
+      head: { id: items[0]!, pos: 3 },
+    })!;
+    apply(file, plan.ops);
+    const after = read(file);
+    expect(after.nodes[list.id]).toBeUndefined();
+    expect(applyLocal(oneItemGraph, plan.ops)).toEqual(after);
   });
 });

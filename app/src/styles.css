@@ -60,6 +60,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .block { position: relative; margin: 0 0 1rem; border-radius: 3px; }
 .block.is-selected { outline: 2px solid var(--accent); outline-offset: 4px; }
 .block.in-range { background: color-mix(in srgb, var(--accent) 14%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent); }
+.block.in-cross-range { background: color-mix(in srgb, var(--accent) 14%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent); }
+.cross-selection { background: color-mix(in srgb, var(--accent) 26%, transparent); border-radius: 2px; }
 .block.in-range > .handle { opacity: 0.55; }
 body.is-selecting-blocks, body.is-selecting-blocks * { user-select: none; cursor: default; }
 .block.drop-before { box-shadow: 0 -3px 0 var(--accent); }

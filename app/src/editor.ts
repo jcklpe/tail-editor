@@ -4,9 +4,18 @@ import { nextTick, reactive, toRaw } from 'vue';
 import { backend, ConflictError, type DocumentSummary } from './backend';
 import { applyLocal, newNodeId, plainText, siblingsOf, TEXT_TYPES, type Graph, type GraphNode, type Op, type Span } from './graph';
 import { turnInto, type BlockKind } from './blocks';
-import { FRAGMENT_TYPE, fragmentOf, pasteOps, toHtml, toMarkdown, type Fragment } from './clipboard';
-import { blockRange, stepHead } from './selection';
+import {
+  blockRange,
+  orderedTextRange,
+  replaceCrossBlockTextOps,
+  stepHead,
+  textBlocksInOrder as textBlockOrder,
+  type TextEndpoint,
+  type TextRangeSelection,
+} from './selection';
+import { FRAGMENT_TYPE, crossBlockFragmentOf, fragmentOf, pasteOps, toHtml, toMarkdown, type Fragment } from './clipboard';
 import { clearHistory, record, redoStack, undoStack, type HistoryEntry } from './history';
+import { sliceSpans, spanLength } from './spans';
 
 export type FocusTarget = { id: string; pos: 'start' | 'end' | number };
 // The open slash menu: which block, where the `/` is, what has been typed after it, and where to draw the menu.
@@ -23,6 +32,8 @@ export const state = reactive({
   selected: null as string | null,
   // Several sibling blocks selected together (see selection.ts). Empty unless at least two are selected; `selected` is null meanwhile.
   range: [] as string[],
+  // A partial text selection starting in one text block and ending in another.
+  textRange: null as TextRangeSelection | null,
   focus: null as FocusTarget | null,
   slash: null as SlashState | null,
   link: null as LinkState | null,
@@ -112,6 +123,8 @@ export async function openDocument(path: string) {
     confirmed = loaded.graph;
     state.revision = loaded.revision;
     state.selected = null;
+    state.range = [];
+    state.textRange = null;
     externalRevision = '';
     remember('tailless.path', path);
     stopWatching = await api.watch(path, onOutsideChange);
@@ -297,11 +310,100 @@ export function updateText(id: string, spans: Span[]) {
 export function select(id: string | null) {
   state.selected = id;
   state.range = [];
+  state.textRange = null;
 }
 
 export function focusBlock(target: FocusTarget) {
   state.focus = target;
   select(target.id);
+}
+
+const editorViews = new Map<string, EditorView>();
+let lastCursor: TextEndpoint | null = null;
+
+export function registerEditorView(id: string, view: EditorView) {
+  editorViews.set(id, view);
+}
+export function unregisterEditorView(id: string, view: EditorView) {
+  if (editorViews.get(id) === view) editorViews.delete(id);
+}
+export function getEditorView(id: string): EditorView | undefined {
+  return editorViews.get(id);
+}
+export function setLastCursor(id: string, pos: number) {
+  lastCursor = { id, pos };
+}
+export function getLastCursor(): TextEndpoint | null {
+  return lastCursor;
+}
+
+export function selectTextRange(anchor: TextEndpoint, head: TextEndpoint) {
+  const graph = state.graph;
+  if (!graph || anchor.id === head.id) return;
+  const sel: TextRangeSelection = { anchor, head };
+  if (!orderedTextRange(graph, sel)) return;
+  state.textRange = sel;
+  state.selected = null;
+  state.range = [];
+  state.slash = null;
+  state.focus = null;
+  if (document.activeElement instanceof HTMLElement && document.activeElement.closest('.document')) document.activeElement.blur();
+  window.getSelection()?.removeAllRanges();
+}
+
+export function crossSelectionRangeFor(id: string): { from: number; to: number } | null {
+  const graph = state.graph;
+  const sel = state.textRange;
+  if (!graph || !sel) return null;
+  const ordered = orderedTextRange(graph, sel);
+  if (!ordered || !ordered.textBlocks.includes(id)) return null;
+  const size = spanLength(currentSpans(id), graph.assets);
+  if (id === ordered.start.id) return { from: Math.min(ordered.start.pos, size), to: size };
+  if (id === ordered.end.id) return { from: 0, to: Math.min(ordered.end.pos, size) };
+  return { from: 0, to: size };
+}
+
+export function isBlockInCrossRange(id: string): boolean {
+  const graph = state.graph;
+  const sel = state.textRange;
+  if (!graph || !sel) return false;
+  const ordered = orderedTextRange(graph, sel);
+  return ordered ? ordered.betweenRoots.includes(id) : false;
+}
+
+export function collapseTextSelection(to: 'start' | 'end'): boolean {
+  const graph = state.graph;
+  const sel = state.textRange;
+  if (!graph || !sel) return false;
+  const ordered = orderedTextRange(graph, sel);
+  state.textRange = null;
+  if (!ordered) return false;
+  focusBlock(to === 'start' ? ordered.start : ordered.end);
+  return true;
+}
+
+export function extendTextSelection(fromId: string, anchorPos: number, direction: -1 | 1): boolean {
+  const graph = state.graph;
+  if (!graph) return false;
+  const order = textBlockOrder(graph);
+  if (state.textRange) {
+    const { anchor, head } = state.textRange;
+    const nextId = order[order.indexOf(head.id) + direction];
+    if (!nextId) return false;
+    const nextPos = direction === 1 ? spanLength(currentSpans(nextId), graph.assets) : 0;
+    if (nextId === anchor.id) {
+      state.textRange = null;
+      focusBlock({ id: anchor.id, pos: anchor.pos });
+      return true;
+    }
+    selectTextRange(anchor, { id: nextId, pos: nextPos });
+    return true;
+  }
+  const nextId = order[order.indexOf(fromId) + direction];
+  if (!nextId) return false;
+  const nextPos = direction === 1 ? 0 : spanLength(currentSpans(nextId), graph.assets);
+  selectTextRange({ id: fromId, pos: anchorPos }, { id: nextId, pos: nextPos });
+  return true;
 }
 
 // The fixed end of the current range; Shift-arrows and Shift-click move the other end.
@@ -319,6 +421,7 @@ export function selectRange(anchor: string, head: string) {
   rangeAnchor = documentIndex(graph, anchor) <= documentIndex(graph, head) ? range[0]! : range.at(-1)!;
   state.range = range;
   state.selected = null;
+  state.textRange = null;
   state.slash = null;
   state.focus = null;
   if (document.activeElement instanceof HTMLElement && document.activeElement.closest('.document')) document.activeElement.blur();
@@ -542,14 +645,155 @@ export function deleteSelection() {
 // ⌘C and ⌘X on selected blocks: the blocks as graph JSON for pasting back into tailless, plus Markdown and HTML for other apps.
 export function copySelection(data: DataTransfer, cut: boolean): boolean {
   const graph = state.graph;
+  if (!graph) return false;
+  if (state.textRange) {
+    const live = withPendingText(graph);
+    const fragment = crossBlockFragmentOf(live, state.textRange);
+    if (!fragment) return false;
+    data.setData(FRAGMENT_TYPE, JSON.stringify(fragment));
+    data.setData('text/plain', toMarkdown(fragment));
+    data.setData('text/html', toHtml(fragment));
+    note(`${cut ? 'Cut' : 'Copied'} text across blocks`);
+    if (cut) replaceTextSelection([]);
+    return true;
+  }
   const blocks = selectedBlocks();
-  if (!graph || !blocks.length) return false;
+  if (!blocks.length) return false;
   const fragment = fragmentOf(withPendingText(graph), blocks);
   data.setData(FRAGMENT_TYPE, JSON.stringify(fragment));
   data.setData('text/plain', toMarkdown(fragment));
   data.setData('text/html', toHtml(fragment));
   note(`${cut ? 'Cut' : 'Copied'} ${blocks.length === 1 ? 'a block' : `${blocks.length} blocks`}`);
   if (cut) deleteSelection();
+  return true;
+}
+
+export function replaceTextSelection(replacement: Span[] = []): boolean {
+  const graph = state.graph;
+  const sel = state.textRange;
+  if (!graph || !sel) return false;
+  const live = withPendingText(graph);
+  const plan = replaceCrossBlockTextOps(live, sel, replacement);
+  if (!plan) return false;
+  const ordered = orderedTextRange(live, sel);
+  if (ordered) {
+    dropPendingInside(live, ordered.betweenRoots);
+    ordered.textBlocks.slice(1).forEach((id) => pendingText.delete(id));
+  }
+  pendingText.delete(plan.focusId);
+  state.textRange = null;
+  void commit(plan.ops);
+  focusBlock({ id: plan.focusId, pos: plan.cursorPos });
+  return true;
+}
+
+export function splitTextSelection(): boolean {
+  const graph = state.graph;
+  const sel = state.textRange;
+  if (!graph || !sel) return false;
+  const live = withPendingText(graph);
+  const ordered = orderedTextRange(live, sel);
+  if (!ordered) return false;
+  const startNode = live.nodes[ordered.start.id];
+  const endNode = live.nodes[ordered.end.id];
+  if (!startNode || !endNode) return false;
+  const prefix = sliceSpans(startNode.inline ?? [], 0, ordered.start.pos, live.assets);
+  const endSize = spanLength(endNode.inline ?? [], live.assets);
+  const suffix = sliceSpans(endNode.inline ?? [], ordered.end.pos, endSize, live.assets);
+  const plan = replaceCrossBlockTextOps(live, sel, []);
+  if (!plan) return false;
+  const { parent, list } = siblingsOf(live, ordered.start.id);
+  const type = startNode.type === 'heading' ? 'paragraph' : startNode.type;
+  const fresh: GraphNode = { id: newNodeId(live, type, plainText(suffix)), type, inline: suffix };
+  const ops: Op[] = [
+    ...plan.ops.map((op) => (op.op === 'setInline' && op.node === ordered.start.id ? { ...op, inline: prefix } : op)),
+    { op: 'insert', node: fresh, parent, index: list.indexOf(ordered.start.id) + 1 },
+  ];
+  ordered.betweenRoots.forEach((id) => dropPendingInside(live, [id]));
+  ordered.textBlocks.forEach((id) => pendingText.delete(id));
+  state.textRange = null;
+  void commit(ops);
+  focusBlock({ id: fresh.id, pos: 'start' });
+  return true;
+}
+
+export function pasteOverTextSelection(data: DataTransfer, fragment: Fragment | null): boolean {
+  const graph = state.graph;
+  const sel = state.textRange;
+  if (!graph || !sel) return false;
+  const live = withPendingText(graph);
+  const ordered = orderedTextRange(live, sel);
+  if (!ordered) return false;
+  if (!fragment) {
+    const text = data.getData('text/plain');
+    if (!text) return false;
+    const lines = text.replace(/\r\n?/g, '\n').replace(/^\n+|\n+$/g, '').split(/\n+/);
+    if (lines.length <= 1) return replaceTextSelection([{ text }]);
+    const startNode = live.nodes[ordered.start.id];
+    const endNode = live.nodes[ordered.end.id];
+    if (!startNode || !endNode) return false;
+    const prefix = sliceSpans(startNode.inline ?? [], 0, ordered.start.pos, live.assets);
+    const suffix = sliceSpans(endNode.inline ?? [], ordered.end.pos, spanLength(endNode.inline ?? [], live.assets), live.assets);
+    const plan = replaceCrossBlockTextOps(live, sel, []);
+    if (!plan) return false;
+    const { parent, list } = siblingsOf(live, ordered.start.id);
+    const type = startNode.type === 'listItem' ? 'listItem' : 'paragraph';
+    const taken = new Set<string>();
+    const inserts: Op[] = [];
+    const lastText = lines.at(-1)!;
+    lines.slice(1).forEach((line, i) => {
+      const inline: Span[] = i === lines.length - 2 ? [...(line ? [{ text: line }] : []), ...suffix] : line ? [{ text: line }] : [];
+      const fresh: GraphNode = { id: newNodeId(live, type, line, taken), type, inline };
+      inserts.push({ op: 'insert', node: fresh, parent, index: list.indexOf(ordered.start.id) + 1 + i });
+    });
+    const firstInline = [...prefix, ...(lines[0] ? [{ text: lines[0] }] : [])];
+    const ops = [
+      ...plan.ops.map((op) => (op.op === 'setInline' && op.node === ordered.start.id ? { ...op, inline: firstInline } : op)),
+      ...inserts,
+    ];
+    ordered.betweenRoots.forEach((id) => dropPendingInside(live, [id]));
+    ordered.textBlocks.forEach((id) => pendingText.delete(id));
+    state.textRange = null;
+    void commit(ops);
+    const last = inserts.at(-1) as Extract<Op, { op: 'insert' }>;
+    if (state.graph?.nodes[last.node.id]) focusBlock({ id: last.node.id, pos: lastText.length });
+    return true;
+  }
+  const startNode = live.nodes[ordered.start.id];
+  const endNode = live.nodes[ordered.end.id];
+  if (!startNode || !endNode) return false;
+  const prefix = sliceSpans(startNode.inline ?? [], 0, ordered.start.pos, live.assets);
+  const suffix = sliceSpans(endNode.inline ?? [], ordered.end.pos, spanLength(endNode.inline ?? [], live.assets), live.assets);
+  const plan = replaceCrossBlockTextOps(live, sel, []);
+  if (!plan) return false;
+  const afterDelete = applyLocal(live, plan.ops);
+  const { parent, list } = siblingsOf(afterDelete, ordered.start.id);
+  const emptyStart = !plainText(prefix).trim() && !plainText(suffix).trim();
+  const at = emptyStart || !plainText(prefix).trim() ? list.indexOf(ordered.start.id) : list.indexOf(ordered.start.id) + 1;
+  const { ops: pasteIn, roots } = pasteOps(afterDelete, fragment, parent, at);
+  const ops: Op[] = [...plan.ops];
+  if (emptyStart) {
+    ops.push({ op: 'delete', node: ordered.start.id }, ...pasteIn);
+  } else if (!plainText(prefix).trim()) {
+    ops[0] = { op: 'setInline', node: ordered.start.id, inline: suffix };
+    ops.push(...pasteIn);
+  } else {
+    ops[0] = { op: 'setInline', node: ordered.start.id, inline: prefix };
+    ops.push(...pasteIn);
+    if (plainText(suffix).trim()) {
+      const type = startNode.type === 'heading' ? 'paragraph' : startNode.type;
+      const tail: GraphNode = { id: newNodeId(afterDelete, type, plainText(suffix)), type, inline: suffix };
+      ops.push({ op: 'insert', node: tail, parent, index: at + roots.length });
+    }
+  }
+  ordered.betweenRoots.forEach((id) => dropPendingInside(live, [id]));
+  ordered.textBlocks.forEach((id) => pendingText.delete(id));
+  state.textRange = null;
+  void commit(ops);
+  const last = roots.at(-1);
+  if (last && roots.length === 1 && TEXT_TYPES.has(state.graph?.nodes[last]?.type ?? '')) focusBlock({ id: last, pos: 'end' });
+  else if (last && roots.length === 1) select(last);
+  else if (roots.length > 1) selectRange(roots[0]!, last!);
   return true;
 }
 

@@ -1,5 +1,7 @@
 // Copying and pasting blocks. A copy carries three forms: the blocks themselves as graph JSON (so a paste into tailless brings back the same structure, styles and images), Markdown as plain text, and HTML for other apps.
 import { newNodeId, plainText, type Graph, type GraphAsset, type GraphNode, type Op, type Span } from './graph';
+import { orderedTextRange, type TextRangeSelection } from './selection';
+import { sliceSpans, spanLength } from './spans';
 
 export const FRAGMENT_TYPE = 'application/x-tailless-blocks+json';
 
@@ -35,6 +37,43 @@ export function fragmentOf(graph: Graph, ids: string[]): Fragment {
   };
   ids.forEach(visit);
   return { roots: [...ids], nodes, assets, notes };
+}
+
+// Builds a fragment for a partial cross-block text selection: the selected tail of `start`, complete blocks between, and the selected head of `end`.
+export function crossBlockFragmentOf(graph: Graph, sel: TextRangeSelection): Fragment | null {
+  const ordered = orderedTextRange(graph, sel);
+  if (!ordered) return null;
+  const { start, end, betweenRoots } = ordered;
+  const startNode = graph.nodes[start.id];
+  const endNode = graph.nodes[end.id];
+  if (!startNode || !endNode) return null;
+
+  const base = fragmentOf(graph, betweenRoots);
+  const startSpans = sliceSpans(startNode.inline ?? [], start.pos, spanLength(startNode.inline ?? [], graph.assets), graph.assets);
+  const endSpans = sliceSpans(endNode.inline ?? [], 0, end.pos, graph.assets);
+
+  const collectInlineAssets = (spans: Span[]) => {
+    for (const span of spans) {
+      if (span.type === 'inlineImage' && graph.assets[span.asset]) base.assets[span.asset] = clone(graph.assets[span.asset]!);
+    }
+  };
+  collectInlineAssets(startSpans);
+  collectInlineAssets(endSpans);
+
+  const startCopy: GraphNode = { ...clone(startNode), inline: startSpans };
+  delete startCopy.parent;
+  delete startCopy.children;
+  if (startCopy.type === 'listItem') startCopy.type = 'paragraph';
+
+  const endCopy: GraphNode = { ...clone(endNode), inline: endSpans };
+  delete endCopy.parent;
+  delete endCopy.children;
+  if (endCopy.type === 'listItem') endCopy.type = 'paragraph';
+
+  base.nodes[startCopy.id] = startCopy;
+  base.nodes[endCopy.id] = endCopy;
+  base.roots = [startCopy.id, ...betweenRoots, endCopy.id];
+  return base;
 }
 
 export function parseFragment(text: string): Fragment | null {

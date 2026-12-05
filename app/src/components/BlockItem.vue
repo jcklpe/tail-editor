@@ -2,7 +2,7 @@
   // One block in the canvas: the wrapper owns selection, dragging and alignment; the inside depends on the node type.
   import { computed, ref } from 'vue';
   import { plainText, type GraphNode, type Span } from '../graph';
-  import { moveNextTo, select, setFields, setImageSource, state } from '../editor';
+  import { isBlockInCrossRange, moveNextTo, select, setFields, setImageSource, state } from '../editor';
   import SpanField from './SpanField.vue';
   import TextBlock from './TextBlock.vue';
 
@@ -54,7 +54,13 @@
       `block--${node.type}`,
       align && `align-${align}`,
       style.className,
-      { 'is-selected': state.selected === id, 'in-range': state.range.includes(id), 'drop-before': dropAt === 'before', 'drop-after': dropAt === 'after' },
+      {
+        'is-selected': state.selected === id,
+        'in-range': state.range.includes(id),
+        'in-cross-range': isBlockInCrossRange(id),
+        'drop-before': dropAt === 'before',
+        'drop-after': dropAt === 'after',
+      },
     ]"
     :data-node="id"
     @click.stop="select(id)"

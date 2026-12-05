@@ -39,9 +39,29 @@ pub fn revision_of(bytes: &[u8]) -> String {
     digest[..8].iter().map(|b| format!("{b:02x}")).collect()
 }
 
-// The canonical file text: two-space pretty JSON with a trailing newline.
+// The canonical file text: two-space pretty JSON with a trailing newline, with `nodes` in reading order so delete-then-undo stays byte-identical.
 pub fn to_canonical_json(graph: &Graph) -> String {
-    let mut text = serde_json::to_string_pretty(graph).expect("graphs always serialize");
+    let mut ordered = graph.clone();
+    let mut nodes = indexmap::IndexMap::with_capacity(graph.nodes.len());
+    let mut stack: Vec<&str> = graph.doc.children.iter().rev().map(String::as_str).collect();
+    while let Some(id) = stack.pop() {
+        if nodes.contains_key(id) {
+            continue;
+        }
+        if let Some(node) = graph.nodes.get(id) {
+            nodes.insert(id.to_string(), node.clone());
+            if let Some(children) = &node.children {
+                for child in children.iter().rev() {
+                    stack.push(child.as_str());
+                }
+            }
+        }
+    }
+    for (id, node) in &graph.nodes {
+        nodes.entry(id.clone()).or_insert_with(|| node.clone());
+    }
+    ordered.nodes = nodes;
+    let mut text = serde_json::to_string_pretty(&ordered).expect("graphs always serialize");
     text.push('\n');
     text
 }

@@ -3,8 +3,8 @@
   import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
   import { baseKeymap, toggleMark } from 'prosemirror-commands';
   import { keymap } from 'prosemirror-keymap';
-  import { EditorState, Selection, TextSelection } from 'prosemirror-state';
-  import { EditorView } from 'prosemirror-view';
+  import { EditorState, Plugin, Selection, TextSelection } from 'prosemirror-state';
+  import { Decoration, DecorationSet, EditorView } from 'prosemirror-view';
   import type { GraphNode } from '../graph';
   import { docToSpans, sameSpans, schema, spansToDoc } from '../spans';
   import { filterKinds, SHORTCUTS, type BlockKind } from '../blocks';
@@ -13,7 +13,8 @@
     changedByBrowserHistory,
     chooseBlockKind,
     convertBlock,
-    extendSelection,
+    crossSelectionRangeFor,
+    extendTextSelection,
     focusNeighbour,
     indentItem,
     mergeWithPrevious,
@@ -23,12 +24,15 @@
     pasteLines,
     redo,
     redrawEditor,
+    registerEditorView,
     select,
     selectAllBlocks,
+    setLastCursor,
     setSlashPicker,
     splitBlock,
     state,
     undo,
+    unregisterEditorView,
     updateText,
   } from '../editor';
 
@@ -134,17 +138,22 @@
     pickSlash(item.kind);
     return true;
   }
-  function selectBlocksFromHere(direction: -1 | 1) {
-    view?.dom.blur();
-    select(props.node.id);
-    extendSelection(direction);
-  }
+  const crossSelectionPlugin = new Plugin({
+    props: {
+      decorations(s) {
+        const range = crossSelectionRangeFor(props.node.id);
+        if (!range || range.from >= range.to) return DecorationSet.empty;
+        return DecorationSet.create(s.doc, [Decoration.inline(range.from, range.to, { class: 'cross-selection' })]);
+      },
+    },
+  });
   const atEnd = (s: EditorState) => s.selection.empty && s.selection.to === s.doc.content.size;
 
   function createState() {
     return EditorState.create({
       doc: spansToDoc(props.node.inline, state.graph?.assets),
       plugins: [
+        crossSelectionPlugin,
         slashKeys,
         keymap({
           Enter: (s) => {
@@ -164,9 +173,9 @@
             else void mergeWithPrevious(props.node.id, docToSpans(s.doc));
             return true;
           },
-          // Shift-↑/↓ on the first or last line leaves the text and selects blocks, starting with this one.
-          'Shift-ArrowUp': (_s, _d, v) => (v?.endOfTextblock('up') ? (selectBlocksFromHere(-1), true) : false),
-          'Shift-ArrowDown': (_s, _d, v) => (v?.endOfTextblock('down') ? (selectBlocksFromHere(1), true) : false),
+          // Shift-↑/↓ on the first or last line extends a cross-block text selection; whole-block ranges start via Esc then Shift-↑/↓.
+          'Shift-ArrowUp': (s, _d, v) => (v?.endOfTextblock('up') ? extendTextSelection(props.node.id, s.selection.anchor, -1) : false),
+          'Shift-ArrowDown': (s, _d, v) => (v?.endOfTextblock('down') ? extendTextSelection(props.node.id, s.selection.anchor, 1) : false),
           // A second ⌘A, once all of this block's text is selected, selects every block.
           'Mod-a': (s) => (s.selection.from === 0 && s.selection.to === s.doc.content.size ? (selectAllBlocks(), true) : false),
           ArrowUp: (s) => (atStart(s) ? (focusNeighbour(props.node.id, -1), true) : false),
@@ -209,6 +218,7 @@
           emitted.add(JSON.stringify(spans));
           updateText(props.node.id, spans);
         }
+        if (tr.selectionSet) setLastCursor(props.node.id, view.state.selection.anchor);
         if (tr.docChanged || tr.selectionSet) updateSlash();
       },
       handlePaste(editor, event) {
@@ -251,6 +261,7 @@
       handleDOMEvents: {
         focus: () => {
           select(props.node.id);
+          if (view) setLastCursor(props.node.id, view.state.selection.anchor);
           return false;
         },
         blur: () => {
@@ -259,13 +270,23 @@
         },
       },
     });
+    registerEditorView(props.node.id, view);
     applyFocus();
   });
 
   onBeforeUnmount(() => {
+    if (view) unregisterEditorView(props.node.id, view);
     view?.destroy();
     view = null;
   });
+
+  watch(
+    () => state.textRange,
+    () => {
+      if (view) view.dispatch(view.state.tr.setMeta('crossSelection', true));
+    },
+    { deep: true },
+  );
 
   // Replace the editor content only for changes that came from elsewhere (an agent, a merge), never for echoes of our own typing.
   watch(

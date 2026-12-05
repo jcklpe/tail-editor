@@ -2,8 +2,10 @@
   // Settings for the selected block. Every control writes a store operation.
   import { computed } from 'vue';
   import { deleteBlock, insertParagraphAfter, moveBy, setFields, setImageSource, setStyle, state, updateAsset } from '../editor';
+  import { orderedTextRange } from '../selection';
 
   const node = computed(() => (state.selected ? state.graph?.nodes[state.selected] : undefined));
+  const textRangeCount = computed(() => (state.graph && state.textRange ? (orderedTextRange(state.graph, state.textRange)?.textBlocks.length ?? 0) : 0));
   const style = computed(() => (node.value?.style ?? {}) as Record<string, unknown>);
   const asset = computed(() => {
     const id = node.value?.asset;
@@ -18,7 +20,11 @@
 
 <template>
   <aside class="inspector">
-    <template v-if="state.range.length">
+    <template v-if="textRangeCount">
+      <p class="inspector-label">Text across {{ textRangeCount }} blocks</p>
+      <p class="inspector-meta">Type or press Backspace to replace and join them, ⌘C and ⌘X to copy and cut, Esc to clear.</p>
+    </template>
+    <template v-else-if="state.range.length">
       <p class="inspector-label">{{ state.range.length }} blocks selected</p>
       <p class="inspector-meta">Delete removes them, ⌘C and ⌘X copy and cut, ⇧↑/↓ change the selection, ⌘⇧↑/↓ move them.</p>
     </template>

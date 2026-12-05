@@ -128,3 +128,15 @@ function sameMarks(a: { marks?: string[]; href?: string }, b: { marks?: string[]
 export function sameSpans(a: Span[] = [], b: Span[] = []): boolean {
   return spansToDoc(a).eq(spansToDoc(b));
 }
+
+export function spanLength(spans: Span[] = [], assets: Graph['assets'] = {}): number {
+  return spansToDoc(spans, assets).content.size;
+}
+
+export function sliceSpans(spans: Span[] = [], from: number, to: number, assets: Graph['assets'] = {}): Span[] {
+  const doc = spansToDoc(spans, assets);
+  const start = Math.max(0, Math.min(from, doc.content.size));
+  const end = Math.max(start, Math.min(to, doc.content.size));
+  if (start === end) return [];
+  return docToSpans(doc.cut(start, end));
+}

@@ -6,6 +6,17 @@ export interface DocumentSummary {
   title: string;
   kind: string;
   slug: string;
+  date?: string;
+  excerpt?: string;
+}
+
+export interface ImportedMedia {
+  asset_id: string;
+  src: string;
+  width?: number;
+  height?: number;
+  kind: string;
+  path: string;
 }
 
 export interface Loaded {
@@ -24,12 +35,22 @@ export interface Backend {
   create(dir: string, title: string, kind: string): Promise<{ path: string }>;
   // Gives a document a new slug, renaming its file; the doc's slug and ID follow. Resolves to the new path.
   rename(path: string, slug: string): Promise<{ path: string }>;
+  duplicate(path: string): Promise<{ path: string }>;
+  remove(path: string): Promise<void>;
+  importMedia(dir: string, file: File): Promise<ImportedMedia>;
+  mediaUrl(dir: string, src: string): string;
   // Calls back with the new revision whenever the file changes on disk. Returns a function that stops watching.
   watch(path: string, onChange: (revision: string) => void): Promise<() => void>;
   pickFolder(): Promise<string | null>;
 }
 
 const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+
+export function resolveMediaSrc(dir: string, src: string): string {
+  if (!src || /^(https?:|data:|blob:|\/|tailless-media:)/i.test(src)) return src;
+  if (isTauri) return `tailless-media://localhost/?dir=${encodeURIComponent(dir)}&src=${encodeURIComponent(src)}`;
+  return `/api/media?dir=${encodeURIComponent(dir)}&src=${encodeURIComponent(src)}`;
+}
 
 function asError(error: unknown): Error {
   const message = error instanceof Error ? error.message : String(error);
@@ -53,6 +74,13 @@ async function desktopBackend(): Promise<Backend> {
     apply: (path, base, ops) => call('apply_operations', { path, base, ops }),
     create: (dir, title, kind) => call('create_document', { dir, title, kind }),
     rename: (path, slug) => call('rename_document', { path, slug }),
+    duplicate: (path) => call('duplicate_document', { path }),
+    remove: (path) => call('delete_document', { path }),
+    async importMedia(dir, file) {
+      const bytes = Array.from(new Uint8Array(await file.arrayBuffer()));
+      return call('import_media_bytes', { dir, name: file.name, bytes });
+    },
+    mediaUrl: (dir, src) => resolveMediaSrc(dir, src),
     async watch(path, onChange) {
       await call('watch_document', { path });
       const unlisten = await listen<{ path: string; revision: string }>('document-changed', (event) => {
@@ -85,6 +113,18 @@ function browserBackend(): Backend {
       request('/api/create', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ dir, title, kind }) }),
     rename: (path, slug) =>
       request('/api/rename', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ path, slug }) }),
+    duplicate: (path) =>
+      request('/api/duplicate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ path }) }),
+    remove: async (path) => {
+      await request('/api/delete', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ path }) });
+    },
+    importMedia: async (dir, file) =>
+      request(`/api/import-media?dir=${encodeURIComponent(dir)}&name=${encodeURIComponent(file.name)}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/octet-stream' },
+        body: await file.arrayBuffer(),
+      }),
+    mediaUrl: (dir, src) => resolveMediaSrc(dir, src),
     async watch(path, onChange) {
       // No file events in the browser bridge; poll the revision instead.
       let last = '';

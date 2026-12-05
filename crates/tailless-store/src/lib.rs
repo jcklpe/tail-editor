@@ -1,5 +1,6 @@
 // tailless-store: the content graph model and the only code allowed to write content files.
 pub mod graph;
+pub mod media;
 pub mod ops;
 pub mod validate;
 
@@ -7,9 +8,11 @@ use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
+use serde::Serialize;
 use sha2::{Digest, Sha256};
 
 pub use graph::{Asset, Doc, Graph, Node};
+pub use media::{import_media_bytes, import_media_file, media_kind, probe_dimensions, resolve_media_path, ImportedMedia};
 pub use ops::{apply, Op};
 pub use validate::validate;
 
@@ -32,6 +35,86 @@ pub enum StoreError {
 pub struct Loaded {
     pub graph: Graph,
     pub revision: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct DocumentSummary {
+    pub path: PathBuf,
+    pub title: String,
+    pub kind: String,
+    pub slug: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub date: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub excerpt: Option<String>,
+}
+
+// Recursively lists content-graph JSON files under `dir`, skipping hidden folders, `media/`, `node_modules/`, and `target/`.
+pub fn list_documents(dir: &Path) -> Result<Vec<DocumentSummary>, StoreError> {
+    let mut paths = Vec::new();
+    collect_json_files(dir, &mut paths)?;
+    paths.sort();
+    Ok(paths
+        .into_iter()
+        .filter_map(|path| {
+            let loaded = load(&path).ok()?;
+            if loaded.graph.doc.schema != graph::SCHEMA {
+                return None;
+            }
+            let doc = loaded.graph.doc;
+            Some(DocumentSummary {
+                path,
+                title: doc.title,
+                kind: doc.kind,
+                slug: doc.slug,
+                date: doc.meta.get("date").and_then(|v| v.as_str()).map(ToString::to_string),
+                excerpt: doc.meta.get("excerpt").and_then(|v| v.as_str()).map(ToString::to_string),
+            })
+        })
+        .collect())
+}
+
+fn collect_json_files(dir: &Path, out: &mut Vec<PathBuf>) -> Result<(), StoreError> {
+    let entries = fs::read_dir(dir).map_err(|source| StoreError::Io { path: dir.to_path_buf(), source })?;
+    for entry in entries {
+        let entry = entry.map_err(|source| StoreError::Io { path: dir.to_path_buf(), source })?;
+        let path = entry.path();
+        let name = entry.file_name();
+        let name = name.to_string_lossy();
+        if path.is_dir() {
+            if name.starts_with('.') || matches!(name.as_ref(), "media" | "node_modules" | "target") {
+                continue;
+            }
+            collect_json_files(&path, out)?;
+        } else if path.extension().is_some_and(|ext| ext == "json") {
+            out.push(path);
+        }
+    }
+    Ok(())
+}
+
+pub fn delete_document(path: &Path) -> Result<(), StoreError> {
+    fs::remove_file(path).map_err(|source| StoreError::Io { path: path.to_path_buf(), source })
+}
+
+pub fn duplicate_document(path: &Path) -> Result<(PathBuf, Loaded), StoreError> {
+    let mut loaded = load(path)?;
+    let dir = path.parent().unwrap_or(Path::new("."));
+    let base_slug = if loaded.graph.doc.slug.is_empty() {
+        slugify(&loaded.graph.doc.title)
+    } else {
+        loaded.graph.doc.slug.clone()
+    };
+    let candidate_slug = format!("{base_slug}-copy");
+    let name = free_name(dir, &candidate_slug, None);
+    let target = dir.join(format!("{name}.json"));
+    loaded.graph.doc.slug = name.clone();
+    loaded.graph.doc.id = format!("{}-{name}", loaded.graph.doc.kind);
+    if !loaded.graph.doc.title.is_empty() {
+        loaded.graph.doc.title = format!("{} (copy)", loaded.graph.doc.title);
+    }
+    let saved = write_new(&target, loaded.graph)?;
+    Ok((target, saved))
 }
 
 pub fn revision_of(bytes: &[u8]) -> String {

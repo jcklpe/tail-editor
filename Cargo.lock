@@ -3301,6 +3301,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "tailless-mcp"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tailless-store",
+ "tempfile",
+]
+
+[[package]]
 name = "tailless-store"
 version = "0.1.0"
 dependencies = [

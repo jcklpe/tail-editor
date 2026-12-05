@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/tailless-store", "crates/tailless-cli", "app/src-tauri"]
+members = ["crates/tailless-store", "crates/tailless-cli", "crates/tailless-mcp", "app/src-tauri"]
 
 [workspace.package]
 edition = "2024"

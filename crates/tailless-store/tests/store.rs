@@ -195,3 +195,45 @@ fn canonical_json_keeps_nodes_in_reading_order() {
     assert_eq!(restored.revision, normalized.revision);
     fs::remove_dir_all(&dir).unwrap();
 }
+
+#[test]
+fn list_duplicate_and_delete_documents_across_subfolders() {
+    let dir = tempfile::tempdir().unwrap();
+    let posts = dir.path().join("posts");
+    let media = dir.path().join("media");
+    fs::create_dir_all(&posts).unwrap();
+    fs::create_dir_all(&media).unwrap();
+    fs::write(media.join("ignored.json"), "{}").unwrap();
+    fs::write(dir.path().join("settings.json"), r#"{"heading":"Hi"}"#).unwrap();
+
+    let (first, _) = tailless_store::create(&posts, "post", "First Post").unwrap();
+    let (dup, dup_loaded) = tailless_store::duplicate_document(&first).unwrap();
+    assert_eq!(dup.file_name().unwrap(), "first-post-copy.json");
+    assert_eq!(dup_loaded.graph.doc.title, "First Post (copy)");
+
+    let docs = tailless_store::list_documents(dir.path()).unwrap();
+    assert_eq!(docs.len(), 2);
+    tailless_store::delete_document(&dup).unwrap();
+    assert_eq!(tailless_store::list_documents(dir.path()).unwrap().len(), 1);
+}
+
+#[test]
+fn import_media_deduplicates_probes_dimensions_and_blocks_traversal() {
+    let dir = tempfile::tempdir().unwrap();
+    // Minimal 12x34 PNG header (signature + IHDR chunk)
+    let mut png = Vec::from(*b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR");
+    png.extend_from_slice(&12u32.to_be_bytes());
+    png.extend_from_slice(&34u32.to_be_bytes());
+    png.extend_from_slice(&[8, 6, 0, 0, 0]);
+
+    let first = tailless_store::import_media_bytes(dir.path(), "Hero Photo!.png", &png).unwrap();
+    assert_eq!(first.width, Some(12));
+    assert_eq!(first.height, Some(34));
+    assert_eq!(first.kind, "image");
+    assert!(first.src.starts_with("media/hero-photo-"));
+    assert!(tailless_store::resolve_media_path(dir.path(), &first.src).is_some());
+    assert!(tailless_store::resolve_media_path(dir.path(), "../etc/passwd").is_none());
+
+    let second = tailless_store::import_media_bytes(dir.path(), "Hero Photo!.png", &png).unwrap();
+    assert_eq!(first.src, second.src);
+}

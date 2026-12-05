@@ -2,13 +2,28 @@
 // Reads and writes go through the `tailless` CLI, so the browser build uses the exact write path the desktop app and agents use.
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { readdir, readFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Plugin } from 'vite';
 
 const cli = path.resolve(import.meta.dirname, '../target/debug/tailless');
 
-function run(args: string[], input?: string): Promise<string> {
+const MIME: Record<string, string> = {
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.mov': 'video/quicktime',
+  '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav',
+  '.ogg': 'audio/ogg',
+};
+
+function run(args: string[], input?: string | Buffer): Promise<string> {
   return new Promise((resolve, reject) => {
     if (!existsSync(cli)) {
       reject(new Error(`The tailless CLI is not built. Run: cargo build -p tailless-cli`));
@@ -22,10 +37,14 @@ function run(args: string[], input?: string): Promise<string> {
   });
 }
 
+async function rawBody(req: NodeJS.ReadableStream): Promise<Buffer> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of req) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+  return Buffer.concat(chunks);
+}
+
 async function body(req: NodeJS.ReadableStream): Promise<string> {
-  let text = '';
-  for await (const chunk of req) text += chunk;
-  return text;
+  return (await rawBody(req)).toString('utf8');
 }
 
 export function devBackend(): Plugin {
@@ -42,20 +61,7 @@ export function devBackend(): Plugin {
         };
         try {
           if (url.pathname === '/list') {
-            const dir = url.searchParams.get('dir') ?? '';
-            const files = (await readdir(dir)).filter((name) => name.endsWith('.json')).sort();
-            const docs = await Promise.all(
-              files.map(async (name) => {
-                const file = path.join(dir, name);
-                try {
-                  const doc = JSON.parse(await readFile(file, 'utf8')).doc;
-                  return { path: file, title: doc?.title ?? name, kind: doc?.kind ?? '', slug: doc?.slug ?? '' };
-                } catch {
-                  return null;
-                }
-              }),
-            );
-            send(200, docs.filter(Boolean));
+            send(200, JSON.parse(await run(['list', url.searchParams.get('dir') ?? ''])));
           } else if (url.pathname === '/read') {
             send(200, JSON.parse(await run(['read', url.searchParams.get('path') ?? ''])));
           } else if (url.pathname === '/revision') {
@@ -70,6 +76,28 @@ export function devBackend(): Plugin {
           } else if (url.pathname === '/rename' && req.method === 'POST') {
             const { path: file, slug } = JSON.parse(await body(req));
             send(200, JSON.parse(await run(['rename', file, '--slug', slug])));
+          } else if (url.pathname === '/duplicate' && req.method === 'POST') {
+            const { path: file } = JSON.parse(await body(req));
+            send(200, JSON.parse(await run(['duplicate', file])));
+          } else if (url.pathname === '/delete' && req.method === 'POST') {
+            const { path: file } = JSON.parse(await body(req));
+            send(200, JSON.parse(await run(['delete', file])));
+          } else if (url.pathname === '/import-media' && req.method === 'POST') {
+            const dir = url.searchParams.get('dir') ?? '';
+            const name = url.searchParams.get('name') ?? 'upload.bin';
+            const bytes = await rawBody(req);
+            send(200, JSON.parse(await run(['import-media', dir, '-', '--name', name], bytes)));
+          } else if (url.pathname === '/media') {
+            const dir = path.resolve(url.searchParams.get('dir') ?? '');
+            const src = url.searchParams.get('src') ?? '';
+            const target = path.resolve(dir, src);
+            if (!target.startsWith(dir + path.sep) || !existsSync(target)) {
+              send(404, { error: 'media not found' });
+              return;
+            }
+            res.statusCode = 200;
+            res.setHeader('content-type', MIME[path.extname(target).toLowerCase()] ?? 'application/octet-stream');
+            res.end(await readFile(target));
           } else {
             send(404, { error: 'not found' });
           }

@@ -16,6 +16,8 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
+    /// List content graph documents under a folder (including subfolders).
+    List { dir: PathBuf },
     /// Check one or more documents against the format rules.
     Validate { files: Vec<PathBuf> },
     /// Print a document's node tree: ID, type and text.
@@ -50,6 +52,17 @@ enum Command {
         #[arg(long)]
         slug: String,
     },
+    /// Duplicate a document in the same folder and print its new path.
+    Duplicate { file: PathBuf },
+    /// Delete a document file.
+    Delete { file: PathBuf },
+    /// Import an image or video into `<dir>/media/` (pass "-" to read bytes from stdin) and print asset metadata.
+    ImportMedia {
+        dir: PathBuf,
+        source: String,
+        #[arg(long)]
+        name: Option<String>,
+    },
     /// Rewrite documents in canonical formatting without changing their content.
     Format { files: Vec<PathBuf> },
 }
@@ -66,6 +79,10 @@ fn main() -> ExitCode {
 
 fn run(command: Command) -> Result<(), StoreError> {
     match command {
+        Command::List { dir } => {
+            let docs = tailless_store::list_documents(&dir)?;
+            println!("{}", serde_json::to_string(&docs).expect("summaries serialize"));
+        }
         Command::Validate { files } => {
             let mut failed = false;
             for file in &files {
@@ -138,6 +155,26 @@ fn run(command: Command) -> Result<(), StoreError> {
         Command::Rename { file, slug } => {
             let (path, loaded) = tailless_store::rename(&file, &slug)?;
             println!("{}", json!({ "path": path, "revision": loaded.revision }));
+        }
+        Command::Duplicate { file } => {
+            let (path, loaded) = tailless_store::duplicate_document(&file)?;
+            println!("{}", json!({ "path": path, "revision": loaded.revision }));
+        }
+        Command::Delete { file } => {
+            tailless_store::delete_document(&file)?;
+            println!("{}", json!({ "deleted": file }));
+        }
+        Command::ImportMedia { dir, source, name } => {
+            let imported = if source == "-" {
+                let mut bytes = Vec::new();
+                std::io::stdin()
+                    .read_to_end(&mut bytes)
+                    .map_err(|e| StoreError::Io { path: PathBuf::from("<stdin>"), source: e })?;
+                tailless_store::import_media_bytes(&dir, name.as_deref().unwrap_or("upload.bin"), &bytes)?
+            } else {
+                tailless_store::import_media_file(&dir, Path::new(&source))?
+            };
+            println!("{}", serde_json::to_string(&imported).expect("imported media serializes"));
         }
         Command::Format { files } => {
             for file in &files {

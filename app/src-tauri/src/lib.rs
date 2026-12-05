@@ -4,16 +4,8 @@ use std::sync::Mutex;
 
 use notify::{RecursiveMode, Watcher};
 use serde::Serialize;
-use tailless_store::{Graph, Op};
-use tauri::{AppHandle, Emitter, Manager, State};
-
-#[derive(Serialize)]
-struct DocumentSummary {
-    path: String,
-    title: String,
-    kind: String,
-    slug: String,
-}
+use tailless_store::{DocumentSummary, Graph, ImportedMedia, Op};
+use tauri::{http::Response, AppHandle, Emitter, Manager, State};
 
 #[derive(Serialize)]
 struct Loaded {
@@ -36,24 +28,7 @@ fn message(error: impl std::fmt::Display) -> String {
 
 #[tauri::command]
 fn list_documents(dir: String) -> Result<Vec<DocumentSummary>, String> {
-    let mut paths: Vec<PathBuf> = std::fs::read_dir(&dir)
-        .map_err(message)?
-        .filter_map(|entry| entry.ok().map(|e| e.path()))
-        .filter(|path| path.extension().is_some_and(|ext| ext == "json"))
-        .collect();
-    paths.sort();
-    Ok(paths
-        .into_iter()
-        .filter_map(|path| {
-            let graph = tailless_store::load(&path).ok()?.graph;
-            Some(DocumentSummary {
-                path: path.to_string_lossy().into_owned(),
-                title: graph.doc.title,
-                kind: graph.doc.kind,
-                slug: graph.doc.slug,
-            })
-        })
-        .collect())
+    tailless_store::list_documents(Path::new(&dir)).map_err(message)
 }
 
 #[tauri::command]
@@ -83,6 +58,73 @@ fn create_document(dir: String, title: String, kind: String) -> Result<Created, 
 fn rename_document(path: String, slug: String) -> Result<Created, String> {
     let (path, _) = tailless_store::rename(Path::new(&path), &slug).map_err(message)?;
     Ok(Created { path: path.to_string_lossy().into_owned() })
+}
+
+#[tauri::command]
+fn duplicate_document(path: String) -> Result<Created, String> {
+    let (path, _) = tailless_store::duplicate_document(Path::new(&path)).map_err(message)?;
+    Ok(Created { path: path.to_string_lossy().into_owned() })
+}
+
+#[tauri::command]
+fn delete_document(path: String) -> Result<(), String> {
+    tailless_store::delete_document(Path::new(&path)).map_err(message)
+}
+
+#[tauri::command]
+fn import_media_file(dir: String, source: String) -> Result<ImportedMedia, String> {
+    tailless_store::import_media_file(Path::new(&dir), Path::new(&source)).map_err(message)
+}
+
+#[tauri::command]
+fn import_media_bytes(dir: String, name: String, bytes: Vec<u8>) -> Result<ImportedMedia, String> {
+    tailless_store::import_media_bytes(Path::new(&dir), &name, &bytes).map_err(message)
+}
+
+fn mime_for(path: &Path) -> &'static str {
+    match path.extension().and_then(|s| s.to_str()).map(|s| s.to_ascii_lowercase()).as_deref() {
+        Some("png") => "image/png",
+        Some("jpg" | "jpeg") => "image/jpeg",
+        Some("gif") => "image/gif",
+        Some("webp") => "image/webp",
+        Some("svg") => "image/svg+xml",
+        Some("mp4") => "video/mp4",
+        Some("webm") => "video/webm",
+        Some("mov") => "video/quicktime",
+        Some("mp3") => "audio/mpeg",
+        Some("wav") => "audio/wav",
+        Some("ogg") => "audio/ogg",
+        _ => "application/octet-stream",
+    }
+}
+
+fn query_param(query: &str, key: &str) -> Option<String> {
+    for pair in query.split('&') {
+        let Some((k, v)) = pair.split_once('=') else { continue };
+        if k == key {
+            return Some(percent_decode(v));
+        }
+    }
+    None
+}
+
+fn percent_decode(input: &str) -> String {
+    let bytes = input.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%'
+            && i + 2 < bytes.len()
+            && let Ok(hex) = u8::from_str_radix(&input[i + 1..i + 3], 16)
+        {
+            out.push(hex);
+            i += 3;
+            continue;
+        }
+        out.push(if bytes[i] == b'+' { b' ' } else { bytes[i] });
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
 }
 
 // Watches the open document's folder and emits `document-changed` with the new revision.
@@ -120,11 +162,33 @@ fn watch_file(target: PathBuf, on_change: impl Fn(String) + Send + 'static) -> R
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .register_uri_scheme_protocol("tailless-media", |_ctx, request| {
+            let query = request.uri().query().unwrap_or("");
+            let response = (|| {
+                let dir = query_param(query, "dir")?;
+                let src = query_param(query, "src")?;
+                let file = tailless_store::resolve_media_path(Path::new(&dir), &src)?;
+                let bytes = std::fs::read(&file).ok()?;
+                Response::builder().status(200).header("content-type", mime_for(&file)).body(bytes).ok()
+            })();
+            response.unwrap_or_else(|| Response::builder().status(404).body(Vec::new()).unwrap())
+        })
         .setup(|app| {
             app.manage(WatchState::default());
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![list_documents, read_document, apply_operations, create_document, rename_document, watch_document])
+        .invoke_handler(tauri::generate_handler![
+            list_documents,
+            read_document,
+            apply_operations,
+            create_document,
+            rename_document,
+            duplicate_document,
+            delete_document,
+            import_media_file,
+            import_media_bytes,
+            watch_document
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tailless");
 }
@@ -155,20 +219,24 @@ mod tests {
         let uscis = docs.iter().find(|d| d.slug.contains("uscis")).unwrap();
         assert_eq!(uscis.title, "Design System Operations at USCIS");
 
-        let loaded = read_document(uscis.path.clone()).unwrap();
+        let loaded = read_document(uscis.path.to_string_lossy().into_owned()).unwrap();
         let first = loaded.graph.doc.children[0].clone();
         let ops: Vec<Op> = serde_json::from_value(serde_json::json!([{ "op": "setInline", "node": first, "inline": [{ "text": "Changed" }] }])).unwrap();
-        let saved = apply_operations(uscis.path.clone(), loaded.revision.clone(), ops.clone()).unwrap();
+        let saved = apply_operations(uscis.path.to_string_lossy().into_owned(), loaded.revision.clone(), ops.clone()).unwrap();
         assert_ne!(saved.revision, loaded.revision);
         assert_eq!(Graph::plain_text(&saved.graph.nodes[&first]), "Changed");
         // A write based on an old revision is refused, so the editor can retry against the latest one.
-        let Err(stale) = apply_operations(uscis.path.clone(), loaded.revision, ops) else { panic!("a stale write was accepted") };
+        let Err(stale) = apply_operations(uscis.path.to_string_lossy().into_owned(), loaded.revision, ops) else { panic!("a stale write was accepted") };
         assert!(stale.starts_with("conflict"), "{stale}");
 
         let created = create_document(dir.to_string_lossy().into_owned(), "Untitled".into(), "post".into()).unwrap();
         assert!(created.path.ends_with("untitled.json"));
         let renamed = rename_document(created.path, "Fresh notes".into()).unwrap();
         assert!(renamed.path.ends_with("fresh-notes.json"));
+        let duplicated = duplicate_document(renamed.path).unwrap();
+        assert!(duplicated.path.ends_with("fresh-notes-copy.json"));
+        assert_eq!(list_documents(dir.to_string_lossy().into_owned()).unwrap().len(), 4);
+        delete_document(duplicated.path).unwrap();
         assert_eq!(list_documents(dir.to_string_lossy().into_owned()).unwrap().len(), 3);
         std::fs::remove_dir_all(&dir).unwrap();
     }

@@ -127,3 +127,11 @@ h3.text-block, h4.text-block { font-size: 1.2rem; }
 .slash-item small { opacity: 0.55; font-family: ui-monospace, monospace; }
 .slash-item.is-active { background: var(--accent); color: white; }
 .slash-empty { margin: 6px 8px; opacity: 0.6; }
+
+.link-editor {
+  position: fixed; z-index: 20; display: flex; gap: 6px; padding: 6px;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+}
+.link-editor input { width: 280px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); color: inherit; font: inherit; }
+.link-editor button { padding: 4px 10px; border: 1px solid var(--line); border-radius: 4px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.link-editor button.danger { color: var(--danger); }

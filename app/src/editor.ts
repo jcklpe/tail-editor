@@ -8,6 +8,8 @@ import { clearHistory, record, redoStack, undoStack, type HistoryEntry } from '.
 export type FocusTarget = { id: string; pos: 'start' | 'end' | number };
 // The open slash menu: which block, where the `/` is, what has been typed after it, and where to draw the menu.
 export type SlashState = { id: string; from: number; query: string; x: number; y: number; index: number };
+// The open link editor (⌘K): which block, the current address, and where to draw it.
+export type LinkState = { id: string; href: string; x: number; y: number };
 
 export const state = reactive({
   dir: '',
@@ -18,6 +20,7 @@ export const state = reactive({
   selected: null as string | null,
   focus: null as FocusTarget | null,
   slash: null as SlashState | null,
+  link: null as LinkState | null,
   saving: false,
   status: '',
   error: '',
@@ -241,6 +244,19 @@ export function focusBlock(target: FocusTarget) {
 let slashPicker: ((kind: BlockKind) => void) | null = null;
 export const setSlashPicker = (picker: (kind: BlockKind) => void) => (slashPicker = picker);
 export const pickFromSlash = (kind: BlockKind) => slashPicker?.(kind);
+
+// The text block that opened the link editor registers how to apply the address to its selection; an empty address removes the link.
+let linkApplier: ((href: string) => void) | null = null;
+export function openLinkEditor(link: LinkState, apply: (href: string) => void) {
+  state.link = link;
+  linkApplier = apply;
+}
+export function applyLink(href: string | null) {
+  const apply = linkApplier;
+  state.link = null;
+  linkApplier = null;
+  if (href !== null) apply?.(href);
+}
 
 // Converts a block in place (see blocks.ts). Returns false when the conversion does not apply to this block.
 export function convertBlock(id: string, kind: BlockKind, spans: Span[]): boolean {

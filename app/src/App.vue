@@ -5,6 +5,7 @@
   import BlockItem from './components/BlockItem.vue';
   import Inspector from './components/Inspector.vue';
   import SlashMenu from './components/SlashMenu.vue';
+  import LinkEditor from './components/LinkEditor.vue';
 
   const isEditable = (target: EventTarget | null) =>
     target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
@@ -75,6 +76,7 @@
 
     <Inspector />
     <SlashMenu />
+    <LinkEditor />
 
     <footer class="status">
       <span>{{ state.saving ? 'Saving…' : state.revision ? `Saved · ${state.revision}` : '' }}</span>

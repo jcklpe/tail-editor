@@ -13,6 +13,7 @@
     convertBlock,
     focusNeighbour,
     mergeWithPrevious,
+    openLinkEditor,
     redo,
     select,
     setSlashPicker,
@@ -52,6 +53,44 @@
     if (!view || !slash) return;
     view.dispatch(view.state.tr.delete(slash.from, Math.max(slash.from + 1, view.state.selection.from)));
     void chooseBlockKind(props.node.id, kind, docToSpans(view.state.doc));
+  }
+
+  // The span of a link around `pos`, for editing a link with the cursor inside it.
+  function linkAround(s: EditorState, pos: number): { from: number; to: number; href: string } | null {
+    const link = schema.marks.link!;
+    let found: { from: number; to: number; href: string } | null = null;
+    s.doc.descendants((child, start) => {
+      const mark = link.isInSet(child.marks);
+      if (!mark) return;
+      const end = start + child.nodeSize;
+      if (found && found.to === start && found.href === mark.attrs.href) found.to = end;
+      else if (start <= pos && pos <= end) found = { from: start, to: end, href: mark.attrs.href };
+      else if (found && found.to < start) return false;
+    });
+    return found;
+  }
+
+  // ⌘K: link the selected text, or edit the link the cursor is in.
+  function editLink(s: EditorState) {
+    if (!view) return true;
+    const { from, to, empty } = s.selection;
+    const around = empty ? linkAround(s, from) : null;
+    const range = around ?? { from, to, href: '' };
+    if (range.from === range.to) return true;
+    if (!around) s.doc.nodesBetween(from, to, (child) => {
+      const mark = schema.marks.link!.isInSet(child.marks);
+      if (mark && !range.href) range.href = mark.attrs.href;
+    });
+    const box = view.coordsAtPos(range.from);
+    openLinkEditor({ id: props.node.id, href: range.href, x: box.left, y: box.bottom }, (href) => {
+      if (!view) return;
+      const link = schema.marks.link!;
+      let tr = view.state.tr.removeMark(range.from, range.to, link);
+      if (href) tr = tr.addMark(range.from, range.to, link.create({ href }));
+      view.dispatch(tr);
+      view.focus();
+    });
+    return true;
   }
 
   const slashKeys = keymap({
@@ -123,6 +162,7 @@
           'Mod-i': toggleMark(schema.marks.em!),
           'Mod-u': toggleMark(schema.marks.underline!),
           'Mod-e': toggleMark(schema.marks.code!),
+          'Mod-k': editLink,
           // Undo is document-wide, so it also covers splits, merges and moves; the block's own text history is not used.
           'Mod-z': () => (void undo(), true),
           'Shift-Mod-z': () => (void redo(), true),

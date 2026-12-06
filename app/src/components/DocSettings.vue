@@ -1,7 +1,8 @@
 <script setup lang="ts">
-  // Document-level metadata editor: kind, slug, date, excerpt, featured image, and structured fields for posts, case studies, pages, and site settings.
+  // Content-level metadata editor: kind, slug, date, excerpt, featured image, and structured fields for posts, case studies, pages, and site settings.
   import { computed, ref } from 'vue';
-  import { commitOps, liveDocUrl, mediaSrc, openLiveDoc, renameCurrentSlug, setDocFields, state, updateAsset, uploadMediaFile } from '../editor';
+  import { plainText } from '../graph';
+  import { commitOps, liveDocUrl, mediaSrc, openLiveDoc, renameCurrentSlug, setDocFields, startFrontendServer, state, updateAsset, uploadMediaFile } from '../editor';
   import { buildNowFields, readNowParagraphs } from '../now';
   import DateField from './DateField.vue';
   import Icon from './Icon.vue';
@@ -57,6 +58,27 @@
       : [],
   );
   const nowParagraphs = computed<string[]>(() => (doc.value ? readNowParagraphs(doc.value) : []));
+  const wordCount = computed(() => {
+    const graph = state.graph;
+    if (!graph) return 0;
+    let count = 0;
+    for (const node of Object.values(graph.nodes)) {
+      const text = node.inline ? plainText(node.inline) : typeof node.text === 'string' ? node.text : '';
+      const words = text.trim().split(/\s+/).filter(Boolean);
+      count += words.length;
+    }
+    return count;
+  });
+
+  function onPreviewButtonClick() {
+    if (state.frontendStatus.reachable) {
+      void openLiveDoc();
+    } else if (state.frontendStarting || state.frontendStatus.managedRunning) {
+      state.editorSettingsOpen = true;
+    } else {
+      void startFrontendServer();
+    }
+  }
 
   function normalizeLinks(raw: unknown): LinkRow[] {
     if (!Array.isArray(raw)) return [];
@@ -129,16 +151,26 @@
 <template>
   <div v-if="doc" class="doc-settings">
     <div class="doc-settings-head">
-      <p class="inspector-label">Document</p>
-      <a
+      <div>
+        <p class="inspector-label">Content</p>
+        <p class="doc-word-count">{{ wordCount.toLocaleString() }} {{ wordCount === 1 ? 'word' : 'words' }}</p>
+      </div>
+      <button
         v-if="liveHref"
-        class="btn-with-icon inline-link-btn"
-        :href="liveHref"
-        target="_blank"
-        rel="noopener noreferrer"
-        :title="liveHref"
-        @click.prevent="openLiveDoc()"
-      ><Icon name="external-link" :size="13" />View live</a>
+        type="button"
+        class="inline-link-btn"
+        :title="state.frontendStatus.reachable ? `Open ${liveHref}` : `${state.serverUrl || 'http://127.0.0.1:3001'} → ${liveHref}`"
+        @click="onPreviewButtonClick"
+      >
+        <Icon :name="state.frontendStatus.reachable ? 'external-link' : state.frontendStarting || state.frontendStatus.managedRunning ? 'refresh' : 'play'" :size="13" />
+        {{
+          state.frontendStatus.reachable
+            ? 'View live preview'
+            : state.frontendStarting || state.frontendStatus.managedRunning
+              ? 'Starting local preview…'
+              : 'Start local preview'
+        }}
+      </button>
     </div>
 
     <label>

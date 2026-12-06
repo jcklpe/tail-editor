@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  // Full-page sheet modal for editor-level workspace & local preview server settings (distinct from Document/Site settings).
+  // Full-page sheet modal for editor-level workspace & local preview server settings (distinct from Content/Site settings).
   import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
   import {
     liveDocUrl,
@@ -19,13 +19,15 @@
   const frontendDraft = ref('');
   const commandDraft = ref('');
   const urlDraft = ref('');
+  const serverUrlDraft = ref('');
   let pollTimer: number | undefined;
 
   function syncDrafts() {
     contentDraft.value = state.dir;
     frontendDraft.value = state.frontendDir;
     commandDraft.value = state.frontendCmd || 'corepack pnpm start:frontend';
-    urlDraft.value = state.liveUrl || 'http://127.0.0.1:3001';
+    urlDraft.value = state.liveUrl || 'http://my-website.localhost';
+    serverUrlDraft.value = state.serverUrl || 'http://127.0.0.1:3001';
   }
 
   watch(
@@ -67,6 +69,7 @@
       frontendDir: frontendDraft.value,
       frontendCmd: commandDraft.value,
       liveUrl: urlDraft.value,
+      serverUrl: serverUrlDraft.value,
     });
   }
 
@@ -89,7 +92,7 @@
         <div>
           <p class="inspector-label">Application</p>
           <h2 class="sheet-title">Editor Settings</h2>
-          <p class="inspector-meta">Workspace folders and local preview server (stored in <code>tailless.local.toml</code>, separate from Site Settings).</p>
+          <p class="inspector-meta">Workspace folders and local preview server (synced with <code>content.toml</code> &amp; <code>tailless.local.toml</code>).</p>
         </div>
         <button type="button" class="btn-with-icon sheet-close-btn" @click="close">
           <Icon name="close" :size="15" />Close
@@ -112,7 +115,7 @@
 
         <section class="sheet-section">
           <h3>Local Frontend Preview</h3>
-          <p class="sheet-help">Select your decoupled frontend repo so <strong>View live</strong> can launch it automatically when stopped.</p>
+          <p class="sheet-help">Select your decoupled frontend repo, pretty preview domain, and underlying numeric dev-server address.</p>
           <div class="sheet-grid">
             <label>
               Frontend repository folder
@@ -125,24 +128,37 @@
               Dev server command
               <input v-model="commandDraft" placeholder="corepack pnpm start:frontend" />
             </label>
-            <label>
-              Preview base URL
-              <input v-model="urlDraft" type="url" placeholder="http://127.0.0.1:3001" />
-            </label>
+            <div class="sheet-url-row">
+              <label>
+                Preview URL (pretty name)
+                <input v-model="urlDraft" type="url" placeholder="http://my-website.localhost" />
+              </label>
+              <label>
+                Local dev server address
+                <input v-model="serverUrlDraft" type="url" placeholder="http://127.0.0.1:3001" />
+              </label>
+            </div>
           </div>
 
           <div class="sheet-server-card">
             <div class="sheet-server-head">
-              <span class="server-pill" :class="{ 'is-up': state.frontendStatus.reachable, 'is-starting': state.frontendStarting }">
-                <span class="status-dot" />
-                {{
-                  state.frontendStatus.reachable
-                    ? `Running${state.frontendStatus.pid ? ` · PID ${state.frontendStatus.pid}` : ''}`
-                    : state.frontendStarting || state.frontendStatus.managedRunning
-                      ? 'Starting…'
-                      : 'Stopped'
-                }}
-              </span>
+              <div class="sheet-server-status">
+                <span class="server-pill" :class="{ 'is-up': state.frontendStatus.reachable, 'is-starting': state.frontendStarting }">
+                  <span class="status-dot" />
+                  {{
+                    state.frontendStatus.reachable
+                      ? `Running${state.frontendStatus.pid ? ` · PID ${state.frontendStatus.pid}` : ''}`
+                      : state.frontendStarting || state.frontendStatus.managedRunning
+                        ? 'Starting…'
+                        : 'Stopped'
+                  }}
+                </span>
+                <span class="sheet-server-addr">
+                  <code>{{ serverUrlDraft || state.serverUrl }}</code>
+                  <span aria-hidden="true">→</span>
+                  <code>{{ urlDraft || state.liveUrl }}</code>
+                </span>
+              </div>
               <div class="sheet-server-actions">
                 <button
                   v-if="!state.frontendStatus.reachable && !state.frontendStatus.managedRunning"
@@ -151,7 +167,7 @@
                   :disabled="!frontendDraft.trim() || state.frontendStarting"
                   @click="startServer"
                 >
-                  Start frontend
+                  <Icon name="play" :size="13" />Start local preview
                 </button>
                 <button
                   v-if="state.frontendStatus.managedRunning"
@@ -162,8 +178,8 @@
                   Stop frontend
                 </button>
                 <button type="button" class="btn-with-icon" @click="refreshFrontendStatus()"><Icon name="refresh" :size="14" />Refresh</button>
-                <button v-if="liveDocUrl()" type="button" class="btn-with-icon" @click="openLiveDoc()">
-                  <Icon name="external-link" :size="14" />View live
+                <button v-if="state.frontendStatus.reachable && (liveDocUrl() || urlDraft)" type="button" class="btn-with-icon" @click="openLiveDoc()">
+                  <Icon name="external-link" :size="14" />View live preview
                 </button>
               </div>
             </div>
@@ -173,7 +189,7 @@
       </div>
 
       <footer class="sheet-foot">
-        <span class="sheet-foot-note">Changes saved to <code>tailless.local.toml</code></span>
+        <span class="sheet-foot-note">Saved to <code>content.toml</code> &amp; <code>tailless.local.toml</code></span>
         <div class="sheet-foot-actions">
           <button type="button" class="btn-with-icon primary-action" @click="saveAll">Save editor settings</button>
           <button type="button" @click="close">Done</button>

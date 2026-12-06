@@ -138,6 +138,7 @@ struct EditorConfig {
     frontend_dir: Option<String>,
     frontend_cmd: Option<String>,
     live_url: Option<String>,
+    server_url: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -148,6 +149,8 @@ struct FrontendStatus {
     pid: Option<u32>,
     dir: Option<String>,
     command: Option<String>,
+    live_url: Option<String>,
+    server_url: Option<String>,
     logs: Vec<String>,
 }
 
@@ -215,17 +218,64 @@ fn parse_flat_toml(raw: &str) -> std::collections::HashMap<String, String> {
     map
 }
 
+fn read_frontend_toml(frontend_dir: Option<&str>) -> (Option<String>, Option<String>) {
+    let Some(dir) = frontend_dir else { return (None, None) };
+    let toml_path = Path::new(dir).join("content.toml");
+    let Ok(raw) = std::fs::read_to_string(toml_path) else { return (None, None) };
+    let parsed = parse_flat_toml(&raw);
+    let preview_url = parsed.get("preview_url").filter(|s| !s.is_empty()).cloned();
+    let listen_url = parsed
+        .get("preview_listen_url")
+        .or_else(|| parsed.get("server_url"))
+        .filter(|s| !s.is_empty())
+        .cloned();
+    (preview_url, listen_url)
+}
+
+fn write_frontend_toml(frontend_dir: Option<&str>, preview_url: Option<&str>, listen_url: Option<&str>) {
+    let Some(dir) = frontend_dir else { return };
+    let toml_path = Path::new(dir).join("content.toml");
+    let Ok(raw) = std::fs::read_to_string(&toml_path) else { return };
+    let mut kept = Vec::new();
+    for line in raw.lines() {
+        let trimmed = line.trim();
+        let is_preview_key = trimmed
+            .split_once('=')
+            .map(|(k, _)| matches!(k.trim(), "preview_url" | "preview_listen_url" | "server_url"))
+            .unwrap_or(false)
+            && !trimmed.starts_with('#');
+        if !is_preview_key {
+            kept.push(line.to_string());
+        }
+    }
+    while matches!(kept.last(), Some(last) if last.is_empty()) {
+        kept.pop();
+    }
+    if let Some(url) = preview_url.filter(|s| !s.trim().is_empty()) {
+        let escaped = url.trim().replace('\\', "\\\\").replace('"', "\\\"");
+        kept.push(format!("preview_url = \"{escaped}\""));
+    }
+    if let Some(url) = listen_url.filter(|s| !s.trim().is_empty()) {
+        let escaped = url.trim().replace('\\', "\\\\").replace('"', "\\\"");
+        kept.push(format!("preview_listen_url = \"{escaped}\""));
+    }
+    let _ = std::fs::write(&toml_path, format!("{}\n", kept.join("\n")));
+}
+
 #[tauri::command]
 fn read_editor_config() -> EditorConfig {
     for cfg in config_candidates() {
         let Ok(raw) = std::fs::read_to_string(&cfg) else { continue };
         let parsed = parse_flat_toml(&raw);
         let base = cfg.parent().unwrap_or_else(|| Path::new("."));
+        let frontend_dir = parsed.get("frontend_dir").and_then(|s| resolve_dir_entry(base, s));
+        let (preview_url, listen_url) = read_frontend_toml(frontend_dir.as_deref());
         return EditorConfig {
             content_dir: parsed.get("content_dir").and_then(|s| resolve_dir_entry(base, s)),
-            frontend_dir: parsed.get("frontend_dir").and_then(|s| resolve_dir_entry(base, s)),
+            frontend_dir,
             frontend_cmd: parsed.get("frontend_cmd").filter(|s| !s.is_empty()).cloned(),
-            live_url: parsed.get("live_url").filter(|s| !s.is_empty()).cloned(),
+            live_url: preview_url.or_else(|| parsed.get("live_url").filter(|s| !s.is_empty()).cloned()),
+            server_url: listen_url.or_else(|| parsed.get("server_url").filter(|s| !s.is_empty()).cloned()),
         };
     }
     EditorConfig::default()
@@ -240,12 +290,16 @@ fn save_editor_config(config: EditorConfig) -> Result<EditorConfig, String> {
     let frontend_dir = config.frontend_dir.map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).or(existing.frontend_dir);
     let frontend_cmd = config.frontend_cmd.map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).or(existing.frontend_cmd);
     let live_url = config.live_url.map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).or(existing.live_url);
+    let server_url = config.server_url.map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).or(existing.server_url);
+    let resolved_frontend = frontend_dir.as_deref().and_then(|s| resolve_dir_entry(base, s));
+    write_frontend_toml(resolved_frontend.as_deref(), live_url.as_deref(), server_url.as_deref());
     let mut lines = vec!["# Local editor overrides (gitignored).".to_string()];
     for (key, value) in [
         ("content_dir", content_dir.as_deref()),
         ("frontend_dir", frontend_dir.as_deref()),
         ("frontend_cmd", frontend_cmd.as_deref()),
         ("live_url", live_url.as_deref()),
+        ("server_url", server_url.as_deref()),
     ] {
         if let Some(val) = value {
             let escaped = val.replace('\\', "\\\\").replace('"', "\\\"");
@@ -256,7 +310,6 @@ fn save_editor_config(config: EditorConfig) -> Result<EditorConfig, String> {
         std::fs::create_dir_all(parent).map_err(message)?;
     }
     std::fs::write(&cfg_path, format!("{}\n", lines.join("\n"))).map_err(message)?;
-    let _ = base;
     Ok(read_editor_config())
 }
 
@@ -289,10 +342,11 @@ fn push_log(logs: &Arc<Mutex<Vec<String>>>, line: String) {
     }
 }
 
-fn build_frontend_status(state: &FrontendState, url: Option<String>) -> FrontendStatus {
+fn build_frontend_status(state: &FrontendState, url: Option<String>, server_url: Option<String>) -> FrontendStatus {
     let cfg = read_editor_config();
-    let target_url = url.or_else(|| cfg.live_url.clone()).unwrap_or_else(|| "http://127.0.0.1:3001".into());
-    let reachable = probe_url(&target_url);
+    let resolved_live = url.filter(|s| !s.trim().is_empty()).or(cfg.live_url).unwrap_or_else(|| "http://my-website.localhost".into());
+    let resolved_server = server_url.filter(|s| !s.trim().is_empty()).or(cfg.server_url).unwrap_or_else(|| "http://127.0.0.1:3001".into());
+    let reachable = probe_url(&resolved_server);
     let mut guard = state.0.lock().ok();
     let mut managed_running = false;
     let mut pid = None;
@@ -310,16 +364,25 @@ fn build_frontend_status(state: &FrontendState, url: Option<String>) -> Frontend
             pid = Some(proc.child.id());
         }
     }
-    FrontendStatus { reachable, managed_running, pid, dir, command, logs }
+    FrontendStatus {
+        reachable,
+        managed_running,
+        pid,
+        dir,
+        command,
+        live_url: Some(resolved_live),
+        server_url: Some(resolved_server),
+        logs,
+    }
 }
 
 #[tauri::command]
-fn frontend_status(state: State<'_, FrontendState>, url: Option<String>) -> FrontendStatus {
-    build_frontend_status(&state, url)
+fn frontend_status(state: State<'_, FrontendState>, url: Option<String>, server_url: Option<String>) -> FrontendStatus {
+    build_frontend_status(&state, url, server_url)
 }
 
 #[tauri::command]
-fn frontend_start(state: State<'_, FrontendState>, dir: Option<String>, command: Option<String>, url: Option<String>) -> Result<FrontendStatus, String> {
+fn frontend_start(state: State<'_, FrontendState>, dir: Option<String>, command: Option<String>, url: Option<String>, server_url: Option<String>) -> Result<FrontendStatus, String> {
     let cfg = read_editor_config();
     let cfg_path = active_config_path();
     let base = cfg_path.parent().unwrap_or_else(|| Path::new("."));
@@ -335,8 +398,9 @@ fn frontend_start(state: State<'_, FrontendState>, dir: Option<String>, command:
         .filter(|s| !s.is_empty())
         .or(cfg.frontend_cmd)
         .unwrap_or_else(|| "corepack pnpm start:frontend".into());
-    let check_url = url.clone().or(cfg.live_url).unwrap_or_else(|| "http://127.0.0.1:3001".into());
-    let current = build_frontend_status(&state, Some(check_url.clone()));
+    let check_live = url.clone().or(cfg.live_url).unwrap_or_else(|| "http://my-website.localhost".into());
+    let check_server = server_url.clone().or(cfg.server_url).unwrap_or_else(|| "http://127.0.0.1:3001".into());
+    let current = build_frontend_status(&state, Some(check_live.clone()), Some(check_server.clone()));
     if !current.managed_running && !current.reachable {
         let logs = Arc::new(Mutex::new(vec![format!("$ {cmd_str}  (in {resolved_dir})")]));
         let mut cmd = Command::new("sh");
@@ -365,7 +429,7 @@ fn frontend_start(state: State<'_, FrontendState>, dir: Option<String>, command:
         }
         *state.0.lock().map_err(message)? = Some(ManagedFrontend { child, dir: resolved_dir, command: cmd_str, logs });
     }
-    Ok(build_frontend_status(&state, Some(check_url)))
+    Ok(build_frontend_status(&state, Some(check_live), Some(check_server)))
 }
 
 fn kill_frontend_process(proc: &mut ManagedFrontend) {
@@ -384,13 +448,13 @@ fn kill_frontend_process(proc: &mut ManagedFrontend) {
 }
 
 #[tauri::command]
-fn frontend_stop(state: State<'_, FrontendState>, url: Option<String>) -> FrontendStatus {
+fn frontend_stop(state: State<'_, FrontendState>, url: Option<String>, server_url: Option<String>) -> FrontendStatus {
     if let Ok(mut guard) = state.0.lock()
         && let Some(proc) = guard.as_mut()
     {
         kill_frontend_process(proc);
     }
-    build_frontend_status(&state, url)
+    build_frontend_status(&state, url, server_url)
 }
 
 #[tauri::command]

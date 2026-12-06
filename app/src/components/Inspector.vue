@@ -12,6 +12,8 @@
     addGalleryImage,
     addGalleryVideo,
     convertNodeToKind,
+    deleteBlock,
+    deleteSelection,
     insertNoteAtCursor,
     openFootnoteModal,
     select,
@@ -154,7 +156,7 @@
     <div class="inspector-top">
       <div v-if="state.graph" class="inspector-tabs">
         <button :class="{ 'is-active': tab === 'block' }" @click="tab = 'block'">Block</button>
-        <button :class="{ 'is-active': tab === 'doc' }" @click="tab = 'doc'">Document</button>
+        <button :class="{ 'is-active': tab === 'doc' }" @click="tab = 'doc'">Content</button>
       </div>
       <span v-else class="inspector-label">Inspector</span>
       <button type="button" class="sidebar-hide-btn icon-btn" title="Hide right sidebar" @click="emit('close')"><Icon name="panel-right-close" :size="17" /></button>
@@ -172,6 +174,11 @@
       <p class="inspector-meta">Delete removes them, ⌘C and ⌘X copy and cut, ⇧↑/↓ change the selection, ⌘⇧↑/↓ move them.</p>
       <div v-if="canGroupBlocks(state.range)" class="inspector-actions">
         <button type="button" class="btn-with-icon" @click="groupBlocks(state.range)"><Icon name="group" />Group selection</button>
+      </div>
+      <div class="inspector-delete-section">
+        <button type="button" class="btn-with-icon danger inspector-delete-btn" @click="deleteSelection()">
+          <Icon name="trash" :size="14" />Delete selected blocks
+        </button>
       </div>
     </template>
 
@@ -458,7 +465,13 @@
         <button class="node-id" title="Copy ID" @click="copyId">{{ node.id }}</button>
         <pre>{{ JSON.stringify(node, null, 2) }}</pre>
       </details>
+
+      <div class="inspector-delete-section">
+        <button type="button" class="btn-with-icon danger inspector-delete-btn" @click="deleteBlock(node.id)">
+          <Icon name="trash" :size="14" />Delete block
+        </button>
+      </div>
     </template>
-    <p v-else class="inspector-empty">Select a block to see its settings, or switch to the Document tab for metadata.</p>
+    <p v-else class="inspector-empty">Select a block to see its settings, or switch to the Content tab for metadata.</p>
   </aside>
 </template>

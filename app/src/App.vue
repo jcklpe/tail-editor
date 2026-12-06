@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-  import { plainText, TEXT_TYPES } from './graph';
+  import { TEXT_TYPES } from './graph';
   import { FRAGMENT_TYPE, parseFragment } from './clipboard';
   import { parseRichPaste } from './paste';
   import {
@@ -30,6 +30,7 @@
     pasteOverTextSelection,
     pickFolder,
     redo,
+    refreshFrontendStatus,
     refreshWorkspace,
     replaceTextSelection,
     restoreSession,
@@ -41,6 +42,7 @@
     selectRange,
     selectTextRange,
     splitTextSelection,
+    startFrontendServer,
     state,
     undo,
   } from './editor';
@@ -244,17 +246,17 @@
     });
   });
 
-  const wordCount = computed(() => {
-    const graph = state.graph;
-    if (!graph) return 0;
-    let count = 0;
-    for (const node of Object.values(graph.nodes)) {
-      const text = node.inline ? plainText(node.inline) : typeof node.text === 'string' ? node.text : '';
-      const words = text.trim().split(/\s+/).filter(Boolean);
-      count += words.length;
+  const isPreviewStarting = computed(() => state.frontendStarting || (state.frontendStatus.managedRunning && !state.frontendStatus.reachable));
+
+  function onStatusPreviewClick() {
+    if (state.frontendStatus.reachable) {
+      void openLiveDoc();
+    } else if (isPreviewStarting.value) {
+      void openEditorSettings();
+    } else {
+      void startFrontendServer();
     }
-    return count;
-  });
+  }
 
   // The clipboard catcher is a hidden field that holds focus while blocks are selected, because browsers send copy, cut and paste only to a focused field or a text selection. It does not count as a text field.
   const catcher = ref<HTMLTextAreaElement | null>(null);
@@ -417,7 +419,7 @@
   function onMouseDown(event: MouseEvent) {
     const target = event.target as Element;
     if (state.blockMenu && !target.closest('.block-menu, .handle')) state.blockMenu = null;
-    if (event.button !== 0 || target.closest('.handle, .insert-btn, .gutter-move-btn, .block-delete, .block-menu, .format-toolbar, .sidebar-resizer, .sidebar-reveal, .sidebar-hide-btn, .bottom-composer, .modal-backdrop, .date-popover, .select-field, .container-header, sup.fn, input, textarea, select, button')) return;
+    if (event.button !== 0 || target.closest('.handle, .insert-btn, .gutter-move-btn, .block-menu, .format-toolbar, .sidebar-resizer, .sidebar-reveal, .sidebar-hide-btn, .bottom-composer, .modal-backdrop, .date-popover, .select-field, .container-header, sup.fn, input, textarea, select, button')) return;
     const textId = textBlockAt(target);
     const id = blockAt(target);
     const cursor = getLastCursor();
@@ -493,8 +495,13 @@
     if (window.confirm(`Delete "${title || path}" from disk?`)) void deleteDoc(path);
   }
 
+  let statusPollTimer: number | undefined;
+
   onMounted(() => {
     void restoreSession();
+    statusPollTimer = window.setInterval(() => {
+      if (state.frontendDir || state.liveUrl || state.serverUrl) void refreshFrontendStatus();
+    }, 3500);
     window.addEventListener('keydown', onKeydown);
     for (const type of ['copy', 'cut', 'paste'] as const) document.addEventListener(type, onClipboard);
     window.addEventListener('mousedown', onMouseDown, true);
@@ -502,6 +509,7 @@
     window.addEventListener('mouseup', onMouseUp);
   });
   onBeforeUnmount(() => {
+    window.clearInterval(statusPollTimer);
     window.removeEventListener('keydown', onKeydown);
     for (const type of ['copy', 'cut', 'paste'] as const) document.removeEventListener(type, onClipboard);
     window.removeEventListener('mousedown', onMouseDown, true);
@@ -637,17 +645,31 @@
 
     <footer class="status">
       <span>{{ state.saving ? 'Saving…' : state.revision ? `Saved · ${state.revision}` : '' }}</span>
-      <span v-if="state.graph" class="status-note">{{ wordCount }} words</span>
       <button v-if="state.graph" class="status-btn btn-mini btn-with-icon" type="button" @click="state.findOpen = !state.findOpen"><Icon name="search" :size="13" />Find (⌘F)</button>
-      <a
-        v-if="liveHref"
-        class="status-btn btn-mini btn-with-icon status-link"
-        :href="liveHref"
-        target="_blank"
-        rel="noopener noreferrer"
-        :title="state.frontendStatus.reachable ? `Open live preview: ${liveHref}` : `Start frontend & open: ${liveHref}`"
-        @click.prevent="openLiveDoc()"
-      ><Icon name="external-link" :size="13" />View live</a>
+      <button
+        v-if="liveHref || state.frontendDir"
+        type="button"
+        class="status-btn btn-mini btn-with-icon status-preview-btn"
+        :class="{ 'is-up': state.frontendStatus.reachable }"
+        :title="
+          state.frontendStatus.reachable
+            ? `Open live preview: ${liveHref || state.liveUrl} (server ${state.serverUrl})`
+            : isPreviewStarting
+              ? `Starting local preview on ${state.serverUrl}… (click for logs)`
+              : `Start local preview (${state.serverUrl} → ${liveHref || state.liveUrl})`
+        "
+        @click="onStatusPreviewClick"
+      >
+        <span class="status-dot" :class="{ 'is-up': state.frontendStatus.reachable, 'is-starting': isPreviewStarting }" />
+        <Icon :name="state.frontendStatus.reachable ? 'external-link' : isPreviewStarting ? 'refresh' : 'play'" :size="13" />
+        {{
+          state.frontendStatus.reachable
+            ? 'View live preview'
+            : isPreviewStarting
+              ? 'Starting local preview…'
+              : 'Start local preview'
+        }}
+      </button>
       <div v-if="state.graph && selectionScope" class="status-scope-group">
         <span class="status-scope-label">{{ selectionScope.label }}</span>
         <button
@@ -662,16 +684,15 @@
           {{ cmd.label }}
         </button>
       </div>
-      <span v-if="state.status" class="status-note">{{ state.status }}</span>
       <span v-if="state.error" class="status-error">{{ state.error }}</span>
       <div class="status-right">
+        <span v-if="state.status" class="status-note">{{ state.status }}</span>
         <button
           type="button"
           class="status-btn btn-mini btn-with-icon"
           title="Open Editor Settings & local frontend server controls"
           @click="openEditorSettings()"
         >
-          <span class="status-dot" :class="{ 'is-up': state.frontendStatus.reachable, 'is-starting': state.frontendStarting }" />
           <Icon name="settings" :size="13" />Editor Settings
         </button>
       </div>

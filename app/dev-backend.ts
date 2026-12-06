@@ -15,6 +15,7 @@ interface EditorConfig {
   frontendDir?: string;
   frontendCmd?: string;
   liveUrl?: string;
+  serverUrl?: string;
 }
 
 interface ManagedFrontend {
@@ -59,17 +60,58 @@ function resolveFromBase(baseDir: string, rawPath?: string): string | undefined 
   return path.isAbsolute(trimmed) ? trimmed : path.resolve(baseDir, trimmed);
 }
 
+function readFrontendToml(frontendDir?: string): { previewUrl?: string; previewListenUrl?: string } {
+  if (!frontendDir) return {};
+  const tomlPath = path.join(frontendDir, 'content.toml');
+  if (!existsSync(tomlPath)) return {};
+  try {
+    const parsed = parseFlatToml(readFileSync(tomlPath, 'utf8'));
+    return {
+      previewUrl: parsed.preview_url?.trim() || undefined,
+      previewListenUrl: (parsed.preview_listen_url || parsed.server_url)?.trim() || undefined,
+    };
+  } catch {
+    return {};
+  }
+}
+
+function writeFrontendToml(frontendDir: string | undefined, previewUrl?: string, previewListenUrl?: string) {
+  if (!frontendDir || !existsSync(frontendDir)) return;
+  const tomlPath = path.join(frontendDir, 'content.toml');
+  if (!existsSync(tomlPath)) return;
+  try {
+    const raw = readFileSync(tomlPath, 'utf8');
+    const keptLines: string[] = [];
+    for (const rawLine of raw.split(/\r?\n/)) {
+      const trimmed = rawLine.trim();
+      const eq = trimmed.indexOf('=');
+      const key = eq > 0 && !trimmed.startsWith('#') ? trimmed.slice(0, eq).trim() : '';
+      if (key === 'preview_url' || key === 'preview_listen_url' || key === 'server_url') continue;
+      if (rawLine || keptLines.length) keptLines.push(rawLine);
+    }
+    while (keptLines.length && !keptLines[keptLines.length - 1]) keptLines.pop();
+    if (previewUrl?.trim()) keptLines.push(`preview_url = ${JSON.stringify(previewUrl.trim())}`);
+    if (previewListenUrl?.trim()) keptLines.push(`preview_listen_url = ${JSON.stringify(previewListenUrl.trim())}`);
+    writeFileSync(tomlPath, `${keptLines.join('\n')}\n`, 'utf8');
+  } catch {
+    // Ignore read-only or invalid frontend content.toml.
+  }
+}
+
 function readLocalConfig(): EditorConfig {
   const cfgPath = configPath();
   if (!existsSync(cfgPath)) return {};
   try {
     const parsed = parseFlatToml(readFileSync(cfgPath, 'utf8'));
     const baseDir = path.dirname(cfgPath);
+    const frontendDir = resolveFromBase(baseDir, parsed.frontend_dir);
+    const frontendToml = readFrontendToml(frontendDir);
     return {
       contentDir: resolveFromBase(baseDir, parsed.content_dir),
-      frontendDir: resolveFromBase(baseDir, parsed.frontend_dir),
+      frontendDir,
       frontendCmd: parsed.frontend_cmd?.trim() || undefined,
-      liveUrl: parsed.live_url?.trim() || undefined,
+      liveUrl: frontendToml.previewUrl || parsed.live_url?.trim() || undefined,
+      serverUrl: frontendToml.previewListenUrl || parsed.server_url?.trim() || undefined,
     };
   } catch {
     return {};
@@ -85,7 +127,10 @@ function writeLocalConfig(next: EditorConfig): EditorConfig {
     frontendDir: next.frontendDir !== undefined ? next.frontendDir.trim() || undefined : existing.frontendDir,
     frontendCmd: next.frontendCmd !== undefined ? next.frontendCmd.trim() || undefined : existing.frontendCmd,
     liveUrl: next.liveUrl !== undefined ? next.liveUrl.trim() || undefined : existing.liveUrl,
+    serverUrl: next.serverUrl !== undefined ? next.serverUrl.trim() || undefined : existing.serverUrl,
   };
+  const resolvedFrontend = resolveFromBase(baseDir, merged.frontendDir);
+  writeFrontendToml(resolvedFrontend, merged.liveUrl, merged.serverUrl);
   const toTomlPath = (p?: string) => {
     if (!p) return '';
     const rel = path.relative(baseDir, p);
@@ -97,6 +142,7 @@ function writeLocalConfig(next: EditorConfig): EditorConfig {
     ['frontend_dir', merged.frontendDir ? toTomlPath(merged.frontendDir) : undefined],
     ['frontend_cmd', merged.frontendCmd],
     ['live_url', merged.liveUrl],
+    ['server_url', merged.serverUrl],
   ];
   for (const [k, v] of entries) {
     if (v) lines.push(`${k} = ${JSON.stringify(v)}`);
@@ -134,10 +180,11 @@ function probeReachable(rawUrl?: string): Promise<boolean> {
   });
 }
 
-async function currentFrontendStatus(url?: string) {
+async function currentFrontendStatus(url?: string, serverUrl?: string) {
   const cfg = readLocalConfig();
-  const targetUrl = url || cfg.liveUrl || 'http://127.0.0.1:3001';
-  const reachable = await probeReachable(targetUrl);
+  const liveUrl = url?.trim() || cfg.liveUrl || 'http://my-website.localhost';
+  const resolvedServerUrl = serverUrl?.trim() || cfg.serverUrl || 'http://127.0.0.1:3001';
+  const reachable = await probeReachable(resolvedServerUrl || liveUrl);
   const alive = Boolean(
     managedFrontend &&
       !managedFrontend.exited &&
@@ -151,6 +198,8 @@ async function currentFrontendStatus(url?: string) {
     pid: alive ? managedFrontend?.child.pid : undefined,
     dir: managedFrontend?.dir ?? cfg.frontendDir,
     command: managedFrontend?.command ?? cfg.frontendCmd ?? 'corepack pnpm start:frontend',
+    liveUrl,
+    serverUrl: resolvedServerUrl,
     logs: managedFrontend?.logs.slice(-60) ?? [],
   };
 }
@@ -251,18 +300,25 @@ export function devBackend(): Plugin {
             const payload = JSON.parse(await body(req)) as EditorConfig;
             send(200, writeLocalConfig(payload));
           } else if (url.pathname === '/frontend/status') {
-            send(200, await currentFrontendStatus(url.searchParams.get('url') ?? undefined));
+            send(
+              200,
+              await currentFrontendStatus(
+                url.searchParams.get('url') ?? undefined,
+                url.searchParams.get('serverUrl') ?? undefined,
+              ),
+            );
           } else if (url.pathname === '/frontend/start' && req.method === 'POST') {
-            const payload = JSON.parse(await body(req)) as { dir?: string; command?: string; url?: string };
+            const payload = JSON.parse(await body(req)) as { dir?: string; command?: string; url?: string; serverUrl?: string };
             const cfg = readLocalConfig();
             const dir = resolveFromBase(path.dirname(configPath()), payload.dir) ?? cfg.frontendDir;
             const command = payload.command?.trim() || cfg.frontendCmd || 'corepack pnpm start:frontend';
-            const liveUrl = payload.url?.trim() || cfg.liveUrl || 'http://127.0.0.1:3001';
+            const liveUrl = payload.url?.trim() || cfg.liveUrl || 'http://my-website.localhost';
+            const serverUrl = payload.serverUrl?.trim() || cfg.serverUrl || 'http://127.0.0.1:3001';
             if (!dir || !existsSync(dir) || !statSync(dir).isDirectory()) {
               send(422, { error: `Frontend folder not found: ${dir || '(unset)'}` });
               return;
             }
-            const status = await currentFrontendStatus(liveUrl);
+            const status = await currentFrontendStatus(liveUrl, serverUrl);
             if (!status.managedRunning && !status.reachable) {
               const logs: string[] = [`$ ${command}  (in ${dir})`];
               const child = spawn('sh', ['-lc', command], {
@@ -283,11 +339,11 @@ export function devBackend(): Plugin {
               });
               managedFrontend = entry;
             }
-            send(200, await currentFrontendStatus(liveUrl));
+            send(200, await currentFrontendStatus(liveUrl, serverUrl));
           } else if (url.pathname === '/frontend/stop' && req.method === 'POST') {
-            const payload = JSON.parse(await body(req).catch(() => '{}')) as { url?: string };
+            const payload = JSON.parse(await body(req).catch(() => '{}')) as { url?: string; serverUrl?: string };
             await stopManagedFrontend();
-            send(200, await currentFrontendStatus(payload.url));
+            send(200, await currentFrontendStatus(payload.url, payload.serverUrl));
           } else if (url.pathname === '/list') {
             send(200, JSON.parse(await run(['list', url.searchParams.get('dir') ?? ''])));
           } else if (url.pathname === '/read') {

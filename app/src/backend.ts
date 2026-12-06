@@ -31,6 +31,7 @@ export interface EditorConfig {
   frontendDir?: string;
   frontendCmd?: string;
   liveUrl?: string;
+  serverUrl?: string;
 }
 
 export interface FrontendStatus {
@@ -39,6 +40,8 @@ export interface FrontendStatus {
   pid?: number;
   dir?: string;
   command?: string;
+  liveUrl?: string;
+  serverUrl?: string;
   logs: string[];
 }
 
@@ -46,9 +49,9 @@ export interface Backend {
   kind: 'desktop' | 'browser';
   config(): Promise<EditorConfig>;
   saveConfig(next: EditorConfig): Promise<EditorConfig>;
-  frontendStatus(url?: string): Promise<FrontendStatus>;
-  frontendStart(opts: { dir?: string; command?: string; url?: string }): Promise<FrontendStatus>;
-  frontendStop(url?: string): Promise<FrontendStatus>;
+  frontendStatus(url?: string, serverUrl?: string): Promise<FrontendStatus>;
+  frontendStart(opts: { dir?: string; command?: string; url?: string; serverUrl?: string }): Promise<FrontendStatus>;
+  frontendStop(url?: string, serverUrl?: string): Promise<FrontendStatus>;
   openExternal(url: string): Promise<void>;
   list(dir: string): Promise<DocumentSummary[]>;
   read(path: string): Promise<Loaded>;
@@ -93,9 +96,9 @@ async function desktopBackend(): Promise<Backend> {
     kind: 'desktop',
     config: () => call('read_editor_config', {}),
     saveConfig: (next) => call('save_editor_config', { config: next }),
-    frontendStatus: (url) => call('frontend_status', { url }),
+    frontendStatus: (url, serverUrl) => call('frontend_status', { url, serverUrl }),
     frontendStart: (opts) => call('frontend_start', opts),
-    frontendStop: (url) => call('frontend_stop', { url }),
+    frontendStop: (url, serverUrl) => call('frontend_stop', { url, serverUrl }),
     openExternal: (url) => call('open_external_url', { url }),
     list: (dir) => call('list_documents', { dir }),
     read: (path) => call('read_document', { path }),
@@ -136,12 +139,17 @@ function browserBackend(): Backend {
     config: () => request<EditorConfig>('/api/config').catch(() => ({})),
     saveConfig: (next) =>
       request<EditorConfig>('/api/config', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(next) }),
-    frontendStatus: (url) =>
-      request<FrontendStatus>(url ? `/api/frontend/status?url=${encodeURIComponent(url)}` : '/api/frontend/status'),
+    frontendStatus: (url, serverUrl) => {
+      const qs = new URLSearchParams();
+      if (url) qs.set('url', url);
+      if (serverUrl) qs.set('serverUrl', serverUrl);
+      const q = qs.toString();
+      return request<FrontendStatus>(q ? `/api/frontend/status?${q}` : '/api/frontend/status');
+    },
     frontendStart: (opts) =>
       request<FrontendStatus>('/api/frontend/start', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(opts) }),
-    frontendStop: (url) =>
-      request<FrontendStatus>('/api/frontend/stop', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url }) }),
+    frontendStop: (url, serverUrl) =>
+      request<FrontendStatus>('/api/frontend/stop', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url, serverUrl }) }),
     openExternal: async (url) => {
       window.open(url, '_blank', 'noopener,noreferrer');
     },

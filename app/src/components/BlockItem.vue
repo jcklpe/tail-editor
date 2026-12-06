@@ -8,7 +8,6 @@
     addGalleryVideo,
     addRichFootnote,
     convertBlock,
-    deleteBlock,
     embedPreviewUrl,
     focusNeighbour,
     getGroupVisualLayout,
@@ -614,12 +613,5 @@
     </div>
 
     <div v-else class="preview">{{ node.type }}</div>
-    <button
-      v-if="(state.hoveredBlock === id || state.hoveredGutter === id) && !isGalleryChild"
-      class="block-delete btn-with-icon btn-ghost btn-mini"
-      type="button"
-      title="Delete block"
-      @click.stop="deleteBlock(id)"
-    ><Icon name="trash" :size="13" />Delete</button>
   </component>
 </template>

@@ -67,6 +67,7 @@ export const state = reactive({
   frontendStatus: { reachable: false, managedRunning: false, logs: [] } as FrontendStatus,
   saving: false,
   liveUrl: '',
+  serverUrl: 'http://127.0.0.1:3001',
   status: '',
   error: '',
 });
@@ -255,11 +256,12 @@ export function liveDocUrl(): string {
 
 export async function refreshFrontendStatus(): Promise<FrontendStatus> {
   try {
-    const status = await (await backend).frontendStatus(state.liveUrl || undefined);
+    const status = await (await backend).frontendStatus(state.liveUrl || undefined, state.serverUrl || undefined);
     state.frontendStatus = status;
+    if (status.liveUrl && !state.liveUrl) state.liveUrl = status.liveUrl;
+    if (status.serverUrl && !state.serverUrl) state.serverUrl = status.serverUrl;
     return status;
-  } catch (error) {
-    state.error = (error as Error).message;
+  } catch {
     return state.frontendStatus;
   }
 }
@@ -272,18 +274,22 @@ export async function openEditorSettings() {
 export async function saveEditorSettings(next: EditorConfig): Promise<EditorConfig | null> {
   state.error = '';
   const cleanedUrl = (next.liveUrl ?? '').trim().replace(/\/+$/, '');
+  const cleanedServer = (next.serverUrl ?? '').trim().replace(/\/+$/, '');
   const payload: EditorConfig = {
     contentDir: next.contentDir?.trim() || undefined,
     frontendDir: next.frontendDir?.trim() || undefined,
     frontendCmd: next.frontendCmd?.trim() || undefined,
     liveUrl: cleanedUrl || undefined,
+    serverUrl: cleanedServer || undefined,
   };
   try {
     const saved = await (await backend).saveConfig(payload);
     state.frontendDir = (saved.frontendDir || '').trim();
     state.frontendCmd = (saved.frontendCmd || 'corepack pnpm start:frontend').trim();
     state.liveUrl = (saved.liveUrl || '').trim().replace(/\/+$/, '');
+    state.serverUrl = (saved.serverUrl || 'http://127.0.0.1:3001').trim().replace(/\/+$/, '');
     remember('tailless.liveUrl', state.liveUrl);
+    remember('tailless.serverUrl', state.serverUrl);
     if (saved.contentDir && saved.contentDir !== state.dir) {
       await openFolder(saved.contentDir);
     }
@@ -306,28 +312,34 @@ export async function pickFrontendFolder(): Promise<string | null> {
 }
 
 export async function startFrontendServer() {
+  if (!state.frontendDir.trim()) {
+    state.editorSettingsOpen = true;
+    state.status = 'Set a frontend folder in Editor Settings';
+    return;
+  }
   state.error = '';
   state.frontendStarting = true;
-  state.status = 'Starting local frontend…';
+  state.status = 'Starting local preview…';
   try {
     const b = await backend;
     state.frontendStatus = await b.frontendStart({
       dir: state.frontendDir || undefined,
       command: state.frontendCmd || undefined,
       url: state.liveUrl || undefined,
+      serverUrl: state.serverUrl || undefined,
     });
     const deadline = Date.now() + 25_000;
     while (!state.frontendStatus.reachable && Date.now() < deadline) {
       if (!state.frontendStatus.managedRunning) break;
       await new Promise((resolve) => setTimeout(resolve, 450));
-      state.frontendStatus = await b.frontendStatus(state.liveUrl || undefined);
+      state.frontendStatus = await b.frontendStatus(state.liveUrl || undefined, state.serverUrl || undefined);
     }
     if (state.frontendStatus.reachable) {
-      state.status = 'Local frontend ready';
+      state.status = 'Local preview ready';
     } else if (!state.frontendStatus.managedRunning) {
       state.error = 'Local frontend exited before becoming reachable. Check Editor Settings logs.';
     } else {
-      state.error = 'Timed out waiting for local frontend preview URL.';
+      state.error = 'Timed out waiting for local frontend preview.';
     }
   } catch (error) {
     state.error = `Could not start local frontend: ${(error as Error).message}`;
@@ -339,7 +351,7 @@ export async function startFrontendServer() {
 export async function stopFrontendServer() {
   state.error = '';
   try {
-    state.frontendStatus = await (await backend).frontendStop(state.liveUrl || undefined);
+    state.frontendStatus = await (await backend).frontendStop(state.liveUrl || undefined, state.serverUrl || undefined);
     state.frontendStarting = false;
     state.status = 'Local frontend stopped';
   } catch (error) {
@@ -348,7 +360,7 @@ export async function stopFrontendServer() {
 }
 
 export async function openLiveDoc() {
-  const url = liveDocUrl();
+  const url = liveDocUrl() || state.liveUrl.trim().replace(/\/+$/, '');
   if (!url) {
     state.editorSettingsOpen = true;
     return;
@@ -357,7 +369,7 @@ export async function openLiveDoc() {
   if (!current.reachable) {
     if (!state.frontendDir.trim()) {
       state.editorSettingsOpen = true;
-      state.status = 'Set a frontend folder in Editor Settings to launch View live';
+      state.status = 'Set a frontend folder in Editor Settings to start preview';
       return;
     }
     await startFrontendServer();
@@ -375,7 +387,8 @@ export async function openLiveDoc() {
 
 export async function restoreSession() {
   const cfg = await (await backend).config().catch(() => ({} as EditorConfig));
-  state.liveUrl = (cfg.liveUrl || recall('tailless.liveUrl') || '').trim().replace(/\/+$/, '');
+  state.liveUrl = (cfg.liveUrl || recall('tailless.liveUrl') || 'http://my-website.localhost').trim().replace(/\/+$/, '');
+  state.serverUrl = (cfg.serverUrl || recall('tailless.serverUrl') || 'http://127.0.0.1:3001').trim().replace(/\/+$/, '');
   state.frontendDir = (cfg.frontendDir || '').trim();
   state.frontendCmd = (cfg.frontendCmd || 'corepack pnpm start:frontend').trim();
   void refreshFrontendStatus();

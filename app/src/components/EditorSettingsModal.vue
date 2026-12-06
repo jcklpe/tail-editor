@@ -106,7 +106,7 @@
           <label>
             Content directory
             <div class="inline-row">
-              <input v-model="contentDraft" placeholder="/path/to/my-website-content" />
+              <input v-model="contentDraft" placeholder="/path/to/content" />
               <button type="button" class="btn-with-icon" @click="browseContent"><Icon name="folder" :size="14" />Browse…</button>
               <button type="button" @click="contentDraft && openFolder(contentDraft)">Open</button>
             </div>

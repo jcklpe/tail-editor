@@ -10,6 +10,7 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+core_root="${TAILLESS_CORE_DIR:-$(cd "$root/../tailless-core" && pwd)}"
 sandbox="${TMPDIR:-/tmp}"
 sandbox="${sandbox%/}/tailless-try"
 mode=desktop
@@ -36,8 +37,8 @@ if [ -z "$dir" ]; then
   if [ "$fresh" = 1 ] || [ ! -d "$dir" ]; then
     rm -rf "$dir"
     mkdir -p "$dir"
-    cp "$root"/fixtures/*.json "$dir"/
-    echo "Sandbox made from fixtures/: $dir"
+    cp "$core_root"/tailless-schema/fixtures/*.json "$dir"/
+    echo "Sandbox made from fixtures: $dir"
   else
     echo "Using the sandbox from last time (scripts/try --fresh starts over): $dir"
   fi
@@ -51,7 +52,7 @@ fi
 
 [ -d "$root/app/node_modules" ] || { echo "Installing the app's packages…"; npm --prefix "$root/app" install; }
 echo "Building the tailless CLI…"
-cargo build -q -p tailless-cli --manifest-path "$root/Cargo.toml"
+cargo build -q -p tailless-cli --manifest-path "$core_root/Cargo.toml"
 
 export VITE_TAILLESS_CONTENT_DIR="$dir"
 first="$(ls "$dir"/*.json 2>/dev/null | head -n 1 || true)"

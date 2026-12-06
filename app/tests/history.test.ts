@@ -3,14 +3,14 @@ import { copyFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { cli, root } from './cli';
+import { cli, fixturesDir } from './cli';
 import type { Graph, Op } from '../src/graph';
 import { applyLocal } from '../src/graph';
 import { restoreOps } from '../src/history';
 
 const dir = mkdtempSync(path.join(tmpdir(), 'tailless-history-'));
 const file = path.join(dir, 'doc.json');
-copyFileSync(path.join(root, 'fixtures/design-system-operations-at-uscis.json'), file);
+copyFileSync(path.join(fixturesDir, 'design-system-operations-at-uscis.json'), file);
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 const read = (): Graph => JSON.parse(cli(['read', file])).graph;

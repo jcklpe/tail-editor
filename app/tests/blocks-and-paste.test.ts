@@ -3,7 +3,7 @@ import { copyFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { cli, root } from './cli';
+import { cli, fixturesDir } from './cli';
 import { turnInto, type BlockKind } from '../src/blocks';
 import { pasteOps } from '../src/clipboard';
 import { applyLocal, type Graph, type Op } from '../src/graph';
@@ -14,7 +14,7 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 function freshDoc() {
   const file = path.join(dir, `doc-${Math.random().toString(16).slice(2)}.json`);
-  copyFileSync(path.join(root, 'fixtures/skonk-works-e879e84fec25.json'), file);
+  copyFileSync(path.join(fixturesDir, 'skonk-works-e879e84fec25.json'), file);
   return file;
 }
 const read = (file: string): Graph => JSON.parse(cli(['read', file])).graph;

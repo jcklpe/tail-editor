@@ -9,8 +9,10 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+core_root="${TAILLESS_CORE_DIR:-$(cd "$root/../tailless-core" && pwd)}"
 dest="/Applications/Tailless.app"
-default_website_content="$(cd "$root/.." && pwd)/my-website/content"
+default_website_content="$(cd "$root/../.." && pwd)/my-website/content"
+explicit_dir=0
 config_content_dir=""
 if [ -f "$root/tailless.local.toml" ]; then
   raw_cfg_dir="$(sed -n 's/^[[:space:]]*content_dir[[:space:]]*=[[:space:]]*["'\'']\([^"'\'']*\)["'\''].*/\1/p' "$root/tailless.local.toml" | head -n 1 || true)"
@@ -29,7 +31,7 @@ fi
 while [ $# -gt 0 ]; do
   case "$1" in
     --dest) dest="${2:?--dest needs an .app path}"; shift ;;
-    --content-dir) content_dir="${2:?--content-dir needs a folder}"; shift ;;
+    --content-dir) content_dir="${2:?--content-dir needs a folder}"; explicit_dir=1; shift ;;
     -h|--help) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
@@ -85,6 +87,8 @@ cat >"$dest/Contents/MacOS/Tailless" <<EOF
 set -euo pipefail
 
 TAILLESS_ROOT="$root"
+TAILLESS_CORE_ROOT="$core_root"
+EXPLICIT_CONTENT_DIR="$explicit_dir"
 CONTENT_DIR="$content_dir"
 URL="http://127.0.0.1:1420"
 LOG_FILE="\${TMPDIR:-/tmp}/tailless-launcher.log"
@@ -132,17 +136,20 @@ if [ -z "\$CONTENT_DIR" ] || [ ! -d "\$CONTENT_DIR" ]; then
   sandbox="\${sandbox%/}/tailless-try"
   if [ ! -d "\$sandbox" ]; then
     mkdir -p "\$sandbox"
-    cp "\$TAILLESS_ROOT"/fixtures/*.json "\$sandbox"/
+    cp "\$TAILLESS_CORE_ROOT"/tailless-schema/fixtures/*.json "\$sandbox"/
   fi
   CONTENT_DIR="\$sandbox"
+  EXPLICIT_CONTENT_DIR=1
 fi
 
-export VITE_TAILLESS_CONTENT_DIR="\$CONTENT_DIR"
-first_doc="\$(find "\$CONTENT_DIR" -maxdepth 2 -name '*.json' ! -name 'site-settings.json' | sort | head -n 1 || true)"
-[ -n "\$first_doc" ] && export VITE_TAILLESS_DOCUMENT="\$first_doc"
+if [ "\$EXPLICIT_CONTENT_DIR" = "1" ]; then
+  export VITE_TAILLESS_CONTENT_DIR="\$CONTENT_DIR"
+  first_doc="\$(find "\$CONTENT_DIR" -maxdepth 2 -name '*.json' ! -name 'site-settings.json' | sort | head -n 1 || true)"
+  [ -n "\$first_doc" ] && export VITE_TAILLESS_DOCUMENT="\$first_doc"
+fi
 
-if [ ! -x "\$TAILLESS_ROOT/target/debug/tailless-cli" ]; then
-  cargo build -q -p tailless-cli --manifest-path "\$TAILLESS_ROOT/Cargo.toml" >>"\$LOG_FILE" 2>&1 || fail_dialog "Building tailless-cli failed."
+if [ ! -x "\$TAILLESS_CORE_ROOT/target/debug/tailless-cli" ]; then
+  cargo build -q -p tailless-cli --manifest-path "\$TAILLESS_CORE_ROOT/Cargo.toml" >>"\$LOG_FILE" 2>&1 || fail_dialog "Building tailless-cli failed."
 fi
 
 nohup npm --prefix "\$TAILLESS_ROOT/app" run dev >"\$LOG_FILE" 2>&1 </dev/null &

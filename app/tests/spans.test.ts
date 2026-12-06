@@ -4,7 +4,9 @@ import { describe, expect, it } from 'vitest';
 import type { Graph, Span } from '../src/graph';
 import { docToSpans, sameSpans, spansToDoc } from '../src/spans';
 
-const fixtureDir = path.resolve(import.meta.dirname, '../../fixtures');
+import { fixturesDir } from './cli';
+
+const fixtureDir = fixturesDir;
 const graphs: Graph[] = readdirSync(fixtureDir)
   .filter((name) => name.endsWith('.json'))
   .map((name) => JSON.parse(readFileSync(path.join(fixtureDir, name), 'utf8')));

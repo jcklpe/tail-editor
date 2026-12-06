@@ -564,7 +564,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("tailless-desktop-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures");
+        let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../tailless-core/tailless-schema/fixtures");
         for file in ["design-system-operations-at-uscis.json", "building-enzo-ff87e5fd67f1.json"] {
             std::fs::copy(fixtures.join(file), dir.join(file)).unwrap();
         }

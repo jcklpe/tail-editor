@@ -7,8 +7,9 @@ import net from 'node:net';
 import path from 'node:path';
 import type { Plugin } from 'vite';
 
-const cli = path.resolve(import.meta.dirname, '../target/debug/tailless-cli');
 const repoRoot = path.resolve(import.meta.dirname, '..');
+const coreRoot = process.env.TAILLESS_CORE_DIR ? path.resolve(process.env.TAILLESS_CORE_DIR) : path.resolve(repoRoot, '../tailless-core');
+const cli = path.join(coreRoot, 'target/debug/tailless-cli');
 
 interface EditorConfig {
   contentDir?: string;
@@ -259,7 +260,7 @@ const MIME: Record<string, string> = {
 function run(args: string[], input?: string | Buffer): Promise<string> {
   return new Promise((resolve, reject) => {
     if (!existsSync(cli)) {
-      reject(new Error(`The tailless-cli binary is not built. Run: cargo build -p tailless-cli`));
+      reject(new Error(`The tailless-cli binary is not built. Run: cargo build --manifest-path ${path.join(coreRoot, 'Cargo.toml')} -p tailless-cli`));
       return;
     }
     const child = execFile(cli, args, { maxBuffer: 64 * 1024 * 1024 }, (error, stdout, stderr) => {

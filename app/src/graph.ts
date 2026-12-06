@@ -1,4 +1,4 @@
-// Content graph types as seen by the editor. The format is documented in docs/content-graph.md; the Rust store is authoritative.
+// Content graph types as seen by the editor. The format is documented in tailless-core/tailless-schema/content-graph.md; the Rust store is authoritative.
 
 export type Span =
   | { type?: undefined; text: string; marks?: string[]; href?: string }
@@ -83,7 +83,7 @@ export function plainText(spans: Span[] = []): string {
   return spans.map((span) => ('text' in span ? span.text : 'label' in span ? span.label : '')).join('');
 }
 
-// Mirrors the store's leaf list (crates/tailless-store/src/graph.rs).
+// Mirrors the store's leaf list (tailless-core/crates/tailless-store/src/graph.rs).
 export const LEAF_TYPES = new Set(['paragraph', 'heading', 'pullquote', 'image', 'code', 'embed', 'video', 'separator', 'raw']);
 
 // Applies operations to a copy of the graph, the way the store does, so the editor can show a change before the store has saved it. The store stays authoritative: it validates the batch and its result replaces this one. Untouched nodes are shared, not copied. Throws when an operation does not apply.

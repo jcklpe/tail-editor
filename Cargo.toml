@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/tailless-store", "crates/tailless-cli", "crates/tailless-mcp", "app/src-tauri"]
+members = ["app/src-tauri"]
 
 [workspace.package]
 edition = "2024"
@@ -11,7 +11,4 @@ publish = false
 [workspace.dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
-indexmap = { version = "2", features = ["serde"] }
-thiserror = "2"
-sha2 = "0.10"
-tailless-store = { path = "crates/tailless-store" }
+tailless-store = { path = "../tailless-core/crates/tailless-store" }

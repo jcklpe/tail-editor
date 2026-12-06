@@ -1,6 +1,6 @@
 # Copy to tailless.local.toml (gitignored) to override defaults locally.
-content_dir = "../my-website/content"
-frontend_dir = "../my-website/my-website-frontend"
+content_dir = "../../my-website/content"
+frontend_dir = "../../my-website/my-website-frontend"
 frontend_cmd = "corepack pnpm start:frontend"
 live_url = "http://my-website.localhost"
 server_url = "http://127.0.0.1:3001"

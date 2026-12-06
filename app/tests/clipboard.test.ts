@@ -3,7 +3,7 @@ import { copyFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { cli, root } from './cli';
+import { cli, fixturesDir } from './cli';
 import { crossBlockFragmentOf, fragmentOf, parseFragment, pasteOps, toHtml, toMarkdown } from '../src/clipboard';
 import type { Graph, Op } from '../src/graph';
 import { applyLocal, plainText } from '../src/graph';
@@ -14,7 +14,7 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 function copyOf(fixture: string) {
   const file = path.join(dir, `${fixture}-${Math.random().toString(16).slice(2)}.json`);
-  copyFileSync(path.join(root, 'fixtures', `${fixture}.json`), file);
+  copyFileSync(path.join(fixturesDir, `${fixture}.json`), file);
   return file;
 }
 const read = (file: string): Graph => JSON.parse(cli(['read', file])).graph;

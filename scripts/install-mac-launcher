@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # Install a macOS .app shortcut (Dock / Spotlight friendly) that opens the
-# tailless editor at http://127.0.0.1:1420, starting its Vite dev server first
+# tail-editor app at http://127.0.0.1:1420, starting its Vite dev server first
 # if it is not already running.
 #
 #   scripts/install-mac-launcher
 #   scripts/install-mac-launcher --content-dir /path/to/content
-#   scripts/install-mac-launcher --dest /Applications/Tailless.app
+#   scripts/install-mac-launcher --dest /Applications/tail-editor.app
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 core_root="${TAILLESS_CORE_DIR:-$(cd "$root/../tailless-core" && pwd)}"
-dest="/Applications/Tailless.app"
+dest="/Applications/tail-editor.app"
 default_website_content="$(cd "$root/../.." && pwd)/my-website/content"
 explicit_dir=0
 config_content_dir=""
@@ -57,17 +57,17 @@ cat >"$dest/Contents/Info.plist" <<EOF
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleExecutable</key>
-  <string>Tailless</string>
+  <string>tail-editor</string>
   <key>CFBundleIconFile</key>
   <string>AppIcon</string>
   <key>CFBundleIdentifier</key>
-  <string>work.aslanfrench.tailless.launcher</string>
+  <string>work.aslanfrench.tail-editor.launcher</string>
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundleName</key>
-  <string>Tailless</string>
+  <string>tail-editor</string>
   <key>CFBundleDisplayName</key>
-  <string>Tailless</string>
+  <string>tail-editor</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
@@ -82,7 +82,7 @@ cat >"$dest/Contents/Info.plist" <<EOF
 </plist>
 EOF
 
-cat >"$dest/Contents/MacOS/Tailless" <<EOF
+cat >"$dest/Contents/MacOS/tail-editor" <<EOF
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -124,7 +124,7 @@ fi
 
 fail_dialog() {
   local msg="\$1"
-  osascript -e "display alert \"Tailless could not start\" message \"\$msg\n\nSee \$LOG_FILE for details.\" as critical" >/dev/null 2>&1 || true
+  osascript -e "display alert \"tail-editor could not start\" message \"\$msg\n\nSee \$LOG_FILE for details.\" as critical" >/dev/null 2>&1 || true
   exit 1
 }
 
@@ -165,7 +165,8 @@ done
 fail_dialog "Timed out waiting for Vite dev server on \$URL."
 EOF
 
-chmod +x "$dest/Contents/MacOS/Tailless"
+chmod +x "$dest/Contents/MacOS/tail-editor"
+[ "$dest" = "/Applications/tail-editor.app" ] && rm -rf "/Applications/Tailless.app"
 touch "$dest"
 echo "Installed Dock-ready launcher: $dest"
 [ -n "$content_dir" ] && echo "Default content directory: $content_dir" || echo "Default content directory: sandbox fallback"

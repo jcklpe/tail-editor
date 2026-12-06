@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "tailless",
+  "productName": "tail-editor",
   "version": "0.1.0",
-  "identifier": "app.tailless.editor",
+  "identifier": "app.tailless.tail-editor",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://127.0.0.1:1420",
@@ -10,7 +10,7 @@
     "frontendDist": "../dist"
   },
   "app": {
-    "windows": [{ "label": "main", "title": "tailless", "width": 1400, "height": 900, "minWidth": 900, "minHeight": 600 }],
+    "windows": [{ "label": "main", "title": "tail-editor", "width": 1400, "height": 900, "minWidth": 900, "minHeight": 600 }],
     "security": {
       "csp": "default-src 'self'; img-src 'self' data: http: https: tailless-media:; media-src 'self' http: https: tailless-media:; frame-src https:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src ipc: http://ipc.localhost"
     }

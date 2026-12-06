@@ -3141,7 +3141,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "tailless-editor"
+name = "tail-editor"
 version = "0.1.0"
 dependencies = [
  "notify",

@@ -1,6 +1,6 @@
 [package]
-name = "tailless-editor"
-description = "The tailless desktop block editor."
+name = "tail-editor"
+description = "The tail-editor desktop block editor."
 edition.workspace = true
 version.workspace = true
 license.workspace = true

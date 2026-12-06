@@ -142,8 +142,8 @@
     </div>
 
     <label v-if="doc.kind !== 'settings'">
-      Live site URL
-      <input :value="state.liveUrl" type="url" placeholder="https://www.aslanfrench.work" @change="setLiveUrl(($event.target as HTMLInputElement).value)" />
+      Local preview URL
+      <input :value="state.liveUrl" type="url" placeholder="http://127.0.0.1:3001" @change="setLiveUrl(($event.target as HTMLInputElement).value)" />
     </label>
 
     <label>

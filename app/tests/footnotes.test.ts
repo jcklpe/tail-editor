@@ -78,4 +78,18 @@ describe('dynamic footnote renumbering', () => {
     expect((next.nodes['p-2']!.inline as { label?: string }[])[0]!.label).toBe('2');
     expect((next.nodes['footnotes-1']!.notes as { id: string }[]).map((n) => n.id)).toEqual(['n2', 'n1']);
   });
+
+  it('repairs stale high labels like 7 on the first footnote in reading order', () => {
+    const graph = makeDocWithTwoNotes();
+    graph.doc.children = ['p-second-later', 'footnotes-1'];
+    delete graph.nodes['p-first-earlier'];
+    graph.nodes['footnotes-1']!.children = ['fn-b'];
+    delete graph.nodes['fn-a'];
+    delete graph.nodes['p-fn-a'];
+    graph.nodes['p-second-later']!.inline = [{ text: 'Lead paragraph.' }, { type: 'footnoteRef', note: 'fn-b', label: '7' }];
+    const ops = renumberFootnoteOps(graph);
+    expect(ops.length).toBeGreaterThan(0);
+    const repaired = applyLocal(graph, ops);
+    expect((repaired.nodes['p-second-later']!.inline as { label?: string }[])[1]!.label).toBe('1');
+  });
 });

@@ -200,6 +200,8 @@ export async function openDocument(path: string) {
     externalRevision = '';
     remember('tailless.path', path);
     stopWatching = await api.watch(path, onOutsideChange);
+    const staleOps = renumberFootnoteOps(loaded.graph);
+    if (staleOps.length) void send(staleOps, { kind: 'history' });
   } catch (error) {
     state.error = `Could not open ${path}: ${(error as Error).message}`;
   }
@@ -286,15 +288,26 @@ async function reloadFromDisk(message: string) {
   state.revision = loaded.revision;
   if (state.selected && !loaded.graph.nodes[state.selected]) state.selected = null;
   note(message);
+  const staleOps = renumberFootnoteOps(loaded.graph);
+  if (staleOps.length) void send(staleOps, { kind: 'history' });
 }
 
 // Every batch is shown at once (applied to the graph on screen) and then saved, one batch at a time, in order. The store's result replaces the on-screen graph once nothing else is waiting. On a conflict the batch is retried once against the latest file, so an agent's edit elsewhere in the document does not discard local typing. Resolves to whether the batch was saved.
 type SendMode = { kind: 'edit'; textNode?: string } | { kind: 'history' };
 
-function send(ops: Op[], mode: SendMode = { kind: 'edit' }): Promise<boolean> {
-  if (!ops.length || !state.path || !state.graph) return queue.then(() => false);
+function send(rawOps: Op[], mode: SendMode = { kind: 'edit' }): Promise<boolean> {
+  if (!rawOps.length || !state.path || !state.graph) return queue.then(() => false);
+  let ops = rawOps;
   try {
-    state.graph = applyLocal(toRaw(state.graph), ops);
+    let nextGraph = applyLocal(toRaw(state.graph), ops);
+    if (mode.kind === 'edit') {
+      const renumberOps = renumberFootnoteOps(nextGraph);
+      if (renumberOps.length) {
+        ops = [...ops, ...renumberOps];
+        nextGraph = applyLocal(nextGraph, renumberOps);
+      }
+    }
+    state.graph = nextGraph;
   } catch (error) {
     // An operation that does not apply here would not apply in the store either.
     state.error = (error as Error).message;

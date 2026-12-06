@@ -644,7 +644,7 @@
     <textarea ref="catcher" class="clipboard-catcher" aria-hidden="true" tabindex="-1" />
 
     <footer class="status">
-      <span>{{ state.saving ? 'Saving…' : state.revision ? `Saved · ${state.revision}` : '' }}</span>
+      <span :title="state.revision ? `Revision ${state.revision}` : ''">{{ state.saving ? 'Saving…' : state.revision ? 'Saved' : '' }}</span>
       <button v-if="state.graph" class="status-btn btn-mini btn-with-icon" type="button" @click="state.findOpen = !state.findOpen"><Icon name="search" :size="13" />Find (⌘F)</button>
       <button
         v-if="liveHref || state.frontendDir"

@@ -403,8 +403,19 @@ fn frontend_start(state: State<'_, FrontendState>, dir: Option<String>, command:
     let current = build_frontend_status(&state, Some(check_live.clone()), Some(check_server.clone()));
     if !current.managed_running && !current.reachable {
         let logs = Arc::new(Mutex::new(vec![format!("$ {cmd_str}  (in {resolved_dir})")]));
-        let mut cmd = Command::new("sh");
-        cmd.arg("-lc").arg(&cmd_str).current_dir(&resolved_dir).stdout(Stdio::piped()).stderr(Stdio::piped());
+        #[cfg(not(windows))]
+        let mut cmd = {
+            let mut c = Command::new("sh");
+            c.arg("-lc").arg(&cmd_str);
+            c
+        };
+        #[cfg(windows)]
+        let mut cmd = {
+            let mut c = Command::new("cmd");
+            c.args(["/C", &cmd_str]);
+            c
+        };
+        cmd.current_dir(&resolved_dir).stdout(Stdio::piped()).stderr(Stdio::piped());
         #[cfg(unix)]
         {
             use std::os::unix::process::CommandExt;

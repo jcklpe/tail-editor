@@ -10,8 +10,10 @@ Content lives as one JSON file per document (the [content graph format](docs/con
 The project's direction is in the [brief](docs/brief.md); current work is indexed in [TODO.md](TODO.md).
 
 ## Download & Install
-Pre-built desktop downloads are published on the [GitHub Releases](https://github.com/jcklpe/tail-editor/releases) page:
-- **macOS (Apple Silicon)**: download the latest `.dmg` installer, open it, and drag `tail-editor.app` into **Applications** (or extract the `.app.tar.gz` archive).
+Pre-built desktop downloads for macOS, Windows, and Linux are published on the [GitHub Releases](https://github.com/jcklpe/tail-editor/releases) page:
+- **macOS (Apple Silicon / Intel)**: download the `.dmg` (`aarch64` or `x64`), open it, and drag `tail-editor.app` into **Applications** (or extract the `.app.tar.gz` archive).
+- **Windows**: download the `.exe` or `.msi` installer.
+- **Linux**: download the `.AppImage`, `.deb`, or `.rpm` package.
 
 ## Layout
 - `app/`: the editor UI, Vue + ProseMirror in a Tauri 2 shell (`app/src-tauri`). Runs natively or in a browser for development.

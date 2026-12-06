@@ -10,7 +10,23 @@ permissions:
   contents: write
 
 jobs:
+  create-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ensure release exists for tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if ! gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release create "$TAG" \
+              --repo "${{ github.repository }}" \
+              --title "tail-editor $TAG" \
+              --notes $'## Download & Install\n- **macOS (Apple Silicon / Intel)**: Download the `.dmg` (`aarch64` or `x64`), open it, and drag `tail-editor.app` into **Applications** (or extract `.app.tar.gz`).\n  - First launch note (unsigned build): if Gatekeeper warns on first open, right-click `tail-editor.app` → **Open**, or run `xattr -cr /Applications/tail-editor.app`.\n- **Windows**: Download the `.exe` (NSIS installer) or `.msi` installer.\n- **Linux**: Download the `.AppImage`, `.deb`, or `.rpm` package.'
+          fi
+
   publish-tauri:
+    needs: create-release
     strategy:
       fail-fast: false
       matrix:
@@ -43,8 +59,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '24'
-          cache: npm
-          cache-dependency-path: tail-editor/app/package-lock.json
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
@@ -55,11 +69,11 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf
 
       - name: Install npm dependencies
         working-directory: tail-editor/app
-        run: npm ci
+        run: npm install
 
       - name: Build and upload Tauri release assets
         uses: tauri-apps/tauri-action@v0
@@ -68,8 +82,4 @@ jobs:
         with:
           projectPath: tail-editor/app
           tagName: ${{ github.ref_name }}
-          releaseName: 'tail-editor ${{ github.ref_name }}'
-          releaseBody: 'Download and install **tail-editor**. On macOS, open the `.dmg` and drag `tail-editor.app` to Applications.'
-          releaseDraft: false
-          prerelease: false
           args: ${{ matrix.args }}

@@ -5,7 +5,11 @@
   import { plainText, TEXT_TYPES, type GraphNode } from '../graph';
   import {
     GROUP_ROLE_PRESETS,
+    GROUP_TREATMENT_PRESETS,
+    addAccordionItem,
     addBlockToContainer,
+    addTableColumn,
+    addTableRow,
     canGroupBlocks,
     getGroupVisualLayout,
     groupBlocks,
@@ -17,15 +21,18 @@
     insertNoteAtCursor,
     openFootnoteModal,
     select,
+    setAudioSource,
     setEmbedUrl,
     setFields,
+    setFileSource,
     setGalleryLayout,
+    setGroupTreatment,
     setGroupVisualLayout,
     setImageSource,
-    setMediaTextSource,
     setStyle,
     setVideoSource,
     state,
+    toggleTableSection,
     updateAsset,
     uploadMediaFile,
   } from '../editor';
@@ -36,7 +43,21 @@
 
   const emit = defineEmits<{ close: [] }>();
 
-  const WIDE_TYPES = new Set(['image', 'gallery', 'megaGallery', 'video', 'embed', 'quote', 'pullquote', 'group', 'mediaText', 'separator']);
+  const WIDE_TYPES = new Set([
+    'image',
+    'gallery',
+    'video',
+    'audio',
+    'file',
+    'embed',
+    'table',
+    'details',
+    'accordion',
+    'quote',
+    'pullquote',
+    'group',
+    'separator',
+  ]);
   const IMAGE_WIDTH_PRESETS = [
     { label: '25%', px: '170px' },
     { label: '50%', px: '340px' },
@@ -48,12 +69,13 @@
   const fileInput = ref<HTMLInputElement | null>(null);
   const node = computed(() => (state.selected ? state.graph?.nodes[state.selected] : undefined));
   const parentNode = computed(() => (node.value?.parent ? state.graph?.nodes[node.value.parent] : undefined));
-  const isGalleryChild = computed(() => parentNode.value?.type === 'gallery' || parentNode.value?.type === 'megaGallery');
+  const isGalleryChild = computed(() => parentNode.value?.type === 'gallery');
+  const isHorizontalGroupChild = computed(() => Boolean(parentNode.value && parentNode.value.type === 'group' && getGroupVisualLayout(parentNode.value.id) === 'horizontal'));
   const style = computed(() => (node.value?.style ?? {}) as Record<string, unknown>);
   const align = computed(() => (typeof style.value.align === 'string' ? style.value.align : ''));
   const supportsWide = computed(() => Boolean(node.value && WIDE_TYPES.has(node.value.type) && !isGalleryChild.value));
   const galleryLayout = computed<'grid' | 'masonry'>(() =>
-    node.value?.type === 'megaGallery' || style.value.layout === 'masonry' ? 'masonry' : 'grid',
+    style.value.layout === 'masonry' ? 'masonry' : 'grid',
   );
   const galleryColumns = computed(() => {
     const n = Number(style.value.columns);
@@ -143,7 +165,7 @@
     const files = [...(input.files ?? [])];
     input.value = '';
     if (!files.length || !node.value) return;
-    if (node.value.type === 'gallery' || node.value.type === 'megaGallery') {
+    if (node.value.type === 'gallery') {
       for (const file of files) await uploadMediaFile(file, { kind: 'gallery', id: node.value.id });
     } else {
       await uploadMediaFile(files[0]!, { kind: 'node', id: node.value.id });
@@ -284,7 +306,7 @@
         />
       </div>
 
-      <template v-if="node.type === 'image' || node.type === 'mediaText'">
+      <template v-if="node.type === 'image'">
         <label>
           Image URL
           <input
@@ -294,9 +316,7 @@
             @change="
               asset
                 ? updateAsset(asset.id, { src: ($event.target as HTMLInputElement).value.trim() })
-                : node.type === 'mediaText'
-                  ? setMediaTextSource(node.id, ($event.target as HTMLInputElement).value.trim())
-                  : setImageSource(node.id, ($event.target as HTMLInputElement).value.trim())
+                : setImageSource(node.id, ($event.target as HTMLInputElement).value.trim())
             "
           />
         </label>
@@ -358,6 +378,165 @@
         <input ref="fileInput" type="file" accept="video/*" hidden @change="onFileUpload" />
       </template>
 
+      <template v-if="node.type === 'audio'">
+        <label>
+          Audio URL
+          <input
+            :value="asset?.src ?? ''"
+            type="text"
+            placeholder="https://… or media/…"
+            @change="
+              asset
+                ? updateAsset(asset.id, { src: ($event.target as HTMLInputElement).value.trim() })
+                : setAudioSource(node.id, ($event.target as HTMLInputElement).value.trim())
+            "
+          />
+        </label>
+        <button class="upload-btn btn-with-icon" type="button" @click="fileInput?.click()"><Icon name="upload" />Upload local audio…</button>
+        <input ref="fileInput" type="file" accept="audio/*" hidden @change="onFileUpload" />
+        <label class="checkbox-row">
+          <input type="checkbox" :checked="Boolean(style.loop)" @change="setStyle(node.id, 'loop', ($event.target as HTMLInputElement).checked || '')" />
+          Loop playback
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" :checked="Boolean(style.muted)" @change="setStyle(node.id, 'muted', ($event.target as HTMLInputElement).checked || '')" />
+          Muted initially
+        </label>
+      </template>
+
+      <template v-if="node.type === 'file'">
+        <label>
+          File URL
+          <input
+            :value="asset?.src ?? ''"
+            type="text"
+            placeholder="https://… or media/…"
+            @change="
+              asset
+                ? updateAsset(asset.id, { src: ($event.target as HTMLInputElement).value.trim() })
+                : setFileSource(node.id, ($event.target as HTMLInputElement).value.trim())
+            "
+          />
+        </label>
+        <button class="upload-btn btn-with-icon" type="button" @click="fileInput?.click()"><Icon name="upload" />Upload local file…</button>
+        <input ref="fileInput" type="file" hidden @change="onFileUpload" />
+        <label class="checkbox-row">
+          <input
+            type="checkbox"
+            :checked="node.showDownloadButton !== false"
+            @change="setFields(node.id, { showDownloadButton: ($event.target as HTMLInputElement).checked ? null : false })"
+          />
+          Show download button
+        </label>
+        <label v-if="node.showDownloadButton !== false">
+          Download button label
+          <input
+            :value="String(node.buttonLabel ?? 'Download')"
+            @change="setFields(node.id, { buttonLabel: ($event.target as HTMLInputElement).value.trim() || null })"
+          />
+        </label>
+        <label class="checkbox-row">
+          <input
+            type="checkbox"
+            :checked="Boolean(node.openInNewTab)"
+            @change="setFields(node.id, { openInNewTab: ($event.target as HTMLInputElement).checked || null })"
+          />
+          Open in new tab
+        </label>
+      </template>
+
+      <template v-if="node.type === 'table'">
+        <label class="checkbox-row">
+          <input
+            type="checkbox"
+            :checked="Boolean((node.head as unknown[] | undefined)?.length)"
+            @change="toggleTableSection(node.id, 'head')"
+          />
+          Header row
+        </label>
+        <label class="checkbox-row">
+          <input
+            type="checkbox"
+            :checked="Boolean((node.foot as unknown[] | undefined)?.length)"
+            @change="toggleTableSection(node.id, 'foot')"
+          />
+          Footer row
+        </label>
+        <label class="checkbox-row">
+          <input
+            type="checkbox"
+            :checked="Boolean(style.fixedLayout)"
+            @change="setStyle(node.id, 'fixedLayout', ($event.target as HTMLInputElement).checked || '')"
+          />
+          Fixed width columns
+        </label>
+        <label class="checkbox-row">
+          <input
+            type="checkbox"
+            :checked="Boolean(style.stripes)"
+            @change="setStyle(node.id, 'stripes', ($event.target as HTMLInputElement).checked || '')"
+          />
+          Striped rows
+        </label>
+        <div class="inspector-actions">
+          <button type="button" class="btn-with-icon" @click="addTableRow(node.id, 'body')"><Icon name="plus" />Add row</button>
+          <button type="button" class="btn-with-icon" @click="addTableColumn(node.id)"><Icon name="plus" />Add column</button>
+        </div>
+      </template>
+
+      <template v-if="node.type === 'details'">
+        <label class="checkbox-row">
+          <input
+            type="checkbox"
+            :checked="Boolean(node.open)"
+            @change="setFields(node.id, { open: ($event.target as HTMLInputElement).checked || null })"
+          />
+          Open by default
+        </label>
+        <div class="inspector-actions">
+          <button type="button" class="btn-with-icon" @click="addBlockToContainer(node.id, 'paragraph')"><Icon name="paragraph" />Paragraph</button>
+          <button type="button" class="btn-with-icon" @click="addBlockToContainer(node.id, 'list')"><Icon name="plus" />List</button>
+        </div>
+      </template>
+
+      <template v-if="node.type === 'accordion'">
+        <label class="checkbox-row">
+          <input
+            type="checkbox"
+            :checked="Boolean(node.autoclose)"
+            @change="setFields(node.id, { autoclose: ($event.target as HTMLInputElement).checked || null })"
+          />
+          Auto-close other items
+        </label>
+        <div class="inspector-actions">
+          <button type="button" class="btn-with-icon" @click="addAccordionItem(node.id)"><Icon name="plus" />Add item</button>
+        </div>
+      </template>
+
+      <template v-if="node.type === 'accordionItem'">
+        <label class="checkbox-row">
+          <input
+            type="checkbox"
+            :checked="Boolean(node.open)"
+            @change="setFields(node.id, { open: ($event.target as HTMLInputElement).checked || null })"
+          />
+          Open by default
+        </label>
+        <label>
+          Heading level
+          <input
+            type="number"
+            min="2"
+            max="6"
+            :value="Number(node.level ?? 3)"
+            @change="setFields(node.id, { level: Math.min(6, Math.max(2, Number(($event.target as HTMLInputElement).value) || 3)) })"
+          />
+        </label>
+        <div class="inspector-actions">
+          <button type="button" class="btn-with-icon" @click="addBlockToContainer(node.id, 'paragraph')"><Icon name="paragraph" />Paragraph</button>
+        </div>
+      </template>
+
       <template v-if="node.type === 'embed'">
         <label>
           Embed URL
@@ -369,7 +548,7 @@
         </label>
       </template>
 
-      <template v-if="node.type === 'gallery' || node.type === 'megaGallery'">
+      <template v-if="node.type === 'gallery'">
         <div class="inspector-group">
           <span class="inspector-field-title">Gallery layout</span>
           <div class="segmented" role="group" aria-label="Gallery layout">
@@ -410,26 +589,9 @@
       </label>
 
       <template v-if="node.type === 'group'">
-        <div class="inspector-field">
-          <span class="inspector-field-title">Semantic role</span>
-          <SelectField
-            aria-label="Semantic role"
-            :model-value="String(style.role ?? '')"
-            :options="GROUP_ROLE_PRESETS.map((p) => ({ value: p.value, label: p.label }))"
-            @update:model-value="setStyle(node.id, 'role', $event)"
-          />
-        </div>
-        <label>
-          Class names
-          <input
-            :value="String(style.className ?? '')"
-            placeholder="e.g. solution callout"
-            @change="setStyle(node.id, 'className', ($event.target as HTMLInputElement).value.trim())"
-          />
-        </label>
         <div class="inspector-group">
-          <span class="inspector-field-title">Editor layout preview <small>(editor only, not saved to JSON)</small></span>
-          <div class="segmented" role="group" aria-label="Editor group visual layout">
+          <span class="inspector-field-title">Group layout</span>
+          <div class="segmented" role="group" aria-label="Group layout">
             <button
               type="button"
               class="btn-with-icon"
@@ -448,6 +610,67 @@
             </button>
           </div>
         </div>
+        <div class="inspector-field">
+          <span class="inspector-field-title">Treatment</span>
+          <SelectField
+            aria-label="Group treatment"
+            :model-value="String(style.treatment ?? '')"
+            :options="GROUP_TREATMENT_PRESETS.map((p) => ({ value: p.value, label: p.label }))"
+            @update:model-value="setGroupTreatment(node.id, $event)"
+          />
+        </div>
+        <template v-if="style.treatment === 'media-text'">
+          <div class="inspector-field">
+            <span class="inspector-field-title">Media side</span>
+            <SelectField
+              aria-label="Media side"
+              :model-value="String(style.mediaPosition ?? 'left')"
+              :options="[
+                { value: 'left', label: 'Left (default order)' },
+                { value: 'right', label: 'Right (reversed)' },
+              ]"
+              @update:model-value="setStyle(node.id, 'mediaPosition', $event === 'left' ? '' : $event)"
+            />
+          </div>
+          <div class="inspector-field">
+            <span class="inspector-field-title">Vertical alignment</span>
+            <SelectField
+              aria-label="Vertical alignment"
+              :model-value="String(style.verticalAlignment ?? 'center')"
+              :options="[
+                { value: 'top', label: 'Top' },
+                { value: 'center', label: 'Center' },
+                { value: 'bottom', label: 'Bottom' },
+              ]"
+              @update:model-value="setStyle(node.id, 'verticalAlignment', $event === 'center' ? '' : $event)"
+            />
+          </div>
+        </template>
+        <div class="inspector-field">
+          <span class="inspector-field-title">Semantic role</span>
+          <SelectField
+            aria-label="Semantic role"
+            :model-value="String(style.role ?? '')"
+            :options="GROUP_ROLE_PRESETS.map((p) => ({ value: p.value, label: p.label }))"
+            @update:model-value="setStyle(node.id, 'role', $event)"
+          />
+        </div>
+        <label v-if="isHorizontalGroupChild">
+          Column width
+          <input
+            :value="String(style.width ?? '')"
+            placeholder="e.g. 36% or 280px"
+            @change="setStyle(node.id, 'width', ($event.target as HTMLInputElement).value.trim())"
+          />
+        </label>
+        <label>
+          Class names
+          <input
+            :value="String(style.className ?? '')"
+            placeholder="e.g. solution callout"
+            @change="setStyle(node.id, 'className', ($event.target as HTMLInputElement).value.trim())"
+          />
+        </label>
         <div class="inspector-actions">
           <button type="button" class="btn-with-icon" @click="addBlockToContainer(node.id, 'paragraph')"><Icon name="paragraph" />Paragraph</button>
           <button type="button" class="btn-with-icon" @click="addBlockToContainer(node.id, 'image')"><Icon name="image" />Image</button>

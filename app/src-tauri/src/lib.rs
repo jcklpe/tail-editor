@@ -526,6 +526,8 @@ pub fn run() {
         .setup(|app| {
             app.manage(WatchState::default());
             app.manage(FrontendState::default());
+            #[cfg(target_os = "macos")]
+            set_macos_app_icon();
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -549,13 +551,39 @@ pub fn run() {
         .build(tauri::generate_context!())
         .expect("error while building tailless")
         .run(|app, event| {
-            if let RunEvent::Exit = event
-                && let Ok(mut guard) = app.state::<FrontendState>().0.lock()
-                && let Some(proc) = guard.as_mut()
-            {
-                kill_frontend_process(proc);
+            match event {
+                RunEvent::Ready => {
+                    #[cfg(target_os = "macos")]
+                    set_macos_app_icon();
+                }
+                RunEvent::Exit => {
+                    if let Ok(mut guard) = app.state::<FrontendState>().0.lock()
+                        && let Some(proc) = guard.as_mut()
+                    {
+                        kill_frontend_process(proc);
+                    }
+                }
+                _ => {}
             }
         });
+}
+
+#[cfg(target_os = "macos")]
+fn set_macos_app_icon() {
+    use objc2::{AnyThread, MainThreadMarker};
+    use objc2_app_kit::{NSApplication, NSImage};
+    use objc2_foundation::NSData;
+
+    const ICON_BYTES: &[u8] = include_bytes!("../icons/icon.png");
+    if let Some(mtm) = MainThreadMarker::new() {
+        let data = NSData::with_bytes(ICON_BYTES);
+        if let Some(image) = NSImage::initWithData(NSImage::alloc(), &data) {
+            let app = NSApplication::sharedApplication(mtm);
+            unsafe {
+                app.setApplicationIconImage(Some(&image));
+            }
+        }
+    }
 }
 
 // The commands are plain functions under the Tauri attribute, so they are tested here directly against copies of the fixtures. What the webview does with them is checked in the running app.
@@ -569,7 +597,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("tailless-desktop-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../tailless-core/tailless-schema/fixtures");
+        let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../tailless-core/tailless-spec/fixtures");
         for file in ["design-system-operations-at-uscis.json", "building-enzo-ff87e5fd67f1.json"] {
             std::fs::copy(fixtures.join(file), dir.join(file)).unwrap();
         }

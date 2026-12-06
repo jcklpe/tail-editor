@@ -196,5 +196,32 @@
     <template v-else-if="name === 'play'">
       <polygon points="6.5 4.5 16 10 6.5 15.5" fill="currentColor" stroke="none" />
     </template>
+    <template v-else-if="name === 'audio'">
+      <path d="M8.5 15a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z" />
+      <path d="M16.5 13a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z" />
+      <path d="M8.5 15V6l8-2v9" />
+    </template>
+    <template v-else-if="name === 'file'">
+      <path d="M5 3.5h6.5L15 7v9.5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1Z" />
+      <polyline points="11.5 3.5 11.5 7 15 7" />
+    </template>
+    <template v-else-if="name === 'download'">
+      <path d="M10 4v8.5" />
+      <polyline points="6.5 9.5 10 13 13.5 9.5" />
+      <path d="M4 14v1.5A1.5 1.5 0 0 0 5.5 17h9a1.5 1.5 0 0 0 1.5-1.5V14" />
+    </template>
+    <template v-else-if="name === 'table'">
+      <rect x="3" y="4" width="14" height="12" rx="1.5" />
+      <line x1="3" y1="8.5" x2="17" y2="8.5" />
+      <line x1="10" y1="4" x2="10" y2="16" />
+    </template>
+    <template v-else-if="name === 'details'">
+      <polygon points="6 5 14 10 6 15" />
+    </template>
+    <template v-else-if="name === 'accordion'">
+      <rect x="3" y="3.5" width="14" height="4" rx="1" />
+      <rect x="3" y="9" width="14" height="4" rx="1" />
+      <line x1="3" y1="16" x2="17" y2="16" />
+    </template>
   </svg>
 </template>

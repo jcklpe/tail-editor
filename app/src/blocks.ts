@@ -19,15 +19,26 @@ export type BlockKind =
   | 'gallery'
   | 'group'
   | 'video'
+  | 'audio'
+  | 'file'
+  | 'table'
+  | 'details'
+  | 'accordion'
   | 'embed'
   | 'footnotes';
 
 // Only non-Markdown media/container inserts belong in the + / / menu; headings, lists, quotes, code, and separators are written inline with Markdown.
 export const BLOCK_KINDS: { kind: BlockKind; label: string; hint: string; keywords: string }[] = [
   { kind: 'image', label: 'Image', hint: 'URL or file', keywords: 'picture photo img figure' },
-  { kind: 'gallery', label: 'Gallery', hint: 'Grid or masonry media', keywords: 'photos images videos grid masonry mega gallery collection' },
+  { kind: 'gallery', label: 'Gallery', hint: 'Grid or masonry media', keywords: 'photos images videos grid masonry gallery collection' },
   { kind: 'video', label: 'Video', hint: 'MP4, WebM or URL', keywords: 'video movie clip' },
+  { kind: 'audio', label: 'Audio', hint: 'MP3, WAV or URL', keywords: 'audio sound podcast music mp3' },
+  { kind: 'file', label: 'File', hint: 'Downloadable PDF or file', keywords: 'file pdf download attachment button' },
   { kind: 'embed', label: 'Embed', hint: 'YouTube, Vimeo, Sketchfab', keywords: 'youtube vimeo sketchfab iframe embed' },
+  { kind: 'table', label: 'Table', hint: 'Rows and columns', keywords: 'table grid data spreadsheet cells' },
+  { kind: 'details', label: 'Details', hint: 'Collapsible disclosure', keywords: 'details summary disclosure toggle spoiler' },
+  { kind: 'accordion', label: 'Accordion', hint: 'Expandable sections', keywords: 'accordion faq sections toggle' },
+  { kind: 'group', label: 'Group', hint: 'Stacked or side-by-side container', keywords: 'group columns layout media text container' },
   { kind: 'pullquote', label: 'Pullquote', hint: 'Highlighted quote', keywords: 'pullquote callout quote' },
   { kind: 'footnotes', label: 'Footnotes', hint: 'Numbered endnotes', keywords: 'notes citations footnotes' },
 ];
@@ -163,9 +174,58 @@ export function turnInto(graph: Graph, id: string, kind: BlockKind, spans: Span[
     };
   }
 
-  if (kind === 'image' || kind === 'video' || kind === 'embed') {
+  if (kind === 'image' || kind === 'video' || kind === 'audio' || kind === 'embed') {
     const fresh: GraphNode = { id: newNodeId(graph, kind, '', taken), type: kind };
     return { ops: [...prefixOps, { op: 'insert', node: fresh, parent, index: insertAt }, ...tailDelete], select: fresh.id };
+  }
+
+  if (kind === 'file') {
+    const fresh: GraphNode = { id: newNodeId(graph, 'file', '', taken), type: 'file', buttonLabel: 'Download' };
+    return { ops: [...prefixOps, { op: 'insert', node: fresh, parent, index: insertAt }, ...tailDelete], select: fresh.id };
+  }
+
+  if (kind === 'table') {
+    const fresh: GraphNode = {
+      id: newNodeId(graph, 'table', '', taken),
+      type: 'table',
+      head: [{ cells: [{ inline: [{ text: 'Column 1' }], tag: 'th' }, { inline: [{ text: 'Column 2' }], tag: 'th' }] }],
+      body: [
+        { cells: [{ inline: [] }, { inline: [] }] },
+        { cells: [{ inline: [] }, { inline: [] }] },
+      ],
+    };
+    return { ops: [...prefixOps, { op: 'insert', node: fresh, parent, index: insertAt }, ...tailDelete], select: fresh.id };
+  }
+
+  if (kind === 'details') {
+    const detailsId = newNodeId(graph, 'details', plainText(spans), taken);
+    const pId = newNodeId(graph, 'paragraph', '', taken);
+    const summary: Span[] = empty ? [{ text: 'Details' }] : spans;
+    const fresh: GraphNode = { id: detailsId, type: 'details', inline: summary, children: [] };
+    return {
+      ops: [
+        { op: 'insert', node: fresh, parent, index: insertAt },
+        { op: 'insert', node: { id: pId, type: 'paragraph', inline: [] }, parent: detailsId, index: 0 },
+        ...tailDelete,
+      ],
+      focus: pId,
+    };
+  }
+
+  if (kind === 'accordion') {
+    const accId = newNodeId(graph, 'accordion', '', taken);
+    const itemId = newNodeId(graph, 'accordionItem', '', taken);
+    const pId = newNodeId(graph, 'paragraph', '', taken);
+    return {
+      ops: [
+        ...prefixOps,
+        { op: 'insert', node: { id: accId, type: 'accordion', children: [] }, parent, index: insertAt },
+        { op: 'insert', node: { id: itemId, type: 'accordionItem', inline: [{ text: 'Accordion item' }], children: [] }, parent: accId, index: 0 },
+        { op: 'insert', node: { id: pId, type: 'paragraph', inline: [] }, parent: itemId, index: 0 },
+        ...tailDelete,
+      ],
+      focus: pId,
+    };
   }
 
   if (kind === 'gallery') {

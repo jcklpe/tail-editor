@@ -4,7 +4,7 @@ import path from 'node:path';
 
 export const root = path.resolve(import.meta.dirname, '../..');
 export const coreRoot = process.env.TAILLESS_CORE_DIR ? path.resolve(process.env.TAILLESS_CORE_DIR) : path.resolve(root, '../tailless-core');
-export const fixturesDir = path.join(coreRoot, 'tailless-schema/fixtures');
+export const fixturesDir = path.join(coreRoot, 'tailless-spec/fixtures');
 const binary = path.join(coreRoot, 'target/debug/tailless-cli');
 
 export function setup() {

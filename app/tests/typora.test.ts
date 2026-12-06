@@ -78,9 +78,22 @@ describe('Typora Markdown matching helpers', () => {
     expect(parseDelimiterPair('[', '](https://example.org')).toBeNull();
   });
 
-  it('keeps the + / / picker limited to media, pullquote, and footnotes inserts', () => {
+  it('keeps the + / / picker limited to structured media, container, pullquote, and footnotes inserts', () => {
     const kinds = BLOCK_KINDS.map((k) => k.kind);
-    expect(kinds).toEqual(['image', 'gallery', 'video', 'embed', 'pullquote', 'footnotes']);
+    expect(kinds).toEqual([
+      'image',
+      'gallery',
+      'video',
+      'audio',
+      'file',
+      'embed',
+      'table',
+      'details',
+      'accordion',
+      'group',
+      'pullquote',
+      'footnotes',
+    ]);
   });
 });
 

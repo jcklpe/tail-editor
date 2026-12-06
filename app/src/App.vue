@@ -152,9 +152,9 @@
       const node = graph.nodes[selectedId];
       const parent = node?.parent ? graph.nodes[node.parent] : undefined;
       if (parent) {
-        const parentLabel = parent.type === 'gallery' || parent.type === 'megaGallery' ? 'gallery' : parent.type;
+        const parentLabel = parent.type === 'gallery' ? 'gallery' : parent.type;
         return {
-          label: parent.type === 'gallery' || parent.type === 'megaGallery' ? 'Gallery item selected' : `Nested ${node?.type} selected`,
+          label: parent.type === 'gallery' ? 'Gallery item selected' : `Nested ${node?.type} selected`,
           commands: [
             { label: `⌘A Select entire ${parentLabel}`, title: `Select parent ${parentLabel}`, action: () => select(parent.id) },
             { label: 'Duplicate', title: 'Duplicate selected item', action: () => duplicateBlocks([selectedId]) },
@@ -163,7 +163,7 @@
         };
       }
       return {
-        label: node?.type === 'gallery' || node?.type === 'megaGallery' ? 'Entire gallery selected' : 'Entire block selected',
+        label: node?.type === 'gallery' ? 'Entire gallery selected' : 'Entire block selected',
         commands: [
           { label: 'Duplicate', title: 'Duplicate selected block', action: () => duplicateBlocks([selectedId]) },
           { label: '⌘C Copy', title: 'Copy selected block', action: () => void copyCurrentToClipboard() },

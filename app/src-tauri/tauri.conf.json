@@ -15,5 +15,5 @@
       "csp": "default-src 'self'; img-src 'self' data: http: https: tailless-media:; media-src 'self' http: https: tailless-media:; frame-src https:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src ipc: http://ipc.localhost"
     }
   },
-  "bundle": { "active": false, "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.png"] }
+  "bundle": { "active": true, "targets": ["app", "dmg"], "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.png"] }
 }

@@ -21,7 +21,23 @@ const read = (file: string): Graph => JSON.parse(cli(['read', file])).graph;
 const apply = (file: string, ops: Op[]) => cli(['apply', file, '-'], JSON.stringify(ops));
 
 describe('turnInto all block kinds', { timeout: 120_000 }, () => {
-  const kinds: BlockKind[] = ['heading1', 'heading4', 'heading6', 'pullquote', 'code', 'gallery', 'group', 'video', 'embed', 'footnotes'];
+  const kinds: BlockKind[] = [
+    'heading1',
+    'heading4',
+    'heading6',
+    'pullquote',
+    'code',
+    'gallery',
+    'group',
+    'video',
+    'audio',
+    'file',
+    'table',
+    'details',
+    'accordion',
+    'embed',
+    'footnotes',
+  ];
 
   for (const kind of kinds) {
     it(`converts/inserts ${kind} and validates in the real store`, () => {

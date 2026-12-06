@@ -1,28 +1,32 @@
-# tailless
+<p align="center">
+  <img src="assets/tail-editor-logo.png" alt="the tail editor" width="720" />
+</p>
+
+# tail-editor
 A local-first block editor and content store for a headless, *tailless* CMS: the website that renders the content is decoupled from the store, and so is the authoring app. The store is structured data all the way down, every block an addressable node, so people and agents can both edit and recompose it.
 
 Content lives as one JSON file per document (the [content graph format](docs/content-graph.md)). Every change, from the editor or from an agent, goes through the same operations in `tailless-store`: validated as a batch, checked against the revision it was based on, and written atomically.
 
 The project's direction is in the [brief](docs/brief.md); current work is indexed in [TODO.md](TODO.md).
 
+## Download & Install
+Pre-built desktop downloads are published on the [GitHub Releases](https://github.com/jcklpe/tail-editor/releases) page:
+- **macOS (Apple Silicon)**: download the latest `.dmg` installer, open it, and drag `tail-editor.app` into **Applications** (or extract the `.app.tar.gz` archive).
+
 ## Layout
-- `crates/tailless-store`: the format, validation, operations, and the only code that writes content files.
-- `crates/tailless-cli`: the `tailless-cli` command, for agents and scripts.
-- `app/`: the editor, Vue + ProseMirror in a Tauri 2 shell (`app/src-tauri`). It also runs in a browser for development.
-- `fixtures/`: 25 real documents converted from WordPress, used by the tests and as sample content.
-- `prototypes/wp-to-graph/`: the converter that produced the fixtures.
-- `project-workflows/`: the shared workflow skills, pinned as a submodule.
+- `app/`: the editor UI, Vue + ProseMirror in a Tauri 2 shell (`app/src-tauri`). Runs natively or in a browser for development.
+- `scripts/try`: launch `tail-editor` against a sandbox copy of sample fixtures from sibling [`tailless-core`](https://github.com/jcklpe/tailless-core).
+- `scripts/install-mac-launcher`: install a macOS `.app` launcher.
+- `project-workflows/`: shared workflow skills, pinned as a submodule.
 
 ## Setup
-Requires Rust (stable, edition 2024), Node 24.13 or newer with npm, and on macOS the Xcode command line tools. `clippy` is needed for the full validation (`rustup component add clippy`).
+Requires Rust (stable, edition 2024), Node 24.13 or newer with npm, and a sibling checkout of [`tailless-core`](https://github.com/jcklpe/tailless-core) (`../tailless-core`). On macOS, Xcode command line tools are required; `clippy` is needed for Rust linting (`rustup component add clippy`).
 
 ```sh
-git clone --recurse-submodules <repository-url> tailless
-cd tailless
-# already cloned without submodules:
-git submodule update --init
+git clone --recurse-submodules https://github.com/jcklpe/tailless-core.git
+git clone --recurse-submodules https://github.com/jcklpe/tail-editor.git
+cd tail-editor
 npm --prefix app install
-cargo build -p tailless-cli
 ```
 
 ## Run the editor
@@ -64,7 +68,7 @@ echo '[{"op":"setInline","node":"some-node","inline":[{"text":"New text"}]}]' \
 
 For MCP clients, build and run the stdio server `cargo run -q -p tailless-mcp` (`target/debug/tailless-mcp` after `cargo build -p tailless-mcp`).
 
-The binary is `target/debug/tailless-cli` after the build above, or `cargo run -q -p tailless-cli -- <args>`. Operations and their rules are in [docs/content-graph.md](docs/content-graph.md). An open editor picks up the change from disk.
+The binary is `../tailless-core/target/debug/tailless-cli` after building `tailless-core`, or `cargo run -q -p tailless-cli -- <args>`. Operations and their rules are in [`tailless-spec/content-graph.md`](https://github.com/jcklpe/tailless-spec/blob/main/content-graph.md). An open editor picks up the change from disk.
 
 ## Validate
 ```sh

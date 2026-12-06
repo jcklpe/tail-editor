@@ -1,12 +1,15 @@
 <script setup lang="ts">
   // One block in the canvas: the wrapper owns selection, dragging and alignment; the inside depends on the node type.
   import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-  import { plainText, siblingsOf, type GraphNode, type Span } from '../graph';
+  import { plainText, siblingsOf, type GraphNode, type Span, type TableRow } from '../graph';
   import {
+    addAccordionItem,
     addChildParagraph,
     addGalleryImage,
     addGalleryVideo,
     addRichFootnote,
+    addTableColumn,
+    addTableRow,
     convertBlock,
     embedPreviewUrl,
     focusNeighbour,
@@ -17,18 +20,23 @@
     moveNextTo,
     openFootnoteModal,
     openInsertPickerAfter,
+    removeAccordionItem,
     removeFootnote,
     removeGalleryItem,
+    removeTableColumn,
+    removeTableRow,
     select,
+    setAudioSource,
     setEmbedUrl,
     setFields,
+    setFileSource,
     setGroupVisualLayout,
     setImageSource,
-    setMediaTextSource,
     setStyle,
     setVideoSource,
     state,
     updateFootnote,
+    updateTableCell,
     uploadMediaFile,
     type FootnoteItem,
   } from '../editor';
@@ -39,11 +47,25 @@
   defineOptions({ name: 'BlockItem' });
   const props = defineProps<{ id: string }>();
 
-  const WIDE_TYPES = new Set(['image', 'gallery', 'megaGallery', 'video', 'embed', 'quote', 'pullquote', 'group', 'mediaText', 'separator']);
+  const WIDE_TYPES = new Set([
+    'image',
+    'gallery',
+    'video',
+    'audio',
+    'file',
+    'embed',
+    'table',
+    'details',
+    'accordion',
+    'quote',
+    'pullquote',
+    'group',
+    'separator',
+  ]);
 
   const node = computed<GraphNode | undefined>(() => state.graph?.nodes[props.id]);
   const parentNode = computed(() => (node.value?.parent ? state.graph?.nodes[node.value.parent] : undefined));
-  const isGalleryChild = computed(() => parentNode.value?.type === 'gallery' || parentNode.value?.type === 'megaGallery');
+  const isGalleryChild = computed(() => parentNode.value?.type === 'gallery');
   const children = computed(() => node.value?.children ?? []);
   const style = computed(() => (node.value?.style ?? {}) as Record<string, unknown>);
   const align = computed(() => (typeof style.value.align === 'string' ? style.value.align : ''));
@@ -51,7 +73,13 @@
     const id = node.value?.asset;
     return typeof id === 'string' ? state.graph?.assets[id] : undefined;
   });
-  const rootTag = computed(() => (node.value?.type === 'listItem' ? 'li' : node.value?.type === 'image' || node.value?.type === 'video' ? 'figure' : 'div'));
+  const rootTag = computed(() =>
+    node.value?.type === 'listItem'
+      ? 'li'
+      : node.value?.type === 'image' || node.value?.type === 'video' || node.value?.type === 'audio' || node.value?.type === 'table'
+        ? 'figure'
+        : 'div',
+  );
   const hasCaption = computed(() => Boolean((node.value?.caption as Span[] | undefined)?.length));
   const hasCitation = computed(() => Boolean((node.value?.citation as Span[] | undefined)?.length));
   const resizePreviewPx = ref<number | null>(null);
@@ -65,7 +93,7 @@
   });
   const isFloat = computed(() => node.value?.type === 'image' && ['left', 'right'].includes(align.value));
   const isWidthAlign = computed(() => Boolean(node.value && WIDE_TYPES.has(node.value.type) && ['wide', 'full'].includes(align.value)));
-  const galleryLayout = computed(() => (node.value?.type === 'megaGallery' || style.value.layout === 'masonry' ? 'masonry' : 'grid'));
+  const galleryLayout = computed(() => (style.value.layout === 'masonry' ? 'masonry' : 'grid'));
   const galleryCols = computed(() => {
     const raw = Number(style.value.columns);
     return Number.isFinite(raw) && raw >= 1 ? Math.min(6, Math.round(raw)) : 3;
@@ -80,12 +108,36 @@
   });
   const galleryCropped = computed(() => galleryLayout.value === 'grid' && style.value.isCropped !== false && style.value.imageCrop !== false);
   const groupRole = computed(() => {
+    const treatment = typeof style.value.treatment === 'string' ? style.value.treatment.trim() : '';
     const explicit = typeof style.value.role === 'string' ? style.value.role.trim() : '';
+    if (treatment && explicit) return `${treatment} · ${explicit}`;
+    if (treatment) return treatment;
     if (explicit) return explicit;
     const classes = String(style.value.className ?? '').split(/\s+/).filter(Boolean);
     return classes[0] ?? '';
   });
   const groupVisualLayout = computed(() => (node.value?.type === 'group' ? getGroupVisualLayout(props.id) : 'vertical'));
+  const groupGridStyle = computed(() => {
+    if (node.value?.type !== 'group' || groupVisualLayout.value !== 'horizontal' || !state.graph) return undefined;
+    const widths = children.value.map((childId) => {
+      const w = state.graph?.nodes[childId]?.style?.width;
+      return typeof w === 'string' && w.trim() ? w.trim() : null;
+    });
+    if (!widths.some(Boolean)) return undefined;
+    return {
+      gridTemplateColumns: widths.map((w) => w ?? 'minmax(0, 1fr)').join(' '),
+    };
+  });
+  const tableHead = computed(() => (node.value?.head as TableRow[] | undefined) ?? []);
+  const tableBody = computed(() => (node.value?.body as TableRow[] | undefined) ?? []);
+  const tableFoot = computed(() => (node.value?.foot as TableRow[] | undefined) ?? []);
+  const tableColCount = computed(() =>
+    Math.max(tableHead.value[0]?.cells?.length ?? 0, tableBody.value[0]?.cells?.length ?? 0, tableFoot.value[0]?.cells?.length ?? 0, 1),
+  );
+  const fileName = computed(() => {
+    if (!asset.value?.src) return '';
+    return decodeURIComponent(asset.value.src.split('/').pop() || asset.value.src);
+  });
   const siblingMeta = computed(() => {
     const graph = state.graph;
     if (!graph || !node.value) return { index: 0, count: 1 };
@@ -114,7 +166,8 @@
 
   const imageUpload = ref<HTMLInputElement | null>(null);
   const videoUpload = ref<HTMLInputElement | null>(null);
-  const mediaTextUpload = ref<HTMLInputElement | null>(null);
+  const audioUpload = ref<HTMLInputElement | null>(null);
+  const fileBlockUpload = ref<HTMLInputElement | null>(null);
   const galleryUpload = ref<HTMLInputElement | null>(null);
   const codeEl = ref<HTMLTextAreaElement | null>(null);
   let codeTimer: number | undefined;
@@ -197,11 +250,15 @@
   }
 
   function onFileDrop(event: DragEvent) {
-    const file = [...(event.dataTransfer?.files ?? [])].find((f) => f.type.startsWith('image/') || f.type.startsWith('video/'));
+    const dropped = [...(event.dataTransfer?.files ?? [])];
+    const media = dropped.find((f) => f.type.startsWith('image/') || f.type.startsWith('video/') || f.type.startsWith('audio/'));
     state.dropTarget = null;
-    if (file && node.value) {
-      if (node.value.type === 'gallery' || node.value.type === 'megaGallery') void uploadMediaFile(file, { kind: 'gallery', id: props.id });
-      else if (node.value.type === 'image' || node.value.type === 'video' || node.value.type === 'mediaText') void uploadMediaFile(file, { kind: 'node', id: props.id });
+    if (!node.value) return;
+    if (node.value.type === 'gallery' && media) void uploadMediaFile(media, { kind: 'gallery', id: props.id });
+    else if ((node.value.type === 'image' || node.value.type === 'video' || node.value.type === 'audio') && media) {
+      void uploadMediaFile(media, { kind: 'node', id: props.id });
+    } else if (node.value.type === 'file' && dropped[0]) {
+      void uploadMediaFile(dropped[0], { kind: 'node', id: props.id });
     }
   }
 
@@ -443,7 +500,171 @@
       </figcaption>
     </template>
 
-    <template v-else-if="node.type === 'gallery' || node.type === 'megaGallery'">
+    <template v-else-if="node.type === 'audio'">
+      <div class="audio-block-editor">
+        <audio v-if="asset" :src="mediaSrc(asset.src)" controls preload="metadata" />
+        <form
+          v-else
+          class="media-source"
+          @submit.prevent="setAudioSource(id, (($event.target as HTMLFormElement).elements.namedItem('src') as HTMLInputElement).value.trim())"
+          @click.stop
+        >
+          <input name="src" type="url" placeholder="Paste an audio URL (.mp3, .wav, .ogg) and press Enter" :autofocus="state.selected === id" />
+          <button type="button" class="btn-with-icon" @click="audioUpload?.click()"><Icon name="upload" />Upload…</button>
+          <input ref="audioUpload" type="file" accept="audio/*" hidden @change="onPickFile($event, { kind: 'node', id })" />
+        </form>
+      </div>
+      <figcaption v-if="asset && (hasCaption || state.selected === id)">
+        <SpanField :node-id="id" field="caption" placeholder="Add an audio caption" />
+      </figcaption>
+    </template>
+
+    <template v-else-if="node.type === 'file'">
+      <div v-if="asset" class="file-block-card">
+        <div class="file-block-meta">
+          <span class="file-block-kicker"><Icon name="file" :size="13" /> File download</span>
+          <div class="file-block-title">
+            <SpanField :node-id="id" field="inline" :placeholder="fileName || 'File display title'" />
+          </div>
+          <span v-if="fileName" class="file-block-filename">{{ fileName }}</span>
+        </div>
+        <span v-if="node.showDownloadButton !== false" class="file-block-btn-preview">
+          <Icon name="download" :size="13" />
+          {{ node.buttonLabel || 'Download' }}
+        </span>
+      </div>
+      <form
+        v-else
+        class="media-source"
+        @submit.prevent="setFileSource(id, (($event.target as HTMLFormElement).elements.namedItem('src') as HTMLInputElement).value.trim())"
+        @click.stop
+      >
+        <input name="src" type="url" placeholder="Paste a file URL (.pdf, .zip, …) or upload" :autofocus="state.selected === id" />
+        <button type="button" class="btn-with-icon" @click="fileBlockUpload?.click()"><Icon name="upload" />Upload…</button>
+        <input ref="fileBlockUpload" type="file" hidden @change="onPickFile($event, { kind: 'node', id })" />
+      </form>
+    </template>
+
+    <template v-else-if="node.type === 'table'">
+      <div class="table-block-scroll" @click.stop>
+        <table class="table-editor" :class="{ 'is-fixed': Boolean(style.fixedLayout), 'is-stripes': Boolean(style.stripes) }">
+          <thead v-if="tableHead.length">
+            <tr v-for="(row, rIdx) in tableHead" :key="`h-${rIdx}`">
+              <th v-for="(cell, cIdx) in row.cells" :key="`hc-${cIdx}`" :style="cell.align ? { textAlign: cell.align } : undefined">
+                <SpanField
+                  :node-id="id"
+                  field="head"
+                  :value="cell.inline"
+                  placeholder="Header"
+                  @save="updateTableCell(id, 'head', rIdx, cIdx, $event)"
+                />
+              </th>
+              <td v-if="state.selected === id" class="table-row-action">
+                <button type="button" class="btn-mini btn-ghost danger" title="Remove header row" @click="removeTableRow(id, 'head', rIdx)"><Icon name="trash" :size="12" /></button>
+              </td>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(row, rIdx) in tableBody" :key="`b-${rIdx}`">
+              <td v-for="(cell, cIdx) in row.cells" :key="`bc-${cIdx}`" :style="cell.align ? { textAlign: cell.align } : undefined">
+                <SpanField
+                  :node-id="id"
+                  field="body"
+                  :value="cell.inline"
+                  placeholder="Cell"
+                  @save="updateTableCell(id, 'body', rIdx, cIdx, $event)"
+                />
+              </td>
+              <td v-if="state.selected === id" class="table-row-action">
+                <button
+                  v-if="tableBody.length > 1"
+                  type="button"
+                  class="btn-mini btn-ghost danger"
+                  title="Delete row"
+                  @click="removeTableRow(id, 'body', rIdx)"
+                ><Icon name="trash" :size="12" /></button>
+              </td>
+            </tr>
+          </tbody>
+          <tfoot v-if="tableFoot.length">
+            <tr v-for="(row, rIdx) in tableFoot" :key="`f-${rIdx}`">
+              <td v-for="(cell, cIdx) in row.cells" :key="`fc-${cIdx}`" :style="cell.align ? { textAlign: cell.align } : undefined">
+                <SpanField
+                  :node-id="id"
+                  field="foot"
+                  :value="cell.inline"
+                  placeholder="Footer"
+                  @save="updateTableCell(id, 'foot', rIdx, cIdx, $event)"
+                />
+              </td>
+              <td v-if="state.selected === id" class="table-row-action">
+                <button type="button" class="btn-mini btn-ghost danger" title="Remove footer row" @click="removeTableRow(id, 'foot', rIdx)"><Icon name="trash" :size="12" /></button>
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <div v-if="state.selected === id" class="container-actions" @click.stop>
+        <button type="button" class="btn-with-icon" @click="addTableRow(id, 'body')"><Icon name="plus" />Add row</button>
+        <button type="button" class="btn-with-icon" @click="addTableColumn(id)"><Icon name="plus" />Add column</button>
+        <button v-if="tableColCount > 1" type="button" class="btn-with-icon" @click="removeTableColumn(id, tableColCount - 1)"><Icon name="trash" />Drop last col</button>
+      </div>
+      <figcaption v-if="hasCaption || state.selected === id">
+        <SpanField :node-id="id" field="caption" placeholder="Add table caption" />
+      </figcaption>
+    </template>
+
+    <template v-else-if="node.type === 'details'">
+      <div class="details-block-editor">
+        <div class="details-summary-row">
+          <Icon name="details" :size="13" />
+          <SpanField :node-id="id" field="inline" placeholder="Details summary…" />
+          <span v-if="node.open" class="entry-badge">Open</span>
+        </div>
+        <div class="details-body">
+          <BlockItem v-for="child in children" :id="child" :key="child" />
+        </div>
+        <button v-if="!children.length || state.selected === id" class="inline-add btn-with-icon" type="button" @click.stop="addChildParagraph(id)"><Icon name="paragraph" />Paragraph</button>
+      </div>
+    </template>
+
+    <template v-else-if="node.type === 'accordion'">
+      <div class="accordion-block-editor">
+        <div v-if="state.selected === id || state.hoveredBlock === id" class="container-header">
+          <button type="button" class="entry-label btn-mini btn-ghost" @click.stop="select(id)">
+            <Icon name="accordion" :size="12" />Accordion{{ node.autoclose ? ' · auto-close' : '' }}
+          </button>
+          <button type="button" class="btn-mini btn-ghost" @click.stop="addAccordionItem(id)">
+            <Icon name="plus" :size="12" />Add item
+          </button>
+        </div>
+        <div class="accordion-items">
+          <BlockItem v-for="child in children" :id="child" :key="child" />
+        </div>
+        <button v-if="!children.length || state.selected === id" class="inline-add btn-with-icon" type="button" @click.stop="addAccordionItem(id)"><Icon name="plus" />Add item</button>
+      </div>
+    </template>
+
+    <template v-else-if="node.type === 'accordionItem'">
+      <div class="accordion-item-editor">
+        <div class="accordion-item-head">
+          <span class="accordion-item-chevron">+</span>
+          <SpanField :node-id="id" field="inline" placeholder="Accordion item title…" />
+          <span v-if="node.open" class="entry-badge">Open</span>
+          <div v-if="state.selected === id || state.selected === node.parent" class="accordion-item-actions" @click.stop>
+            <button v-if="siblingMeta.index > 0" type="button" class="btn-mini btn-ghost" title="Move item up" @click="moveBy(id, -1)"><Icon name="arrow-up" :size="12" /></button>
+            <button v-if="siblingMeta.index < siblingMeta.count - 1" type="button" class="btn-mini btn-ghost" title="Move item down" @click="moveBy(id, 1)"><Icon name="arrow-down" :size="12" /></button>
+            <button v-if="node.parent" type="button" class="btn-mini btn-ghost danger" title="Remove item" @click="removeAccordionItem(node.parent, id)"><Icon name="trash" :size="12" /></button>
+          </div>
+        </div>
+        <div class="accordion-item-body">
+          <BlockItem v-for="child in children" :id="child" :key="child" />
+        </div>
+        <button v-if="!children.length || state.selected === id" class="inline-add btn-with-icon" type="button" @click.stop="addChildParagraph(id)"><Icon name="paragraph" />Paragraph</button>
+      </div>
+    </template>
+
+    <template v-else-if="node.type === 'gallery'">
       <div
         v-if="galleryLayout === 'masonry'"
         class="gallery gallery--masonry"
@@ -486,28 +707,6 @@
       </div>
     </template>
 
-    <template v-else-if="node.type === 'mediaText'">
-      <div>
-        <div class="media-text-media">
-          <img v-if="asset" class="media-text-image" :src="mediaSrc(asset.src)" :alt="asset.alt ?? ''" draggable="false" />
-          <form
-            v-else
-            class="media-source"
-            @submit.prevent="setMediaTextSource(id, (($event.target as HTMLFormElement).elements.namedItem('src') as HTMLInputElement).value.trim())"
-            @click.stop
-          >
-            <input name="src" type="url" placeholder="Image URL" />
-            <button type="button" class="btn-with-icon" @click="mediaTextUpload?.click()"><Icon name="upload" />Upload…</button>
-            <input ref="mediaTextUpload" type="file" accept="image/*" hidden @change="onPickFile($event, { kind: 'node', id })" />
-          </form>
-        </div>
-        <div class="media-text-body">
-          <BlockItem v-for="child in children" :id="child" :key="child" />
-          <button v-if="!children.length || state.selected === id" class="inline-add btn-with-icon" type="button" @click.stop="addChildParagraph(id)"><Icon name="paragraph" />Paragraph</button>
-        </div>
-      </div>
-    </template>
-
     <blockquote v-else-if="node.type === 'quote'" class="quote">
       <BlockItem v-for="child in children" :id="child" :key="child" />
       <button v-if="!children.length || state.selected === id" class="inline-add btn-with-icon" type="button" @click.stop="addChildParagraph(id)"><Icon name="paragraph" />Paragraph</button>
@@ -535,10 +734,10 @@
           @click.stop="setGroupVisualLayout(id, groupVisualLayout === 'horizontal' ? 'vertical' : 'horizontal')"
         >
           <Icon :name="groupVisualLayout === 'horizontal' ? 'layout-rows' : 'layout-cols'" :size="12" />
-          {{ groupVisualLayout === 'horizontal' ? 'Preview: Side-by-side' : 'Preview: Stacked' }}
+          {{ groupVisualLayout === 'horizontal' ? 'Layout: Side-by-side' : 'Layout: Stacked' }}
         </button>
       </div>
-      <div class="group-body" :class="{ 'is-horizontal': groupVisualLayout === 'horizontal' }">
+      <div class="group-body" :class="{ 'is-horizontal': groupVisualLayout === 'horizontal', 'is-media-right': groupVisualLayout === 'horizontal' && style.mediaPosition === 'right' }" :style="groupGridStyle">
         <BlockItem v-for="child in children" :id="child" :key="child" />
       </div>
       <button v-if="!children.length || state.selected === id" class="inline-add btn-with-icon" type="button" @click.stop="addChildParagraph(id)"><Icon name="paragraph" />Paragraph</button>

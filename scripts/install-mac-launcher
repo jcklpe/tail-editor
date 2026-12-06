@@ -136,7 +136,7 @@ if [ -z "\$CONTENT_DIR" ] || [ ! -d "\$CONTENT_DIR" ]; then
   sandbox="\${sandbox%/}/tailless-try"
   if [ ! -d "\$sandbox" ]; then
     mkdir -p "\$sandbox"
-    cp "\$TAILLESS_CORE_ROOT"/tailless-schema/fixtures/*.json "\$sandbox"/
+    cp "\$TAILLESS_CORE_ROOT"/tailless-spec/fixtures/*.json "\$sandbox"/
   fi
   CONTENT_DIR="\$sandbox"
   EXPLICIT_CONTENT_DIR=1

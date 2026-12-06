@@ -3,7 +3,7 @@ import type { EditorView } from 'prosemirror-view';
 import { TextSelection } from 'prosemirror-state';
 import { nextTick, reactive, toRaw } from 'vue';
 import { backend, ConflictError, resolveMediaSrc, type DocumentSummary, type EditorConfig, type FrontendStatus } from './backend';
-import { applyLocal, newNodeId, plainText, siblingsOf, TEXT_TYPES, type Graph, type GraphNode, type Op, type Span } from './graph';
+import { applyLocal, newNodeId, plainText, siblingsOf, TEXT_TYPES, type Graph, type GraphNode, type Op, type Span, type TableCell, type TableRow } from './graph';
 import { typoraKey } from './typora';
 import { turnInto, type BlockKind } from './blocks';
 import {
@@ -106,16 +106,56 @@ export const GROUP_ROLE_PRESETS = [
   { value: 'toc-ignore', label: 'Ignore in TOC' },
 ] as const;
 
+export const GROUP_TREATMENT_PRESETS = [
+  { value: '', label: 'Standard' },
+  { value: 'media-text', label: 'Media & Text' },
+] as const;
+
 export function getGroupVisualLayout(nodeId: string): 'vertical' | 'horizontal' {
+  const node = state.graph?.nodes[nodeId];
+  const style = (node?.style ?? {}) as Record<string, unknown>;
+  if (style.layout === 'horizontal' || style.treatment === 'media-text') return 'horizontal';
+  const cls = typeof style.className === 'string' ? style.className.split(/\s+/) : [];
+  if (cls.includes('is-layout-flex') || cls.includes('is-style-timeline')) return 'horizontal';
   const key = `${state.path}::${nodeId}`;
   return state.groupVisuals[key] === 'horizontal' ? 'horizontal' : 'vertical';
 }
 
 export function setGroupVisualLayout(nodeId: string, layout: 'vertical' | 'horizontal') {
+  const node = state.graph?.nodes[nodeId];
+  if (node) {
+    const nextStyle: Record<string, unknown> = { ...((node.style as Record<string, unknown>) ?? {}) };
+    if (layout === 'horizontal') {
+      nextStyle.layout = 'horizontal';
+    } else {
+      delete nextStyle.layout;
+      if (typeof nextStyle.className === 'string') {
+        const cleaned = nextStyle.className
+          .split(/\s+/)
+          .filter((t) => t && t !== 'is-layout-flex' && t !== 'wp-block-group-is-layout-flex')
+          .join(' ');
+        if (cleaned) nextStyle.className = cleaned;
+        else delete nextStyle.className;
+      }
+    }
+    void setFields(nodeId, { style: Object.keys(nextStyle).length ? nextStyle : null });
+  }
   const key = `${state.path}::${nodeId}`;
-  if (layout === 'vertical') delete state.groupVisuals[key];
-  else state.groupVisuals[key] = layout;
+  delete state.groupVisuals[key];
   remember('tailless.groupVisuals', JSON.stringify(state.groupVisuals));
+}
+
+export function setGroupTreatment(nodeId: string, treatment: string) {
+  const node = state.graph?.nodes[nodeId];
+  if (!node) return;
+  const nextStyle: Record<string, unknown> = { ...((node.style as Record<string, unknown>) ?? {}) };
+  if (treatment) {
+    nextStyle.treatment = treatment;
+    if (treatment === 'media-text') nextStyle.layout = 'horizontal';
+  } else {
+    delete nextStyle.treatment;
+  }
+  void setFields(nodeId, { style: Object.keys(nextStyle).length ? nextStyle : null });
 }
 
 // Short notes in the status bar clear themselves; errors stay until the next successful save.
@@ -924,18 +964,26 @@ export function renumberFootnoteOps(graph: Graph): Op[] {
   const orderedRefIds: string[] = [];
   const seenRefs = new Set<string>();
   const scanNodes: string[] = [];
+  const scanSpans = (spans: Span[] | undefined) => {
+    if (!Array.isArray(spans)) return;
+    for (const span of spans) {
+      if (span.type === 'footnoteRef' && !seenRefs.has(span.note)) {
+        seenRefs.add(span.note);
+        orderedRefIds.push(span.note);
+      }
+    }
+  };
   const visit = (id: string) => {
     const node = graph.nodes[id];
     if (!node || node.type === 'footnotes' || node.type === 'footnote') return;
     scanNodes.push(id);
     for (const field of ['inline', 'caption', 'citation'] as const) {
-      const spans = node[field] as Span[] | undefined;
-      if (!Array.isArray(spans)) continue;
-      for (const span of spans) {
-        if (span.type === 'footnoteRef' && !seenRefs.has(span.note)) {
-          seenRefs.add(span.note);
-          orderedRefIds.push(span.note);
-        }
+      scanSpans(node[field] as Span[] | undefined);
+    }
+    if (node.type === 'table') {
+      for (const sec of ['head', 'body', 'foot'] as const) {
+        const rows = node[sec] as TableRow[] | undefined;
+        rows?.forEach((r) => r.cells?.forEach((c) => scanSpans(c.inline)));
       }
     }
     node.children?.forEach(visit);
@@ -975,6 +1023,33 @@ export function renumberFootnoteOps(graph: Graph): Op[] {
       } else {
         ops.push({ op: 'setFields', node: id, fields: { [field]: nextSpans } });
       }
+    }
+    if (node.type === 'table') {
+      const tablePatch: Record<string, TableRow[]> = {};
+      for (const sec of ['head', 'body', 'foot'] as const) {
+        const rows = node[sec] as TableRow[] | undefined;
+        if (!Array.isArray(rows)) continue;
+        let secChanged = false;
+        const nextRows = rows.map((row) => ({
+          ...row,
+          cells: row.cells.map((cell) => {
+            if (!cell.inline.some((s) => s.type === 'footnoteRef')) return cell;
+            let cellChanged = false;
+            const nextInline = cell.inline.map((span) => {
+              if (span.type !== 'footnoteRef') return span;
+              const expected = String(numberById.get(span.note) ?? 1);
+              if (span.label === expected) return span;
+              cellChanged = true;
+              return { ...span, label: expected };
+            });
+            if (!cellChanged) return cell;
+            secChanged = true;
+            return { ...cell, inline: nextInline };
+          }),
+        }));
+        if (secChanged) tablePatch[sec] = nextRows;
+      }
+      if (Object.keys(tablePatch).length) ops.push({ op: 'setFields', node: id, fields: tablePatch });
     }
   }
 
@@ -1486,7 +1561,7 @@ export function canGroupBlocks(ids: string[]) {
   const graph = state.graph;
   if (!graph || !ids.length || !graph.nodes[ids[0]!]) return false;
   const { parent, list } = siblingsOf(graph, ids[0]!);
-  if (parent && !['group', 'quote', 'mediaText'].includes(graph.nodes[parent]!.type)) return false;
+  if (parent && !['group', 'quote', 'details', 'accordionItem'].includes(graph.nodes[parent]!.type)) return false;
   const start = list.indexOf(ids[0]!);
   return start >= 0 && ids.every((id, i) => list[start + i] === id);
 }
@@ -1542,7 +1617,12 @@ export async function uploadMediaFile(
       ops.push({ op: 'setAsset', id: assetId, asset });
     }
     if (target.kind === 'node') {
-      ops.push({ op: 'setFields', node: target.id, fields: { asset: assetId } });
+      const targetNode = graph.nodes[target.id];
+      const fields: Record<string, unknown> = { asset: assetId };
+      if (targetNode?.type === 'file' && !plainText(targetNode.inline).trim()) {
+        fields.inline = [{ text: file.name }];
+      }
+      ops.push({ op: 'setFields', node: target.id, fields });
       await commit(ops);
     } else if (target.kind === 'gallery') {
       const gallery = graph.nodes[target.id];
@@ -1576,8 +1656,30 @@ export function setVideoSource(id: string, src: string) {
   ]);
 }
 
-export function setMediaTextSource(id: string, src: string) {
-  setImageSource(id, src);
+export function setAudioSource(id: string, src: string) {
+  const graph = state.graph;
+  if (!graph || !src.trim()) return;
+  const trimmed = src.trim();
+  const assetId = makeAssetId(graph, trimmed.split(/[?#]/)[0]!.split('/').pop() ?? '', 'audio');
+  void commit([
+    { op: 'setAsset', id: assetId, asset: { src: trimmed, alt: '', kind: 'audio' } },
+    { op: 'setFields', node: id, fields: { asset: assetId } },
+  ]);
+}
+
+export function setFileSource(id: string, src: string) {
+  const graph = state.graph;
+  const node = graph?.nodes[id];
+  if (!graph || !node || !src.trim()) return;
+  const trimmed = src.trim();
+  const filename = trimmed.split(/[?#]/)[0]!.split('/').pop() ?? 'Download';
+  const assetId = makeAssetId(graph, filename, 'file');
+  const fields: Record<string, unknown> = { asset: assetId };
+  if (!plainText(node.inline).trim()) fields.inline = [{ text: decodeURIComponent(filename) }];
+  void commit([
+    { op: 'setAsset', id: assetId, asset: { src: trimmed, alt: '', kind: 'file' } },
+    { op: 'setFields', node: id, fields },
+  ]);
 }
 
 export function detectEmbedMeta(url: string): { provider?: string; kind?: string } {
@@ -1663,10 +1765,140 @@ export function setGalleryLayout(id: string, layout: 'grid' | 'masonry') {
   if (!node) return;
   const nextStyle: Record<string, unknown> = { ...((node.style as Record<string, unknown>) ?? {}), layout };
   if (layout === 'masonry' && !nextStyle.columns) nextStyle.columns = 3;
-  const ops: Op[] = [];
-  if (node.type === 'megaGallery') ops.push({ op: 'setType', node: id, type: 'gallery' });
-  ops.push({ op: 'setFields', node: id, fields: { style: nextStyle } });
-  void commit(ops);
+  void commit([{ op: 'setFields', node: id, fields: { style: nextStyle } }]);
+}
+
+function tableColumnCount(node: GraphNode): number {
+  const head = (node.head as TableRow[] | undefined) ?? [];
+  const body = (node.body as TableRow[] | undefined) ?? [];
+  const foot = (node.foot as TableRow[] | undefined) ?? [];
+  return Math.max(
+    head[0]?.cells?.length ?? 0,
+    body[0]?.cells?.length ?? 0,
+    foot[0]?.cells?.length ?? 0,
+    1,
+  );
+}
+
+export function updateTableCell(
+  id: string,
+  section: 'head' | 'body' | 'foot',
+  rowIdx: number,
+  colIdx: number,
+  inline: Span[],
+) {
+  const node = state.graph?.nodes[id];
+  if (!node || node.type !== 'table') return;
+  const rows = ((node[section] as TableRow[] | undefined) ?? []).map((r, rI) =>
+    rI === rowIdx
+      ? { ...r, cells: r.cells.map((c, cI) => (cI === colIdx ? { ...c, inline } : c)) }
+      : r,
+  );
+  void setFields(id, { [section]: rows });
+}
+
+export function addTableRow(id: string, section: 'body' | 'head' | 'foot' = 'body') {
+  const node = state.graph?.nodes[id];
+  if (!node || node.type !== 'table') return;
+  const cols = tableColumnCount(node);
+  const tag: 'th' | 'td' = section === 'head' ? 'th' : 'td';
+  const existing = (node[section] as TableRow[] | undefined) ?? [];
+  const freshRow: TableRow = {
+    cells: Array.from({ length: cols }, (_, i) => ({
+      inline: section === 'head' ? [{ text: `Column ${i + 1}` }] : [],
+      ...(tag === 'th' ? { tag: 'th' } : {}),
+    })),
+  };
+  void setFields(id, { [section]: [...existing, freshRow] });
+}
+
+export function removeTableRow(id: string, section: 'head' | 'body' | 'foot', rowIdx: number) {
+  const node = state.graph?.nodes[id];
+  if (!node || node.type !== 'table') return;
+  const existing = (node[section] as TableRow[] | undefined) ?? [];
+  if (section === 'body' && existing.length <= 1) return;
+  const next = existing.filter((_, i) => i !== rowIdx);
+  void setFields(id, { [section]: next.length ? next : null });
+}
+
+export function addTableColumn(id: string) {
+  const node = state.graph?.nodes[id];
+  if (!node || node.type !== 'table') return;
+  const cols = tableColumnCount(node);
+  const patch: Record<string, TableRow[]> = {};
+  for (const sec of ['head', 'body', 'foot'] as const) {
+    const rows = node[sec] as TableRow[] | undefined;
+    if (!rows?.length) continue;
+    patch[sec] = rows.map((row) => ({
+      ...row,
+      cells: [
+        ...row.cells,
+        {
+          inline: sec === 'head' ? [{ text: `Column ${cols + 1}` }] : [],
+          ...(sec === 'head' ? { tag: 'th' } : {}),
+        },
+      ],
+    }));
+  }
+  void setFields(id, patch);
+}
+
+export function removeTableColumn(id: string, colIdx: number) {
+  const node = state.graph?.nodes[id];
+  if (!node || node.type !== 'table') return;
+  if (tableColumnCount(node) <= 1) return;
+  const patch: Record<string, TableRow[]> = {};
+  for (const sec of ['head', 'body', 'foot'] as const) {
+    const rows = node[sec] as TableRow[] | undefined;
+    if (!rows?.length) continue;
+    patch[sec] = rows.map((row) => ({
+      ...row,
+      cells: row.cells.filter((_, i) => i !== colIdx),
+    }));
+  }
+  void setFields(id, patch);
+}
+
+export function toggleTableSection(id: string, section: 'head' | 'foot') {
+  const node = state.graph?.nodes[id];
+  if (!node || node.type !== 'table') return;
+  const existing = node[section] as TableRow[] | undefined;
+  if (existing?.length) {
+    void setFields(id, { [section]: null });
+  } else {
+    addTableRow(id, section);
+  }
+}
+
+export function addAccordionItem(accordionId: string) {
+  const graph = state.graph;
+  const acc = graph?.nodes[accordionId];
+  if (!graph || !acc || acc.type !== 'accordion') return;
+  const index = acc.children?.length ?? 0;
+  const taken = new Set<string>();
+  const itemId = newNodeId(graph, 'accordionItem', `item-${index + 1}`, taken);
+  const pId = newNodeId(graph, 'paragraph', '', taken);
+  void commit([
+    {
+      op: 'insert',
+      node: { id: itemId, type: 'accordionItem', inline: [{ text: `Accordion item ${index + 1}` }], children: [] },
+      parent: accordionId,
+      index,
+    },
+    { op: 'insert', node: { id: pId, type: 'paragraph', inline: [] }, parent: itemId, index: 0 },
+  ]);
+  focusBlock({ id: pId, pos: 'start' });
+}
+
+export function removeAccordionItem(accordionId: string, itemId: string) {
+  const graph = state.graph;
+  const acc = graph?.nodes[accordionId];
+  if (!graph || !acc) return;
+  const siblings = acc.children ?? [];
+  const idx = siblings.indexOf(itemId);
+  const nextSelected = siblings[idx + 1] ?? siblings[idx - 1] ?? accordionId;
+  void commit([{ op: 'delete', node: itemId }]);
+  select(nextSelected);
 }
 
 export function removeGalleryItem(galleryId: string, childId: string) {
@@ -1846,6 +2078,24 @@ export function removeFootnote(footnotesId: string, noteId: string) {
       } else {
         ops.push({ op: 'setFields', node: n.id, fields: { [field]: cleaned.length ? cleaned : null } });
       }
+    }
+    if (n.type === 'table') {
+      const patch: Record<string, TableRow[]> = {};
+      for (const sec of ['head', 'body', 'foot'] as const) {
+        const rows = n[sec] as TableRow[] | undefined;
+        if (!Array.isArray(rows)) continue;
+        let changed = false;
+        const nextRows = rows.map((row) => ({
+          ...row,
+          cells: row.cells.map((cell) => {
+            if (!cell.inline.some((s) => s.type === 'footnoteRef' && s.note === noteId)) return cell;
+            changed = true;
+            return { ...cell, inline: cell.inline.filter((s) => !(s.type === 'footnoteRef' && s.note === noteId)) };
+          }),
+        }));
+        if (changed) patch[sec] = nextRows;
+      }
+      if (Object.keys(patch).length) ops.push({ op: 'setFields', node: n.id, fields: patch });
     }
   }
   if (live.nodes[noteId]?.type === 'footnote') {

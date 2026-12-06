@@ -37,7 +37,7 @@ if [ -z "$dir" ]; then
   if [ "$fresh" = 1 ] || [ ! -d "$dir" ]; then
     rm -rf "$dir"
     mkdir -p "$dir"
-    cp "$core_root"/tailless-schema/fixtures/*.json "$dir"/
+    cp "$core_root"/tailless-spec/fixtures/*.json "$dir"/
     echo "Sandbox made from fixtures: $dir"
   else
     echo "Using the sandbox from last time (scripts/try --fresh starts over): $dir"

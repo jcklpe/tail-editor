@@ -3,6 +3,7 @@ name = "tailless-cli"
 description = "Command-line access to tailless content graphs, for people and agents."
 edition.workspace = true
 version.workspace = true
+license.workspace = true
 publish.workspace = true
 
 [[bin]]

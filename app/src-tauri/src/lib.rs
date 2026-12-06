@@ -127,6 +127,79 @@ fn percent_decode(input: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
+#[derive(Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct EditorConfig {
+    content_dir: Option<String>,
+    live_url: Option<String>,
+}
+
+fn parse_flat_toml(raw: &str) -> std::collections::HashMap<String, String> {
+    let mut map = std::collections::HashMap::new();
+    for raw_line in raw.lines() {
+        let line = raw_line.trim();
+        if line.is_empty() || line.starts_with('#') || line.starts_with('[') {
+            continue;
+        }
+        let Some((k, v)) = line.split_once('=') else { continue };
+        let val = v.trim();
+        let unquoted = if (val.starts_with('"') && val.ends_with('"')) || (val.starts_with('\'') && val.ends_with('\'')) {
+            &val[1..val.len().saturating_sub(1)]
+        } else {
+            val
+        };
+        map.insert(k.trim().to_string(), unquoted.trim().to_string());
+    }
+    map
+}
+
+#[tauri::command]
+fn read_editor_config() -> EditorConfig {
+    let mut candidates = Vec::new();
+    if let Ok(explicit) = std::env::var("TAILLESS_CONFIG") {
+        candidates.push(PathBuf::from(explicit));
+    }
+    if let Ok(cwd) = std::env::current_dir() {
+        let mut dir = Some(cwd.as_path());
+        while let Some(cur) = dir {
+            candidates.push(cur.join("tailless.local.toml"));
+            dir = cur.parent();
+        }
+    }
+    let manifest_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    candidates.push(manifest_root.join("tailless.local.toml"));
+    for cfg in candidates {
+        let Ok(raw) = std::fs::read_to_string(&cfg) else { continue };
+        let parsed = parse_flat_toml(&raw);
+        let base = cfg.parent().unwrap_or_else(|| Path::new("."));
+        let content_dir = parsed.get("content_dir").filter(|s| !s.is_empty()).map(|s| {
+            let p = Path::new(s);
+            if p.is_absolute() { p.to_path_buf() } else { base.join(p) }
+        });
+        let content_dir = content_dir.map(|p| {
+            std::fs::canonicalize(&p).unwrap_or(p).to_string_lossy().into_owned()
+        });
+        let live_url = parsed.get("live_url").filter(|s| !s.is_empty()).cloned();
+        return EditorConfig { content_dir, live_url };
+    }
+    EditorConfig::default()
+}
+
+#[tauri::command]
+fn open_external_url(url: String) -> Result<(), String> {
+    if !(url.starts_with("https://") || url.starts_with("http://")) {
+        return Err("only http/https URLs can be opened".into());
+    }
+    #[cfg(target_os = "macos")]
+    let status = std::process::Command::new("open").arg(&url).status();
+    #[cfg(target_os = "linux")]
+    let status = std::process::Command::new("xdg-open").arg(&url).status();
+    #[cfg(target_os = "windows")]
+    let status = std::process::Command::new("cmd").args(["/C", "start", "", &url]).status();
+    let status = status.map_err(message)?;
+    if status.success() { Ok(()) } else { Err("failed to open URL".into()) }
+}
+
 // Watches the open document's folder and emits `document-changed` with the new revision.
 #[tauri::command]
 fn watch_document(app: AppHandle, state: State<'_, WatchState>, path: String) -> Result<(), String> {
@@ -187,7 +260,9 @@ pub fn run() {
             delete_document,
             import_media_file,
             import_media_bytes,
-            watch_document
+            watch_document,
+            read_editor_config,
+            open_external_url
         ])
         .run(tauri::generate_context!())
         .expect("error while running tailless");

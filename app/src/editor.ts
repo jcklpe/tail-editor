@@ -61,6 +61,7 @@ export const state = reactive({
   hoveredBlock: null as string | null,
   hoveredGutter: null as string | null,
   saving: false,
+  liveUrl: '',
   status: '',
   error: '',
 });
@@ -224,9 +225,42 @@ export async function newDocument(kind = 'post') {
   }
 }
 
+export function setLiveUrl(url: string) {
+  const cleaned = url.trim().replace(/\/+$/, '');
+  state.liveUrl = cleaned;
+  remember('tailless.liveUrl', cleaned);
+}
+
+export function liveDocUrl(): string {
+  const doc = state.graph?.doc;
+  const base = state.liveUrl.trim().replace(/\/+$/, '');
+  if (!doc || !base || doc.kind === 'settings') return '';
+  if (doc.kind === 'page') {
+    const rawUri = typeof doc.uri === 'string' && doc.uri.trim() ? doc.uri.trim() : doc.slug === 'home' ? '/' : `/${doc.slug}/`;
+    const normalized = rawUri.startsWith('/') ? rawUri : `/${rawUri}`;
+    return `${base}${normalized}`;
+  }
+  if (doc.kind === 'caseStudy' || doc.kind === 'case-study') {
+    return `${base}/case-studies/${doc.slug}`;
+  }
+  return `${base}/writing/${doc.slug}`;
+}
+
+export async function openLiveDoc() {
+  const url = liveDocUrl();
+  if (!url) return;
+  try {
+    await (await backend).openExternal(url);
+  } catch (error) {
+    state.error = `Could not open live URL: ${(error as Error).message}`;
+  }
+}
+
 export async function restoreSession() {
+  const cfg = await (await backend).config().catch(() => ({} as { contentDir?: string; liveUrl?: string }));
+  state.liveUrl = (cfg.liveUrl || recall('tailless.liveUrl') || '').trim().replace(/\/+$/, '');
   // A folder given at launch wins over the remembered one, so `scripts/try` always opens its sandbox.
-  const dir = (import.meta.env.VITE_TAILLESS_CONTENT_DIR as string | undefined) || recall('tailless.dir') || '';
+  const dir = (import.meta.env.VITE_TAILLESS_CONTENT_DIR as string | undefined) || recall('tailless.dir') || cfg.contentDir || '';
   if (dir) await openFolder(dir);
   // VITE_TAILLESS_DOCUMENT opens a document at start when none is remembered, for scripted checks of the desktop app.
   const listed = (path: string | undefined) => (path && state.docs.some((doc) => doc.path === path) ? path : '');

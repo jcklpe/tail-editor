@@ -184,5 +184,10 @@
     <template v-else-if="name === 'edit'">
       <path d="M13 4l3 3-8.5 8.5H4.5v-3Z" />
     </template>
+    <template v-else-if="name === 'external-link'">
+      <path d="M11 4.5h4.5V9" />
+      <line x1="9" y1="11" x2="15.5" y2="4.5" />
+      <path d="M14.5 11.5v3.2a1.3 1.3 0 0 1-1.3 1.3H5.3A1.3 1.3 0 0 1 4 14.7V6.8a1.3 1.3 0 0 1 1.3-1.3h3.2" />
+    </template>
   </svg>
 </template>

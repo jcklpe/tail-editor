@@ -77,6 +77,12 @@
     }
     return chain;
   });
+  const parentGroup = computed<GraphNode | null>(() => {
+    for (let i = ancestors.value.length - 1; i >= 0; i -= 1) {
+      if (ancestors.value[i]!.type === 'group') return ancestors.value[i]!;
+    }
+    return null;
+  });
   const childNodes = computed<GraphNode[]>(() => {
     const graph = state.graph;
     if (!graph || !node.value?.children?.length) return [];
@@ -84,6 +90,7 @@
       .map((childId) => graph.nodes[childId])
       .filter((child): child is GraphNode => Boolean(child));
   });
+  const firstChildGroup = computed<GraphNode | null>(() => childNodes.value.find((child) => child.type === 'group') ?? null);
 
   function nodeSummaryLabel(candidate: GraphNode): string {
     if (candidate.type === 'group') {
@@ -174,24 +181,24 @@
           <p class="inspector-label">Block</p>
           <p class="inspector-meta">{{ node.type }}</p>
         </div>
-        <div v-if="node.parent || childNodes.length" class="inspector-step-btns" role="group" aria-label="Nested block navigation">
+        <div v-if="parentGroup || firstChildGroup" class="inspector-step-btns" role="group" aria-label="Nested group navigation">
           <button
             type="button"
             class="btn-with-icon inspector-step-btn"
-            :disabled="!node.parent"
-            :title="node.parent ? 'Select parent block (Esc)' : 'At top level'"
-            aria-label="Go up to parent block"
-            @click="node.parent && select(node.parent)"
+            :disabled="!parentGroup"
+            :title="parentGroup ? 'Go up to enclosing group' : 'No outer group'"
+            aria-label="Go up to parent group"
+            @click="parentGroup && select(parentGroup.id)"
           >
             <Icon name="arrow-up" :size="14" />Up
           </button>
           <button
             type="button"
             class="btn-with-icon inspector-step-btn"
-            :disabled="!childNodes.length"
-            :title="childNodes.length ? 'Select first child block' : 'No child blocks'"
-            aria-label="Go down into child block"
-            @click="childNodes[0] && select(childNodes[0].id)"
+            :disabled="!firstChildGroup"
+            :title="firstChildGroup ? 'Go down into child group' : 'No nested group'"
+            aria-label="Go down into child group"
+            @click="firstChildGroup && select(firstChildGroup.id)"
           >
             <Icon name="arrow-down" :size="14" />Down
           </button>

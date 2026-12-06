@@ -3,6 +3,7 @@ name = "tailless-store"
 description = "Content graph types, validation, operations and file storage for tailless."
 edition.workspace = true
 version.workspace = true
+license.workspace = true
 publish.workspace = true
 
 [dependencies]

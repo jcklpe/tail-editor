@@ -26,8 +26,15 @@ export interface Loaded {
 
 export class ConflictError extends Error {}
 
+export interface EditorConfig {
+  contentDir?: string;
+  liveUrl?: string;
+}
+
 export interface Backend {
   kind: 'desktop' | 'browser';
+  config(): Promise<EditorConfig>;
+  openExternal(url: string): Promise<void>;
   list(dir: string): Promise<DocumentSummary[]>;
   read(path: string): Promise<Loaded>;
   apply(path: string, base: string, ops: Op[]): Promise<Loaded>;
@@ -69,6 +76,8 @@ async function desktopBackend(): Promise<Backend> {
   };
   return {
     kind: 'desktop',
+    config: () => call('read_editor_config', {}),
+    openExternal: (url) => call('open_external_url', { url }),
     list: (dir) => call('list_documents', { dir }),
     read: (path) => call('read_document', { path }),
     apply: (path, base, ops) => call('apply_operations', { path, base, ops }),
@@ -105,6 +114,10 @@ function browserBackend(): Backend {
   };
   return {
     kind: 'browser',
+    config: () => request<EditorConfig>('/api/config').catch(() => ({})),
+    openExternal: async (url) => {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    },
     list: (dir) => request(`/api/list?dir=${encodeURIComponent(dir)}`),
     read: (path) => request(`/api/read?path=${encodeURIComponent(path)}`),
     apply: (path, base, ops) =>

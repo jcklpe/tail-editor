@@ -20,9 +20,11 @@
     getLastCursor,
     insertNoteAtCursor,
     insertParagraphAfter,
+    liveDocUrl,
     moveSelectionBy,
     newDocument,
     openDocument,
+    openLiveDoc,
     pasteAfterSelection,
     pasteOverTextSelection,
     pickFolder,
@@ -90,6 +92,7 @@
   const rightOpen = ref(loadBool('tailless.rightOpen', true));
   const leftWidth = ref(loadNum('tailless.leftWidth', 280, 220, 440));
   const rightWidth = ref(loadNum('tailless.rightWidth', 320, 280, 500));
+  const liveHref = computed(() => liveDocUrl());
 
   interface ScopeCommand {
     label: string;
@@ -633,6 +636,15 @@
       <span>{{ state.saving ? 'Saving…' : state.revision ? `Saved · ${state.revision}` : '' }}</span>
       <span v-if="state.graph" class="status-note">{{ wordCount }} words</span>
       <button v-if="state.graph" class="status-btn btn-mini btn-with-icon" type="button" @click="state.findOpen = !state.findOpen"><Icon name="search" :size="13" />Find (⌘F)</button>
+      <a
+        v-if="liveHref"
+        class="status-btn btn-mini btn-with-icon status-link"
+        :href="liveHref"
+        target="_blank"
+        rel="noopener noreferrer"
+        :title="`Open live page: ${liveHref}`"
+        @click.prevent="openLiveDoc()"
+      ><Icon name="external-link" :size="13" />View live</a>
       <div v-if="state.graph && selectionScope" class="status-scope-group">
         <span class="status-scope-label">{{ selectionScope.label }}</span>
         <button

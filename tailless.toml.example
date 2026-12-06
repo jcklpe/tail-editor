@@ -1,0 +1,3 @@
+# Copy to tailless.local.toml (gitignored) to override defaults locally.
+content_dir = "../my-website/content"
+live_url = "https://www.aslanfrench.work"

@@ -11,7 +11,17 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 dest="/Applications/Tailless.app"
 default_website_content="$(cd "$root/.." && pwd)/my-website/content"
-content_dir="${TAILLESS_CONTENT_DIR:-}"
+config_content_dir=""
+if [ -f "$root/tailless.local.toml" ]; then
+  raw_cfg_dir="$(sed -n 's/^[[:space:]]*content_dir[[:space:]]*=[[:space:]]*["'\'']\([^"'\'']*\)["'\''].*/\1/p' "$root/tailless.local.toml" | head -n 1 || true)"
+  if [ -n "$raw_cfg_dir" ]; then
+    case "$raw_cfg_dir" in
+      /*) config_content_dir="$raw_cfg_dir" ;;
+      *) config_content_dir="$root/$raw_cfg_dir" ;;
+    esac
+  fi
+fi
+content_dir="${TAILLESS_CONTENT_DIR:-$config_content_dir}"
 if [ -z "$content_dir" ] && [ -d "$default_website_content" ]; then
   content_dir="$default_website_content"
 fi

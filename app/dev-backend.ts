@@ -1,12 +1,48 @@
 // Browser-mode backend for development: the same commands the Tauri app exposes, served over HTTP.
 // Reads and writes go through `tailless-cli`, so the browser build uses the exact write path the desktop app and agents use.
 import { execFile } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Plugin } from 'vite';
 
 const cli = path.resolve(import.meta.dirname, '../target/debug/tailless-cli');
+const repoRoot = path.resolve(import.meta.dirname, '..');
+
+function parseFlatToml(raw: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const rawLine of raw.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#') || line.startsWith('[')) continue;
+    const eq = line.indexOf('=');
+    if (eq <= 0) continue;
+    const key = line.slice(0, eq).trim();
+    const val = line.slice(eq + 1).trim().replace(/^(['"])(.*)\1$/, '$2');
+    out[key] = val;
+  }
+  return out;
+}
+
+function readLocalConfig(): { contentDir?: string; liveUrl?: string } {
+  const candidates = [
+    process.env.TAILLESS_CONFIG,
+    path.join(repoRoot, 'tailless.local.toml'),
+  ].filter((p): p is string => Boolean(p));
+  for (const cfgPath of candidates) {
+    if (!existsSync(cfgPath)) continue;
+    try {
+      const parsed = parseFlatToml(readFileSync(cfgPath, 'utf8'));
+      const baseDir = path.dirname(cfgPath);
+      const rawDir = parsed.content_dir?.trim();
+      const contentDir = rawDir ? (path.isAbsolute(rawDir) ? rawDir : path.resolve(baseDir, rawDir)) : undefined;
+      const liveUrl = parsed.live_url?.trim() || undefined;
+      return { contentDir, liveUrl };
+    } catch {
+      return {};
+    }
+  }
+  return {};
+}
 
 const MIME: Record<string, string> = {
   '.png': 'image/png',
@@ -60,7 +96,9 @@ export function devBackend(): Plugin {
           res.end(JSON.stringify(value));
         };
         try {
-          if (url.pathname === '/list') {
+          if (url.pathname === '/config') {
+            send(200, readLocalConfig());
+          } else if (url.pathname === '/list') {
             send(200, JSON.parse(await run(['list', url.searchParams.get('dir') ?? ''])));
           } else if (url.pathname === '/read') {
             send(200, JSON.parse(await run(['read', url.searchParams.get('path') ?? ''])));

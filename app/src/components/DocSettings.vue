@@ -1,7 +1,7 @@
 <script setup lang="ts">
   // Document-level metadata editor: kind, slug, date, excerpt, featured image, and structured fields for posts, case studies, pages, and site settings.
   import { computed, ref } from 'vue';
-  import { commitOps, mediaSrc, renameCurrentSlug, setDocFields, state, updateAsset, uploadMediaFile } from '../editor';
+  import { commitOps, liveDocUrl, mediaSrc, openLiveDoc, renameCurrentSlug, setDocFields, setLiveUrl, state, updateAsset, uploadMediaFile } from '../editor';
   import { buildNowFields, readNowParagraphs } from '../now';
   import DateField from './DateField.vue';
   import Icon from './Icon.vue';
@@ -20,6 +20,7 @@
   }
 
   const doc = computed(() => state.graph?.doc);
+  const liveHref = computed(() => liveDocUrl());
   const featuredAsset = computed(() => {
     const id = doc.value?.featured;
     return typeof id === 'string' ? state.graph?.assets[id] : undefined;
@@ -127,7 +128,23 @@
 
 <template>
   <div v-if="doc" class="doc-settings">
-    <p class="inspector-label">Document</p>
+    <div class="doc-settings-head">
+      <p class="inspector-label">Document</p>
+      <a
+        v-if="liveHref"
+        class="btn-with-icon inline-link-btn"
+        :href="liveHref"
+        target="_blank"
+        rel="noopener noreferrer"
+        :title="liveHref"
+        @click.prevent="openLiveDoc()"
+      ><Icon name="external-link" :size="13" />View live</a>
+    </div>
+
+    <label v-if="doc.kind !== 'settings'">
+      Live site URL
+      <input :value="state.liveUrl" type="url" placeholder="https://www.aslanfrench.work" @change="setLiveUrl(($event.target as HTMLInputElement).value)" />
+    </label>
 
     <label>
       Slug &amp; file name

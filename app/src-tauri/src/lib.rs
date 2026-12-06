@@ -514,7 +514,12 @@ pub fn run() {
                 let src = query_param(query, "src")?;
                 let file = tailless_store::resolve_media_path(Path::new(&dir), &src)?;
                 let bytes = std::fs::read(&file).ok()?;
-                Response::builder().status(200).header("content-type", mime_for(&file)).body(bytes).ok()
+                Response::builder()
+                    .status(200)
+                    .header("content-type", mime_for(&file))
+                    .header("access-control-allow-origin", "*")
+                    .body(bytes)
+                    .ok()
             })();
             response.unwrap_or_else(|| Response::builder().status(404).body(Vec::new()).unwrap())
         })

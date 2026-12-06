@@ -143,10 +143,33 @@ const recall = (key: string) => {
 export async function openFolder(dir: string) {
   const api = await backend;
   state.error = '';
+  const prevKind = state.graph?.doc.kind;
+  const prevSlug = state.graph?.doc.slug;
   try {
     state.docs = await api.list(dir);
     state.dir = dir;
     remember('tailless.dir', dir);
+    if (state.path && !state.docs.some((doc) => doc.path === state.path)) {
+      const matching =
+        (prevSlug &&
+          state.docs.find(
+            (doc) => doc.slug === prevSlug && (!prevKind || doc.kind === prevKind),
+          )) ||
+        (prevSlug ? state.docs.find((doc) => doc.slug === prevSlug) : undefined);
+      if (matching) {
+        await openDocument(matching.path);
+      } else {
+        stopWatching?.();
+        stopWatching = null;
+        pendingText.clear();
+        clearHistory();
+        state.path = '';
+        state.graph = null;
+        confirmed = null;
+        state.revision = '';
+        remember('tailless.path', '');
+      }
+    }
   } catch (error) {
     state.error = `Could not list ${dir}: ${(error as Error).message}`;
   }

@@ -1,7 +1,7 @@
 <script setup lang="ts">
   // Document-level metadata editor: kind, slug, date, excerpt, featured image, and structured fields for posts, case studies, pages, and site settings.
   import { computed, ref } from 'vue';
-  import { commitOps, liveDocUrl, mediaSrc, openLiveDoc, renameCurrentSlug, setDocFields, setLiveUrl, state, updateAsset, uploadMediaFile } from '../editor';
+  import { commitOps, liveDocUrl, mediaSrc, openLiveDoc, renameCurrentSlug, setDocFields, state, updateAsset, uploadMediaFile } from '../editor';
   import { buildNowFields, readNowParagraphs } from '../now';
   import DateField from './DateField.vue';
   import Icon from './Icon.vue';
@@ -140,11 +140,6 @@
         @click.prevent="openLiveDoc()"
       ><Icon name="external-link" :size="13" />View live</a>
     </div>
-
-    <label v-if="doc.kind !== 'settings'">
-      Local preview URL
-      <input :value="state.liveUrl" type="url" placeholder="http://127.0.0.1:3001" @change="setLiveUrl(($event.target as HTMLInputElement).value)" />
-    </label>
 
     <label>
       Slug &amp; file name

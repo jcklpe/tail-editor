@@ -1,11 +1,15 @@
 // Desktop shell for the editor. The commands here are thin: every read and write goes through tailless-store.
+use std::io::{BufRead, BufReader};
+use std::net::{TcpStream, ToSocketAddrs};
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::process::{Child, Command, Stdio};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use notify::{RecursiveMode, Watcher};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use tailless_store::{DocumentSummary, Graph, ImportedMedia, Op};
-use tauri::{http::Response, AppHandle, Emitter, Manager, State};
+use tauri::{http::Response, AppHandle, Emitter, Manager, RunEvent, State};
 
 #[derive(Serialize)]
 struct Loaded {
@@ -127,11 +131,69 @@ fn percent_decode(input: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
-#[derive(Default, Serialize)]
+#[derive(Default, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct EditorConfig {
     content_dir: Option<String>,
+    frontend_dir: Option<String>,
+    frontend_cmd: Option<String>,
     live_url: Option<String>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct FrontendStatus {
+    reachable: bool,
+    managed_running: bool,
+    pid: Option<u32>,
+    dir: Option<String>,
+    command: Option<String>,
+    logs: Vec<String>,
+}
+
+struct ManagedFrontend {
+    child: Child,
+    dir: String,
+    command: String,
+    logs: Arc<Mutex<Vec<String>>>,
+}
+
+#[derive(Default)]
+struct FrontendState(Mutex<Option<ManagedFrontend>>);
+
+fn config_candidates() -> Vec<PathBuf> {
+    let mut candidates = Vec::new();
+    if let Ok(explicit) = std::env::var("TAILLESS_CONFIG") {
+        candidates.push(PathBuf::from(explicit));
+    }
+    if let Ok(cwd) = std::env::current_dir() {
+        let mut dir = Some(cwd.as_path());
+        while let Some(cur) = dir {
+            candidates.push(cur.join("tailless.local.toml"));
+            dir = cur.parent();
+        }
+    }
+    candidates.push(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tailless.local.toml"));
+    candidates
+}
+
+fn active_config_path() -> PathBuf {
+    for cfg in config_candidates() {
+        if cfg.exists() {
+            return cfg;
+        }
+    }
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tailless.local.toml")
+}
+
+fn resolve_dir_entry(base: &Path, raw: &str) -> Option<String> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    let path = Path::new(trimmed);
+    let joined = if path.is_absolute() { path.to_path_buf() } else { base.join(path) };
+    Some(std::fs::canonicalize(&joined).unwrap_or(joined).to_string_lossy().into_owned())
 }
 
 fn parse_flat_toml(raw: &str) -> std::collections::HashMap<String, String> {
@@ -155,34 +217,180 @@ fn parse_flat_toml(raw: &str) -> std::collections::HashMap<String, String> {
 
 #[tauri::command]
 fn read_editor_config() -> EditorConfig {
-    let mut candidates = Vec::new();
-    if let Ok(explicit) = std::env::var("TAILLESS_CONFIG") {
-        candidates.push(PathBuf::from(explicit));
-    }
-    if let Ok(cwd) = std::env::current_dir() {
-        let mut dir = Some(cwd.as_path());
-        while let Some(cur) = dir {
-            candidates.push(cur.join("tailless.local.toml"));
-            dir = cur.parent();
-        }
-    }
-    let manifest_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    candidates.push(manifest_root.join("tailless.local.toml"));
-    for cfg in candidates {
+    for cfg in config_candidates() {
         let Ok(raw) = std::fs::read_to_string(&cfg) else { continue };
         let parsed = parse_flat_toml(&raw);
         let base = cfg.parent().unwrap_or_else(|| Path::new("."));
-        let content_dir = parsed.get("content_dir").filter(|s| !s.is_empty()).map(|s| {
-            let p = Path::new(s);
-            if p.is_absolute() { p.to_path_buf() } else { base.join(p) }
-        });
-        let content_dir = content_dir.map(|p| {
-            std::fs::canonicalize(&p).unwrap_or(p).to_string_lossy().into_owned()
-        });
-        let live_url = parsed.get("live_url").filter(|s| !s.is_empty()).cloned();
-        return EditorConfig { content_dir, live_url };
+        return EditorConfig {
+            content_dir: parsed.get("content_dir").and_then(|s| resolve_dir_entry(base, s)),
+            frontend_dir: parsed.get("frontend_dir").and_then(|s| resolve_dir_entry(base, s)),
+            frontend_cmd: parsed.get("frontend_cmd").filter(|s| !s.is_empty()).cloned(),
+            live_url: parsed.get("live_url").filter(|s| !s.is_empty()).cloned(),
+        };
     }
     EditorConfig::default()
+}
+
+#[tauri::command]
+fn save_editor_config(config: EditorConfig) -> Result<EditorConfig, String> {
+    let cfg_path = active_config_path();
+    let base = cfg_path.parent().unwrap_or_else(|| Path::new("."));
+    let existing = read_editor_config();
+    let content_dir = config.content_dir.map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).or(existing.content_dir);
+    let frontend_dir = config.frontend_dir.map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).or(existing.frontend_dir);
+    let frontend_cmd = config.frontend_cmd.map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).or(existing.frontend_cmd);
+    let live_url = config.live_url.map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).or(existing.live_url);
+    let mut lines = vec!["# Local editor overrides (gitignored).".to_string()];
+    for (key, value) in [
+        ("content_dir", content_dir.as_deref()),
+        ("frontend_dir", frontend_dir.as_deref()),
+        ("frontend_cmd", frontend_cmd.as_deref()),
+        ("live_url", live_url.as_deref()),
+    ] {
+        if let Some(val) = value {
+            let escaped = val.replace('\\', "\\\\").replace('"', "\\\"");
+            lines.push(format!("{key} = \"{escaped}\""));
+        }
+    }
+    if let Some(parent) = cfg_path.parent() {
+        std::fs::create_dir_all(parent).map_err(message)?;
+    }
+    std::fs::write(&cfg_path, format!("{}\n", lines.join("\n"))).map_err(message)?;
+    let _ = base;
+    Ok(read_editor_config())
+}
+
+fn probe_url(raw_url: &str) -> bool {
+    let Some(rest) = raw_url.strip_prefix("http://").or_else(|| raw_url.strip_prefix("https://")) else {
+        return false;
+    };
+    let host_port = rest.split('/').next().unwrap_or("");
+    let default_port = if raw_url.starts_with("https://") { 443 } else { 80 };
+    let target = if host_port.contains(':') {
+        host_port.to_string()
+    } else {
+        format!("{host_port}:{default_port}")
+    };
+    let Ok(mut addrs) = target.to_socket_addrs() else { return false };
+    let Some(addr) = addrs.next() else { return false };
+    TcpStream::connect_timeout(&addr, Duration::from_millis(350)).is_ok()
+}
+
+fn push_log(logs: &Arc<Mutex<Vec<String>>>, line: String) {
+    if line.trim().is_empty() {
+        return;
+    }
+    if let Ok(mut guard) = logs.lock() {
+        guard.push(line);
+        if guard.len() > 80 {
+            let drain = guard.len() - 80;
+            guard.drain(0..drain);
+        }
+    }
+}
+
+fn build_frontend_status(state: &FrontendState, url: Option<String>) -> FrontendStatus {
+    let cfg = read_editor_config();
+    let target_url = url.or_else(|| cfg.live_url.clone()).unwrap_or_else(|| "http://127.0.0.1:3001".into());
+    let reachable = probe_url(&target_url);
+    let mut guard = state.0.lock().ok();
+    let mut managed_running = false;
+    let mut pid = None;
+    let mut dir = cfg.frontend_dir;
+    let mut command = Some(cfg.frontend_cmd.unwrap_or_else(|| "corepack pnpm start:frontend".into()));
+    let mut logs = Vec::new();
+    if let Some(Some(proc)) = guard.as_deref_mut() {
+        dir = Some(proc.dir.clone());
+        command = Some(proc.command.clone());
+        if let Ok(l) = proc.logs.lock() {
+            logs = l.clone();
+        }
+        if matches!(proc.child.try_wait(), Ok(None)) {
+            managed_running = true;
+            pid = Some(proc.child.id());
+        }
+    }
+    FrontendStatus { reachable, managed_running, pid, dir, command, logs }
+}
+
+#[tauri::command]
+fn frontend_status(state: State<'_, FrontendState>, url: Option<String>) -> FrontendStatus {
+    build_frontend_status(&state, url)
+}
+
+#[tauri::command]
+fn frontend_start(state: State<'_, FrontendState>, dir: Option<String>, command: Option<String>, url: Option<String>) -> Result<FrontendStatus, String> {
+    let cfg = read_editor_config();
+    let cfg_path = active_config_path();
+    let base = cfg_path.parent().unwrap_or_else(|| Path::new("."));
+    let resolved_dir = dir
+        .and_then(|s| resolve_dir_entry(base, &s))
+        .or(cfg.frontend_dir)
+        .ok_or("Frontend folder is not configured")?;
+    if !Path::new(&resolved_dir).is_dir() {
+        return Err(format!("Frontend folder not found: {resolved_dir}"));
+    }
+    let cmd_str = command
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .or(cfg.frontend_cmd)
+        .unwrap_or_else(|| "corepack pnpm start:frontend".into());
+    let check_url = url.clone().or(cfg.live_url).unwrap_or_else(|| "http://127.0.0.1:3001".into());
+    let current = build_frontend_status(&state, Some(check_url.clone()));
+    if !current.managed_running && !current.reachable {
+        let logs = Arc::new(Mutex::new(vec![format!("$ {cmd_str}  (in {resolved_dir})")]));
+        let mut cmd = Command::new("sh");
+        cmd.arg("-lc").arg(&cmd_str).current_dir(&resolved_dir).stdout(Stdio::piped()).stderr(Stdio::piped());
+        #[cfg(unix)]
+        {
+            use std::os::unix::process::CommandExt;
+            cmd.process_group(0);
+        }
+        let mut child = cmd.spawn().map_err(message)?;
+        if let Some(stdout) = child.stdout.take() {
+            let log_ref = Arc::clone(&logs);
+            std::thread::spawn(move || {
+                for line in BufReader::new(stdout).lines().map_while(Result::ok) {
+                    push_log(&log_ref, line);
+                }
+            });
+        }
+        if let Some(stderr) = child.stderr.take() {
+            let log_ref = Arc::clone(&logs);
+            std::thread::spawn(move || {
+                for line in BufReader::new(stderr).lines().map_while(Result::ok) {
+                    push_log(&log_ref, line);
+                }
+            });
+        }
+        *state.0.lock().map_err(message)? = Some(ManagedFrontend { child, dir: resolved_dir, command: cmd_str, logs });
+    }
+    Ok(build_frontend_status(&state, Some(check_url)))
+}
+
+fn kill_frontend_process(proc: &mut ManagedFrontend) {
+    let pid = proc.child.id();
+    #[cfg(unix)]
+    {
+        let pgid = format!("-{pid}");
+        let _ = Command::new("kill").args(["-TERM", &pgid]).status();
+        std::thread::sleep(Duration::from_millis(120));
+        if matches!(proc.child.try_wait(), Ok(None)) {
+            let _ = Command::new("kill").args(["-KILL", &pgid]).status();
+        }
+    }
+    let _ = proc.child.kill();
+    let _ = proc.child.wait();
+}
+
+#[tauri::command]
+fn frontend_stop(state: State<'_, FrontendState>, url: Option<String>) -> FrontendStatus {
+    if let Ok(mut guard) = state.0.lock()
+        && let Some(proc) = guard.as_mut()
+    {
+        kill_frontend_process(proc);
+    }
+    build_frontend_status(&state, url)
 }
 
 #[tauri::command]
@@ -248,6 +456,7 @@ pub fn run() {
         })
         .setup(|app| {
             app.manage(WatchState::default());
+            app.manage(FrontendState::default());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -262,10 +471,22 @@ pub fn run() {
             import_media_bytes,
             watch_document,
             read_editor_config,
+            save_editor_config,
+            frontend_status,
+            frontend_start,
+            frontend_stop,
             open_external_url
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tailless");
+        .build(tauri::generate_context!())
+        .expect("error while building tailless")
+        .run(|app, event| {
+            if let RunEvent::Exit = event
+                && let Ok(mut guard) = app.state::<FrontendState>().0.lock()
+                && let Some(proc) = guard.as_mut()
+            {
+                kill_frontend_process(proc);
+            }
+        });
 }
 
 // The commands are plain functions under the Tauri attribute, so they are tested here directly against copies of the fixtures. What the webview does with them is checked in the running app.

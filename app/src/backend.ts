@@ -28,12 +28,27 @@ export class ConflictError extends Error {}
 
 export interface EditorConfig {
   contentDir?: string;
+  frontendDir?: string;
+  frontendCmd?: string;
   liveUrl?: string;
+}
+
+export interface FrontendStatus {
+  reachable: boolean;
+  managedRunning: boolean;
+  pid?: number;
+  dir?: string;
+  command?: string;
+  logs: string[];
 }
 
 export interface Backend {
   kind: 'desktop' | 'browser';
   config(): Promise<EditorConfig>;
+  saveConfig(next: EditorConfig): Promise<EditorConfig>;
+  frontendStatus(url?: string): Promise<FrontendStatus>;
+  frontendStart(opts: { dir?: string; command?: string; url?: string }): Promise<FrontendStatus>;
+  frontendStop(url?: string): Promise<FrontendStatus>;
   openExternal(url: string): Promise<void>;
   list(dir: string): Promise<DocumentSummary[]>;
   read(path: string): Promise<Loaded>;
@@ -77,6 +92,10 @@ async function desktopBackend(): Promise<Backend> {
   return {
     kind: 'desktop',
     config: () => call('read_editor_config', {}),
+    saveConfig: (next) => call('save_editor_config', { config: next }),
+    frontendStatus: (url) => call('frontend_status', { url }),
+    frontendStart: (opts) => call('frontend_start', opts),
+    frontendStop: (url) => call('frontend_stop', { url }),
     openExternal: (url) => call('open_external_url', { url }),
     list: (dir) => call('list_documents', { dir }),
     read: (path) => call('read_document', { path }),
@@ -115,6 +134,14 @@ function browserBackend(): Backend {
   return {
     kind: 'browser',
     config: () => request<EditorConfig>('/api/config').catch(() => ({})),
+    saveConfig: (next) =>
+      request<EditorConfig>('/api/config', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(next) }),
+    frontendStatus: (url) =>
+      request<FrontendStatus>(url ? `/api/frontend/status?url=${encodeURIComponent(url)}` : '/api/frontend/status'),
+    frontendStart: (opts) =>
+      request<FrontendStatus>('/api/frontend/start', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(opts) }),
+    frontendStop: (url) =>
+      request<FrontendStatus>('/api/frontend/stop', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url }) }),
     openExternal: async (url) => {
       window.open(url, '_blank', 'noopener,noreferrer');
     },

@@ -1,13 +1,43 @@
 // Browser-mode backend for development: the same commands the Tauri app exposes, served over HTTP.
-// Reads and writes go through `tailless-cli`, so the browser build uses the exact write path the desktop app and agents use.
-import { execFile } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+// Reads and writes go through the `tailless-cli` binary, so the browser build uses the exact write path the desktop app and agents use.
+import { execFile, spawn, type ChildProcess } from 'node:child_process';
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
+import net from 'node:net';
 import path from 'node:path';
 import type { Plugin } from 'vite';
 
 const cli = path.resolve(import.meta.dirname, '../target/debug/tailless-cli');
 const repoRoot = path.resolve(import.meta.dirname, '..');
+
+interface EditorConfig {
+  contentDir?: string;
+  frontendDir?: string;
+  frontendCmd?: string;
+  liveUrl?: string;
+}
+
+interface ManagedFrontend {
+  child: ChildProcess;
+  dir: string;
+  command: string;
+  logs: string[];
+  exited: boolean;
+}
+
+let managedFrontend: ManagedFrontend | null = null;
+
+function appendFrontendLog(logs: string[], chunk: string) {
+  for (const line of chunk.split(/\r?\n/)) {
+    if (!line.trim()) continue;
+    logs.push(line);
+    if (logs.length > 80) logs.shift();
+  }
+}
+
+function configPath(): string {
+  return process.env.TAILLESS_CONFIG || path.join(repoRoot, 'tailless.local.toml');
+}
 
 function parseFlatToml(raw: string): Record<string, string> {
   const out: Record<string, string> = {};
@@ -23,25 +53,143 @@ function parseFlatToml(raw: string): Record<string, string> {
   return out;
 }
 
-function readLocalConfig(): { contentDir?: string; liveUrl?: string } {
-  const candidates = [
-    process.env.TAILLESS_CONFIG,
-    path.join(repoRoot, 'tailless.local.toml'),
-  ].filter((p): p is string => Boolean(p));
-  for (const cfgPath of candidates) {
-    if (!existsSync(cfgPath)) continue;
-    try {
-      const parsed = parseFlatToml(readFileSync(cfgPath, 'utf8'));
-      const baseDir = path.dirname(cfgPath);
-      const rawDir = parsed.content_dir?.trim();
-      const contentDir = rawDir ? (path.isAbsolute(rawDir) ? rawDir : path.resolve(baseDir, rawDir)) : undefined;
-      const liveUrl = parsed.live_url?.trim() || undefined;
-      return { contentDir, liveUrl };
-    } catch {
-      return {};
-    }
+function resolveFromBase(baseDir: string, rawPath?: string): string | undefined {
+  const trimmed = rawPath?.trim();
+  if (!trimmed) return undefined;
+  return path.isAbsolute(trimmed) ? trimmed : path.resolve(baseDir, trimmed);
+}
+
+function readLocalConfig(): EditorConfig {
+  const cfgPath = configPath();
+  if (!existsSync(cfgPath)) return {};
+  try {
+    const parsed = parseFlatToml(readFileSync(cfgPath, 'utf8'));
+    const baseDir = path.dirname(cfgPath);
+    return {
+      contentDir: resolveFromBase(baseDir, parsed.content_dir),
+      frontendDir: resolveFromBase(baseDir, parsed.frontend_dir),
+      frontendCmd: parsed.frontend_cmd?.trim() || undefined,
+      liveUrl: parsed.live_url?.trim() || undefined,
+    };
+  } catch {
+    return {};
   }
-  return {};
+}
+
+function writeLocalConfig(next: EditorConfig): EditorConfig {
+  const cfgPath = configPath();
+  const baseDir = path.dirname(cfgPath);
+  const existing = readLocalConfig();
+  const merged: EditorConfig = {
+    contentDir: next.contentDir !== undefined ? next.contentDir.trim() || undefined : existing.contentDir,
+    frontendDir: next.frontendDir !== undefined ? next.frontendDir.trim() || undefined : existing.frontendDir,
+    frontendCmd: next.frontendCmd !== undefined ? next.frontendCmd.trim() || undefined : existing.frontendCmd,
+    liveUrl: next.liveUrl !== undefined ? next.liveUrl.trim() || undefined : existing.liveUrl,
+  };
+  const toTomlPath = (p?: string) => {
+    if (!p) return '';
+    const rel = path.relative(baseDir, p);
+    return rel && !rel.startsWith('..' + path.sep + '..' + path.sep + '..') ? rel : p;
+  };
+  const lines = ['# Local editor overrides (gitignored).'];
+  const entries: [string, string | undefined][] = [
+    ['content_dir', merged.contentDir ? toTomlPath(merged.contentDir) : undefined],
+    ['frontend_dir', merged.frontendDir ? toTomlPath(merged.frontendDir) : undefined],
+    ['frontend_cmd', merged.frontendCmd],
+    ['live_url', merged.liveUrl],
+  ];
+  for (const [k, v] of entries) {
+    if (v) lines.push(`${k} = ${JSON.stringify(v)}`);
+  }
+  writeFileSync(cfgPath, `${lines.join('\n')}\n`, 'utf8');
+  return readLocalConfig();
+}
+
+function probeReachable(rawUrl?: string): Promise<boolean> {
+  if (!rawUrl) return Promise.resolve(false);
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    return Promise.resolve(false);
+  }
+  const host = parsed.hostname;
+  const port = Number(parsed.port || (parsed.protocol === 'https:' ? 443 : 80));
+  if (!host || !Number.isFinite(port)) return Promise.resolve(false);
+  return new Promise((resolve) => {
+    const socket = net.createConnection({ host, port });
+    socket.setTimeout(350);
+    socket.once('connect', () => {
+      socket.destroy();
+      resolve(true);
+    });
+    socket.once('timeout', () => {
+      socket.destroy();
+      resolve(false);
+    });
+    socket.once('error', () => {
+      socket.destroy();
+      resolve(false);
+    });
+  });
+}
+
+async function currentFrontendStatus(url?: string) {
+  const cfg = readLocalConfig();
+  const targetUrl = url || cfg.liveUrl || 'http://127.0.0.1:3001';
+  const reachable = await probeReachable(targetUrl);
+  const alive = Boolean(
+    managedFrontend &&
+      !managedFrontend.exited &&
+      managedFrontend.child.exitCode === null &&
+      managedFrontend.child.signalCode === null &&
+      !managedFrontend.child.killed,
+  );
+  return {
+    reachable,
+    managedRunning: alive,
+    pid: alive ? managedFrontend?.child.pid : undefined,
+    dir: managedFrontend?.dir ?? cfg.frontendDir,
+    command: managedFrontend?.command ?? cfg.frontendCmd ?? 'corepack pnpm start:frontend',
+    logs: managedFrontend?.logs.slice(-60) ?? [],
+  };
+}
+
+function stopManagedFrontend(): Promise<void> {
+  const entry = managedFrontend;
+  if (!entry) return Promise.resolve();
+  const child = entry.child;
+  if (entry.exited || child.exitCode !== null || child.signalCode !== null) {
+    entry.exited = true;
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    const finish = () => {
+      entry.exited = true;
+      clearTimeout(hardTimer);
+      clearTimeout(giveUpTimer);
+      resolve();
+    };
+    child.once('exit', finish);
+    const sendSignal = (sig: NodeJS.Signals) => {
+      if (child.pid) {
+        try {
+          process.kill(-child.pid, sig);
+          return;
+        } catch {
+          // Process group may have already gone away.
+        }
+      }
+      try {
+        child.kill(sig);
+      } catch {
+        // Ignore already-exited child.
+      }
+    };
+    sendSignal('SIGTERM');
+    const hardTimer = setTimeout(() => sendSignal('SIGKILL'), 1500);
+    const giveUpTimer = setTimeout(finish, 2500);
+  });
 }
 
 const MIME: Record<string, string> = {
@@ -88,6 +236,7 @@ export function devBackend(): Plugin {
     name: 'tailless-dev-backend',
     apply: 'serve',
     configureServer(server) {
+      server.httpServer?.once('close', () => stopManagedFrontend());
       server.middlewares.use('/api', async (req, res) => {
         const url = new URL(req.url ?? '/', 'http://local');
         const send = (status: number, value: unknown) => {
@@ -96,8 +245,49 @@ export function devBackend(): Plugin {
           res.end(JSON.stringify(value));
         };
         try {
-          if (url.pathname === '/config') {
+          if (url.pathname === '/config' && req.method === 'GET') {
             send(200, readLocalConfig());
+          } else if (url.pathname === '/config' && req.method === 'POST') {
+            const payload = JSON.parse(await body(req)) as EditorConfig;
+            send(200, writeLocalConfig(payload));
+          } else if (url.pathname === '/frontend/status') {
+            send(200, await currentFrontendStatus(url.searchParams.get('url') ?? undefined));
+          } else if (url.pathname === '/frontend/start' && req.method === 'POST') {
+            const payload = JSON.parse(await body(req)) as { dir?: string; command?: string; url?: string };
+            const cfg = readLocalConfig();
+            const dir = resolveFromBase(path.dirname(configPath()), payload.dir) ?? cfg.frontendDir;
+            const command = payload.command?.trim() || cfg.frontendCmd || 'corepack pnpm start:frontend';
+            const liveUrl = payload.url?.trim() || cfg.liveUrl || 'http://127.0.0.1:3001';
+            if (!dir || !existsSync(dir) || !statSync(dir).isDirectory()) {
+              send(422, { error: `Frontend folder not found: ${dir || '(unset)'}` });
+              return;
+            }
+            const status = await currentFrontendStatus(liveUrl);
+            if (!status.managedRunning && !status.reachable) {
+              const logs: string[] = [`$ ${command}  (in ${dir})`];
+              const child = spawn('sh', ['-lc', command], {
+                cwd: dir,
+                detached: true,
+                stdio: ['ignore', 'pipe', 'pipe'],
+              });
+              const entry: ManagedFrontend = { child, dir, command, logs, exited: false };
+              child.stdout?.on('data', (d) => appendFrontendLog(logs, String(d)));
+              child.stderr?.on('data', (d) => appendFrontendLog(logs, String(d)));
+              child.once('error', (err) => {
+                entry.exited = true;
+                appendFrontendLog(logs, `Error: ${err.message}`);
+              });
+              child.once('exit', (code, signal) => {
+                entry.exited = true;
+                appendFrontendLog(logs, `Exited (code=${code ?? 'null'}, signal=${signal ?? 'none'})`);
+              });
+              managedFrontend = entry;
+            }
+            send(200, await currentFrontendStatus(liveUrl));
+          } else if (url.pathname === '/frontend/stop' && req.method === 'POST') {
+            const payload = JSON.parse(await body(req).catch(() => '{}')) as { url?: string };
+            await stopManagedFrontend();
+            send(200, await currentFrontendStatus(payload.url));
           } else if (url.pathname === '/list') {
             send(200, JSON.parse(await run(['list', url.searchParams.get('dir') ?? ''])));
           } else if (url.pathname === '/read') {

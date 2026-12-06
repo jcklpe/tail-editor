@@ -24,6 +24,7 @@
     moveSelectionBy,
     newDocument,
     openDocument,
+    openEditorSettings,
     openLiveDoc,
     pasteAfterSelection,
     pasteOverTextSelection,
@@ -49,6 +50,7 @@
   import BlockItem from './components/BlockItem.vue';
   import BlockMenu from './components/BlockMenu.vue';
   import DocumentTitle from './components/DocumentTitle.vue';
+  import EditorSettingsModal from './components/EditorSettingsModal.vue';
   import FindBar from './components/FindBar.vue';
   import FootnoteModal from './components/FootnoteModal.vue';
   import FormatToolbar from './components/FormatToolbar.vue';
@@ -629,6 +631,7 @@
     <SlashMenu />
     <LinkEditor />
     <FootnoteModal />
+    <EditorSettingsModal />
 
     <textarea ref="catcher" class="clipboard-catcher" aria-hidden="true" tabindex="-1" />
 
@@ -642,7 +645,7 @@
         :href="liveHref"
         target="_blank"
         rel="noopener noreferrer"
-        :title="`Open live page: ${liveHref}`"
+        :title="state.frontendStatus.reachable ? `Open live preview: ${liveHref}` : `Start frontend & open: ${liveHref}`"
         @click.prevent="openLiveDoc()"
       ><Icon name="external-link" :size="13" />View live</a>
       <div v-if="state.graph && selectionScope" class="status-scope-group">
@@ -661,6 +664,17 @@
       </div>
       <span v-if="state.status" class="status-note">{{ state.status }}</span>
       <span v-if="state.error" class="status-error">{{ state.error }}</span>
+      <div class="status-right">
+        <button
+          type="button"
+          class="status-btn btn-mini btn-with-icon"
+          title="Open Editor Settings & local frontend server controls"
+          @click="openEditorSettings()"
+        >
+          <span class="status-dot" :class="{ 'is-up': state.frontendStatus.reachable, 'is-starting': state.frontendStarting }" />
+          <Icon name="settings" :size="13" />Editor Settings
+        </button>
+      </div>
     </footer>
   </div>
 </template>

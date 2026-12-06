@@ -546,6 +546,69 @@ h6.text-block { font-size: 0.92rem; }
 .status-btn { border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
 .status-btn:hover { background: var(--line); }
 .status-link { border-radius: 5px; padding: 3px 8px; min-height: 24px; text-decoration: none; font-size: 12px; color: var(--accent); }
+.status-right { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 35%, transparent); display: inline-block; }
+.status-dot.is-up, .server-pill.is-up .status-dot { background: #16a34a; }
+.status-dot.is-starting, .server-pill.is-starting .status-dot { background: #d97706; }
+
+/* Full-Page Editor Settings Sheet Modal */
+.sheet-backdrop { padding: 28px; }
+.editor-settings-sheet {
+  width: min(900px, 100%); height: min(86vh, 760px); max-width: calc(100vw - 48px);
+  display: flex; flex-direction: column;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 6px 6px 0 rgb(12 17 43 / 24%);
+}
+.sheet-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+  padding: 18px 22px 14px; border-bottom: 1px solid var(--line); background: var(--chrome);
+  border-radius: 10px 10px 0 0;
+}
+.sheet-title { margin: 2px 0 4px; font-size: 1.25rem; }
+.sheet-close-btn { border: 1px solid var(--line); background: var(--paper); min-height: 36px; padding: 4px 12px; }
+.sheet-body {
+  flex: 1; overflow: auto; padding: 20px 22px; display: flex; flex-direction: column; gap: 22px;
+}
+.sheet-section { display: grid; gap: 10px; }
+.sheet-section h3 { margin: 0; font-size: 1rem; }
+.sheet-help { margin: 0; font-size: 13px; opacity: 0.75; }
+.sheet-section label { display: grid; gap: 4px; font-size: 12.5px; }
+.sheet-section input {
+  min-height: 40px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 5px; background: var(--paper);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12.5px;
+}
+.sheet-section .inline-row button {
+  min-height: 40px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); cursor: pointer;
+}
+.sheet-grid { display: grid; gap: 12px; }
+.sheet-server-card {
+  display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px;
+  background: color-mix(in srgb, var(--chrome) 65%, transparent);
+}
+.sheet-server-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.server-pill {
+  display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600;
+  padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper);
+}
+.sheet-server-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.sheet-server-actions button, .sheet-foot-actions button {
+  min-height: 36px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); cursor: pointer; font-size: 12.5px;
+}
+.sheet-server-actions .danger { color: var(--danger); }
+button.primary-action { background: var(--accent); color: white; border-color: var(--accent); }
+button.primary-action:hover:not(:disabled) { filter: brightness(1.06); }
+button:disabled { opacity: 0.45; cursor: default; }
+.frontend-logs {
+  margin: 0; max-height: 220px; overflow: auto; padding: 10px 12px; border-radius: 6px;
+  background: #0c112b; color: #e8e9f0; font: 11.5px/1.45 'IBM Plex Mono', ui-monospace, monospace;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.sheet-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 22px;
+  border-top: 1px solid var(--line); background: var(--chrome); border-radius: 0 0 10px 10px;
+}
+.sheet-foot-note { font-size: 12px; opacity: 0.7; }
+.sheet-foot-actions { display: flex; gap: 8px; }
 
 .format-toolbar {
   position: fixed; z-index: 70; display: flex; align-items: center; gap: 2px; padding: 4px;

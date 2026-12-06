@@ -2,7 +2,7 @@
 import type { EditorView } from 'prosemirror-view';
 import { TextSelection } from 'prosemirror-state';
 import { nextTick, reactive, toRaw } from 'vue';
-import { backend, ConflictError, resolveMediaSrc, type DocumentSummary } from './backend';
+import { backend, ConflictError, resolveMediaSrc, type DocumentSummary, type EditorConfig, type FrontendStatus } from './backend';
 import { applyLocal, newNodeId, plainText, siblingsOf, TEXT_TYPES, type Graph, type GraphNode, type Op, type Span } from './graph';
 import { typoraKey } from './typora';
 import { turnInto, type BlockKind } from './blocks';
@@ -60,6 +60,11 @@ export const state = reactive({
   findOpen: false,
   hoveredBlock: null as string | null,
   hoveredGutter: null as string | null,
+  editorSettingsOpen: false,
+  frontendDir: '',
+  frontendCmd: 'corepack pnpm start:frontend',
+  frontendStarting: false,
+  frontendStatus: { reachable: false, managedRunning: false, logs: [] } as FrontendStatus,
   saving: false,
   liveUrl: '',
   status: '',
@@ -248,9 +253,119 @@ export function liveDocUrl(): string {
   return `${base}/writing/${doc.slug}`;
 }
 
+export async function refreshFrontendStatus(): Promise<FrontendStatus> {
+  try {
+    const status = await (await backend).frontendStatus(state.liveUrl || undefined);
+    state.frontendStatus = status;
+    return status;
+  } catch (error) {
+    state.error = (error as Error).message;
+    return state.frontendStatus;
+  }
+}
+
+export async function openEditorSettings() {
+  state.editorSettingsOpen = true;
+  await refreshFrontendStatus();
+}
+
+export async function saveEditorSettings(next: EditorConfig): Promise<EditorConfig | null> {
+  state.error = '';
+  const cleanedUrl = (next.liveUrl ?? '').trim().replace(/\/+$/, '');
+  const payload: EditorConfig = {
+    contentDir: next.contentDir?.trim() || undefined,
+    frontendDir: next.frontendDir?.trim() || undefined,
+    frontendCmd: next.frontendCmd?.trim() || undefined,
+    liveUrl: cleanedUrl || undefined,
+  };
+  try {
+    const saved = await (await backend).saveConfig(payload);
+    state.frontendDir = (saved.frontendDir || '').trim();
+    state.frontendCmd = (saved.frontendCmd || 'corepack pnpm start:frontend').trim();
+    state.liveUrl = (saved.liveUrl || '').trim().replace(/\/+$/, '');
+    remember('tailless.liveUrl', state.liveUrl);
+    if (saved.contentDir && saved.contentDir !== state.dir) {
+      await openFolder(saved.contentDir);
+    }
+    state.status = 'Editor settings saved';
+    await refreshFrontendStatus();
+    return saved;
+  } catch (error) {
+    state.error = `Could not save editor settings: ${(error as Error).message}`;
+    return null;
+  }
+}
+
+export async function pickFrontendFolder(): Promise<string | null> {
+  try {
+    return await (await backend).pickFolder();
+  } catch (error) {
+    state.error = (error as Error).message;
+    return null;
+  }
+}
+
+export async function startFrontendServer() {
+  state.error = '';
+  state.frontendStarting = true;
+  state.status = 'Starting local frontend…';
+  try {
+    const b = await backend;
+    state.frontendStatus = await b.frontendStart({
+      dir: state.frontendDir || undefined,
+      command: state.frontendCmd || undefined,
+      url: state.liveUrl || undefined,
+    });
+    const deadline = Date.now() + 25_000;
+    while (!state.frontendStatus.reachable && Date.now() < deadline) {
+      if (!state.frontendStatus.managedRunning) break;
+      await new Promise((resolve) => setTimeout(resolve, 450));
+      state.frontendStatus = await b.frontendStatus(state.liveUrl || undefined);
+    }
+    if (state.frontendStatus.reachable) {
+      state.status = 'Local frontend ready';
+    } else if (!state.frontendStatus.managedRunning) {
+      state.error = 'Local frontend exited before becoming reachable. Check Editor Settings logs.';
+    } else {
+      state.error = 'Timed out waiting for local frontend preview URL.';
+    }
+  } catch (error) {
+    state.error = `Could not start local frontend: ${(error as Error).message}`;
+  } finally {
+    state.frontendStarting = false;
+  }
+}
+
+export async function stopFrontendServer() {
+  state.error = '';
+  try {
+    state.frontendStatus = await (await backend).frontendStop(state.liveUrl || undefined);
+    state.frontendStarting = false;
+    state.status = 'Local frontend stopped';
+  } catch (error) {
+    state.error = `Could not stop local frontend: ${(error as Error).message}`;
+  }
+}
+
 export async function openLiveDoc() {
   const url = liveDocUrl();
-  if (!url) return;
+  if (!url) {
+    state.editorSettingsOpen = true;
+    return;
+  }
+  const current = await refreshFrontendStatus();
+  if (!current.reachable) {
+    if (!state.frontendDir.trim()) {
+      state.editorSettingsOpen = true;
+      state.status = 'Set a frontend folder in Editor Settings to launch View live';
+      return;
+    }
+    await startFrontendServer();
+    if (!state.frontendStatus.reachable) {
+      state.editorSettingsOpen = true;
+      return;
+    }
+  }
   try {
     await (await backend).openExternal(url);
   } catch (error) {
@@ -259,8 +374,11 @@ export async function openLiveDoc() {
 }
 
 export async function restoreSession() {
-  const cfg = await (await backend).config().catch(() => ({} as { contentDir?: string; liveUrl?: string }));
+  const cfg = await (await backend).config().catch(() => ({} as EditorConfig));
   state.liveUrl = (cfg.liveUrl || recall('tailless.liveUrl') || '').trim().replace(/\/+$/, '');
+  state.frontendDir = (cfg.frontendDir || '').trim();
+  state.frontendCmd = (cfg.frontendCmd || 'corepack pnpm start:frontend').trim();
+  void refreshFrontendStatus();
   // A folder given at launch wins over the remembered one, so `scripts/try` always opens its sandbox.
   const dir = (import.meta.env.VITE_TAILLESS_CONTENT_DIR as string | undefined) || recall('tailless.dir') || cfg.contentDir || '';
   if (dir) await openFolder(dir);

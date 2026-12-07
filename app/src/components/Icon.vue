@@ -228,5 +228,14 @@
       <rect x="3" y="9" width="14" height="4" rx="1" />
       <line x1="3" y1="16" x2="17" y2="16" />
     </template>
+    <template v-else-if="name === 'quote'">
+      <path d="M4.5 7.5h3.5v4.5H5a2 2 0 0 1-1.5-2V6.5a2 2 0 0 1 2-2h1.5" />
+      <path d="M12 7.5h3.5v4.5H12.5a2 2 0 0 1-1.5-2V6.5a2 2 0 0 1 2-2h1.5" />
+    </template>
+    <template v-else-if="name === 'embed'">
+      <polyline points="7 6.5 3.5 10 7 13.5" />
+      <polyline points="13 6.5 16.5 10 13 13.5" />
+      <line x1="11" y1="5" x2="9" y2="15" />
+    </template>
   </svg>
 </template>

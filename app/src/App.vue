@@ -65,6 +65,7 @@
   import SelectField from './components/SelectField.vue';
   import SiteSettingsView from './components/SiteSettingsView.vue';
   import SlashMenu from './components/SlashMenu.vue';
+  import { iconForDocKind, listDocKindOptions, normalizeDocKind } from './docKinds';
 
   const navTab = ref<'docs' | 'outline'>('docs');
   const search = ref('');
@@ -256,13 +257,18 @@
     },
   );
 
-  const normalizeKind = (kind: string) => (kind === 'case-study' ? 'caseStudy' : kind);
+  const docKindValues = computed(() => listDocKindOptions(state.siteTheme.contentTypes, state.docs));
+  const kindFilterOptions = computed(() => [
+    { value: 'all', label: 'All types' },
+    ...docKindValues.value.map((k) => ({ value: k, label: k })),
+  ]);
+  const newKindOptions = computed(() => docKindValues.value.map((k) => ({ value: k, label: k })));
 
   const filteredDocs = computed(() => {
     const q = search.value.trim().toLowerCase();
     return state.docs.filter((doc) => {
       if (doc.kind === 'settings') return false;
-      if (kindFilter.value !== 'all' && normalizeKind(doc.kind) !== kindFilter.value) return false;
+      if (kindFilter.value !== 'all' && normalizeDocKind(doc.kind) !== kindFilter.value) return false;
       if (!q) return true;
       return doc.title.toLowerCase().includes(q) || doc.slug.toLowerCase().includes(q);
     });
@@ -553,9 +559,8 @@
   >
     <div v-if="leftOpen" class="documents-shell">
       <nav class="documents">
-        <div v-if="isMacTauri" class="sidebar-traffic-spacer" data-tauri-drag-region />
-        <div class="sidebar-header-bar">
-          <span class="sidebar-field-label" data-tauri-drag-region>Content path</span>
+        <div class="sidebar-header-bar" :data-tauri-drag-region="isMacTauri ? '' : null">
+          <span class="sidebar-field-label" :data-tauri-drag-region="isMacTauri ? '' : null">Content path</span>
           <button
             type="button"
             class="sidebar-hide-btn icon-btn btn-ghost btn-compact"
@@ -598,20 +603,23 @@
               v-model="kindFilter"
               aria-label="Content type filter"
               button-class="doc-kind-filter"
-              :options="[
-                { value: 'all', label: 'All types' },
-                { value: 'post', label: 'post' },
-                { value: 'caseStudy', label: 'caseStudy' },
-                { value: 'page', label: 'page' },
-              ]"
+              :options="kindFilterOptions"
             />
           </div>
 
           <ul>
             <li v-for="doc in filteredDocs" :key="doc.path" class="doc-row">
               <button class="doc-btn" :class="{ 'is-open': doc.path === state.path }" @click="openDocument(doc.path)">
-                <span>{{ doc.title || doc.slug }}</span>
-                <small>{{ doc.kind === 'case-study' ? 'caseStudy' : doc.kind }}</small>
+                <span class="doc-btn-main">
+                  <Icon
+                    v-if="iconForDocKind(doc.kind, state.siteTheme.contentTypes)"
+                    :name="iconForDocKind(doc.kind, state.siteTheme.contentTypes)!"
+                    :size="14"
+                    class="doc-btn-icon"
+                  />
+                  <span class="doc-btn-title">{{ doc.title || doc.slug }}</span>
+                </span>
+                <small class="doc-btn-kind">{{ normalizeDocKind(doc.kind) }}</small>
               </button>
               <span class="doc-row-actions">
                 <button type="button" title="Duplicate" @click.stop="duplicateDoc(doc.path)"><Icon name="duplicate" :size="14" /></button>
@@ -640,11 +648,7 @@
               aria-label="Content type for new document"
               title="Content type for new document"
               button-class="new-doc-kind"
-              :options="[
-                { value: 'post', label: 'post' },
-                { value: 'caseStudy', label: 'caseStudy' },
-                { value: 'page', label: 'page' },
-              ]"
+              :options="newKindOptions"
             />
           </div>
         </template>

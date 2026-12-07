@@ -22,6 +22,7 @@ export interface SiteContentType {
   type?: string;
   kind: string;
   label: string;
+  icon?: string;
   fields: SiteFieldDef[];
 }
 

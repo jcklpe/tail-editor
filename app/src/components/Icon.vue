@@ -237,5 +237,41 @@
       <polyline points="13 6.5 16.5 10 13 13.5" />
       <line x1="11" y1="5" x2="9" y2="15" />
     </template>
+    <template v-else-if="name === 'doc-page'">
+      <path d="M5 3.5h6.5L15 7v9.5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1Z" />
+      <polyline points="11.5 3.5 11.5 7 15 7" />
+      <line x1="7.5" y1="10.5" x2="12.5" y2="10.5" />
+      <line x1="7.5" y1="13.5" x2="11" y2="13.5" />
+    </template>
+    <template v-else-if="name === 'doc-post'">
+      <rect x="3.5" y="3.5" width="13" height="13" rx="2" />
+      <line x1="6.5" y1="7.5" x2="13.5" y2="7.5" />
+      <line x1="6.5" y1="10.5" x2="13.5" y2="10.5" />
+      <line x1="6.5" y1="13.5" x2="10.5" y2="13.5" />
+    </template>
+    <template v-else-if="name === 'doc-case-study' || name === 'briefcase'">
+      <rect x="3" y="6.5" width="14" height="10" rx="2" />
+      <path d="M7.5 6.5V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 12.5 5v1.5" />
+      <line x1="3" y1="10.5" x2="17" y2="10.5" />
+    </template>
+    <template v-else-if="name === 'bookmark'">
+      <path d="M5.5 4a1.5 1.5 0 0 1 1.5-1.5h6A1.5 1.5 0 0 1 14.5 4v13L10 13.5 5.5 17Z" />
+    </template>
+    <template v-else-if="name === 'book'">
+      <path d="M4 4.5A2 2 0 0 1 6 3h4v13H6a2 2 0 0 0-2 2Z" />
+      <path d="M16 4.5A2 2 0 0 0 14 3h-4v13h4a2 2 0 0 1 2 2Z" />
+    </template>
+    <template v-else-if="name === 'layers'">
+      <polygon points="10 3.5 17 7 10 10.5 3 7 10 3.5" />
+      <polyline points="3 10.5 10 14 17 10.5" />
+      <polyline points="3 14 10 17.5 17 14" />
+    </template>
+    <template v-else-if="name === 'tag'">
+      <path d="M4 10.5V4.5A1.5 1.5 0 0 1 5.5 3h6L17 8.5 11.5 14 6 8.5" />
+      <circle cx="7" cy="6.5" r="1" fill="currentColor" stroke="none" />
+    </template>
+    <template v-else-if="name === 'spark'">
+      <path d="M10 3l1.7 5.3L17 10l-5.3 1.7L10 17l-1.7-5.3L3 10l5.3-1.7Z" />
+    </template>
   </svg>
 </template>

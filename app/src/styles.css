@@ -178,7 +178,7 @@ button.btn-mini, .btn-mini {
 
 .documents, .inspector {
   overflow: auto;
-  padding: 4px 12px 12px;
+  padding: 0 12px 12px;
   background: var(--chrome);
   font-size: 13px;
 }
@@ -194,10 +194,13 @@ button.btn-mini, .btn-mini {
 }
 .sidebar-header-bar {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 6px;
   min-height: 28px;
+}
+.shell.is-mac-tauri .sidebar-header-bar {
+  padding-left: 72px;
 }
 .sidebar-field-label {
   font-size: 11px;
@@ -206,16 +209,17 @@ button.btn-mini, .btn-mini {
   letter-spacing: 0.06em;
   color: color-mix(in srgb, var(--ink) 76%, var(--chrome));
   white-space: nowrap;
+  padding-top: 7px;
 }
 .sidebar-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px; }
 .sidebar-refresh-btn { flex: none; }
-.inspector-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 30px; }
+.inspector-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; min-height: 34px; }
 .sidebar-top .folder, .inspector-top .inspector-tabs { flex: 1; min-width: 0; }
 .inspector-top .inspector-label { flex: 1; align-self: stretch; display: flex; align-items: center; }
-.sidebar-hide-btn, .sidebar-reveal { opacity: 1; }
+.sidebar-hide-btn, .sidebar-reveal { opacity: 1; flex: none; }
 button.sidebar-reveal, .sidebar-reveal {
   position: fixed;
-  top: 7px;
+  top: 0;
   z-index: 30;
   background: transparent;
   border-color: transparent;
@@ -231,10 +235,10 @@ button.sidebar-reveal:focus-visible, .sidebar-reveal:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-.sidebar-reveal--left { left: 10px; }
-.sidebar-reveal--right { right: 10px; }
+.sidebar-reveal--left { left: 12px; }
+.sidebar-reveal--right { right: 12px; }
 .shell.is-mac-tauri button.sidebar-reveal,
-.shell.is-mac-tauri .sidebar-reveal { top: 4px; }
+.shell.is-mac-tauri .sidebar-reveal { top: 0; }
 .shell.is-mac-tauri .sidebar-reveal--left { left: 78px; }
 .shell.is-mac-tauri .sidebar-reveal--right { right: 12px; }
 .canvas-drag-strip {
@@ -271,20 +275,30 @@ button.sidebar-reveal:focus-visible, .sidebar-reveal:focus-visible {
 .doc-row { position: relative; display: flex; align-items: center; }
 .doc-btn {
   flex: 1; min-width: 0; width: 100%; min-height: 44px; overflow: hidden;
-  display: flex; flex-direction: column; align-items: flex-start; justify-content: center; text-align: left;
-  padding: 6px 10px; border: 0; border-radius: 5px; background: none; cursor: pointer;
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; align-content: center;
+  column-gap: 50px; row-gap: 2px; text-align: left;
+  padding: 7px 10px; border: 0; border-radius: 5px; background: none; cursor: pointer;
 }
-.doc-btn span { display: block; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.doc-btn-main {
+  display: inline-flex; align-items: center; gap: 7px;
+  min-width: 0; max-width: 100%; flex: 0 1 auto;
+}
+.doc-btn-icon { flex: none; opacity: 0.78; }
+.doc-btn-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .doc-btn:hover { background: var(--line); }
 .doc-btn.is-open { background: var(--accent); color: var(--on-accent); }
-.doc-btn small { opacity: 0.7; }
+.doc-btn.is-open .doc-btn-icon { opacity: 0.95; }
+.doc-btn-kind { flex: none; font-size: 11px; line-height: 1.25; opacity: 0.72; }
+.doc-btn.is-open .doc-btn-kind { opacity: 0.88; }
 .doc-row-actions {
   position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
   display: none; align-items: center; gap: 2px; padding: 2px; border-radius: 6px;
   background: var(--paper); border: 1px solid var(--line);
 }
-.doc-row:hover .doc-row-actions { display: flex; }
-.doc-row:hover .doc-btn span { padding-right: 94px; }
+.doc-row:hover .doc-row-actions,
+.doc-row:focus-within .doc-row-actions { display: flex; }
+.doc-row:hover .doc-btn-kind,
+.doc-row:focus-within .doc-btn-kind { opacity: 0; }
 .doc-row-actions button {
   border: 0; background: none; min-width: 44px; min-height: 44px; padding: 0; border-radius: 4px; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center;

@@ -244,8 +244,7 @@
 
 <template>
   <aside class="inspector">
-    <div v-if="isMacTauri" class="sidebar-traffic-spacer" data-tauri-drag-region />
-    <div class="inspector-top">
+    <div class="inspector-top" :data-tauri-drag-region="isMacTauri ? '' : null">
       <div v-if="state.graph && state.activeView === 'document'" class="inspector-tabs">
         <button :class="{ 'is-active': tab === 'block' }" @click="tab = 'block'">Block</button>
         <button :class="{ 'is-active': tab === 'doc' }" @click="tab = 'doc'">Content</button>

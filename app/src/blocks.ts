@@ -28,10 +28,14 @@ export type BlockKind =
   | 'details'
   | 'accordion'
   | 'embed'
-  | 'footnotes';
+  | 'footnotes'
+  | 'link'
+  | 'footnote';
 
 // Only non-Markdown media/container inserts belong in the + / / menu; headings, lists, quotes, code, and separators are written inline with Markdown.
 export const BLOCK_KINDS: { kind: BlockKind; label: string; hint: string; keywords: string }[] = [
+  { kind: 'link', label: 'Link', hint: 'Link to page, post, or URL', keywords: 'link href url internal post page case study' },
+  { kind: 'footnote', label: 'Footnote', hint: 'Insert margin note marker [*]', keywords: 'footnote fn margin note citation' },
   { kind: 'image', label: 'Image', hint: 'URL or file', keywords: 'picture photo img figure' },
   { kind: 'gallery', label: 'Gallery', hint: 'Grid or masonry media', keywords: 'photos images videos grid masonry gallery collection' },
   { kind: 'video', label: 'Video', hint: 'MP4, WebM or URL', keywords: 'video movie clip' },

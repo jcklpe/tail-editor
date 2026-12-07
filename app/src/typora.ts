@@ -29,6 +29,7 @@ export interface InlineMatch {
   from: number;
   to: number;
   text: string;
+  suffix?: string;
   mark: 'strong' | 'em' | 's' | 'highlight' | 'code' | 'link';
   href?: string;
 }
@@ -110,10 +111,10 @@ export function findCompletedInlineMatch(text: string): InlineMatch | null {
   const end = text.length;
   const last = text[end - 1]!;
 
-  if (last === ')') {
-    const m = /\[([^[\]\n]+)\]\(([^()\s]+(?:\([^()\n]*\)[^()\s]*)*)\)$/.exec(text);
-    if (m && m[1] && m[2]) {
-      return { from: end - m[0].length, to: end, text: m[1], mark: 'link', href: m[2] };
+  if (last === ')' || /[\s.,;:!?]/.test(last)) {
+    const m = /\[([^[\]\n]+)\]\(([^()\s]+(?:\([^()\n]*\)[^()\s]*)*)\)([\s.,;:!?]?)$/.exec(text);
+    if (m && m[1] && m[2] && (last === ')' || m[3])) {
+      return { from: end - m[0].length, to: end, text: m[1], suffix: m[3] || undefined, mark: 'link', href: m[2] };
     }
   }
 
@@ -373,8 +374,10 @@ function tryInlineInputRule(tr: Transaction, isInsert: boolean, minPos: number):
     match.mark === 'link'
       ? schema.marks.link!.create({ href: match.href })
       : schema.marks[match.mark]!.create();
-  tr.replaceWith(absFrom, absTo, schema.text(match.text, [mark]));
-  const afterPos = absFrom + match.text.length;
+  const nodes = [schema.text(match.text, [mark])];
+  if (match.suffix) nodes.push(schema.text(match.suffix));
+  tr.replaceWith(absFrom, absTo, nodes);
+  const afterPos = absFrom + match.text.length + (match.suffix?.length ?? 0);
   setPos(tr, afterPos);
   tr.setStoredMarks([]);
   return afterPos;

@@ -34,8 +34,8 @@ import { sliceSpans, spanLength } from './spans';
 export type FocusTarget = { id: string; pos: 'start' | 'end' | number };
 // The open slash menu: which block, where the `/` is, what has been typed after it, and where to draw the menu.
 export type SlashState = { id: string; from: number; query: string; x: number; y: number; index: number };
-// The open link editor (⌘K): which block, the current address, and where to draw it.
-export type LinkState = { id: string; href: string; x: number; y: number };
+// The open link editor (⌘K or /link): which block, the current address, optional label insertion when cursor was empty, and where to draw it.
+export type LinkState = { id: string; href: string; x: number; y: number; empty?: boolean };
 // The floating formatting bar above a text selection.
 export type ToolbarState = {
   id: string;
@@ -1031,16 +1031,16 @@ export const setSlashPicker = (picker: (kind: string) => void) => (slashPicker =
 export const pickFromSlash = (kind: string) => slashPicker?.(kind);
 
 // The text block that opened the link editor registers how to apply the address to its selection; an empty address removes the link.
-let linkApplier: ((href: string) => void) | null = null;
-export function openLinkEditor(link: LinkState, apply: (href: string) => void) {
+let linkApplier: ((href: string, label?: string) => void) | null = null;
+export function openLinkEditor(link: LinkState, apply: (href: string, label?: string) => void) {
   state.link = link;
   linkApplier = apply;
 }
-export function applyLink(href: string | null) {
+export function applyLink(href: string | null, label?: string) {
   const apply = linkApplier;
   state.link = null;
   linkApplier = null;
-  if (href !== null) apply?.(href);
+  if (href !== null) apply?.(href, label);
 }
 
 // Converts a block in place (see blocks.ts). Returns false when the conversion does not apply to this block.
@@ -1077,6 +1077,14 @@ export function setHeadingLevel(id: string, level: number, spans: Span[], cursor
 // Slash menu choice. An empty block becomes the chosen kind; a block with text keeps it and the new block goes after it.
 export function chooseBlockKind(id: string, kind: string, spans: Span[]) {
   state.slash = null;
+  if (kind === 'link') {
+    toolbarHandlers.get(id)?.({ kind: 'link' });
+    return;
+  }
+  if (kind === 'footnote') {
+    toolbarHandlers.get(id)?.({ kind: 'footnote' });
+    return;
+  }
   if (kind.startsWith('contract:')) {
     const name = kind.slice('contract:'.length);
     const contract = state.siteTheme.blocks.find((b) => b.name === name);

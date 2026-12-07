@@ -74,7 +74,22 @@
   function pickSlash(kind: string) {
     const slash = slashHere();
     if (!view || !slash) return;
-    view.dispatch(view.state.tr.delete(slash.from, Math.max(slash.from + 1, view.state.selection.from)));
+    const from = slash.from;
+    const to = Math.max(slash.from + 1, view.state.selection.from);
+    view.dispatch(view.state.tr.delete(from, to));
+    state.slash = null;
+    if (kind === 'link') {
+      editLink(view.state);
+      return;
+    }
+    if (kind === 'footnote') {
+      ensureFootnoteAndInsert((note, label) => {
+        if (!view) return;
+        const refNode = schema.nodes.footnoteRef!.create({ note, label });
+        view.dispatch(view.state.tr.insert(from, refNode));
+      });
+      return;
+    }
     void chooseBlockKind(props.node.id, kind, docToSpans(view.state.doc));
   }
 
@@ -94,21 +109,30 @@
     return runs.find((run) => run.from <= pos && pos <= run.to) ?? null;
   }
 
-  // ⌘K: link the selected text, or edit the link the cursor is in.
+  // ⌘K or /link: link the selected text, edit the link at cursor, or insert a new link at an empty cursor.
   function editLink(s: EditorState) {
     if (!view) return true;
     const { from, to, empty } = s.selection;
     const around = empty ? linkAround(s, from) : null;
     const range = around ?? { from, to, href: '' };
-    if (range.from === range.to) return true;
     if (!around) s.doc.nodesBetween(from, to, (child) => {
       const mark = schema.marks.link!.isInSet(child.marks);
       if (mark && !range.href) range.href = mark.attrs.href;
     });
     const box = view.coordsAtPos(range.from);
-    openLinkEditor({ id: props.node.id, href: range.href, x: box.left, y: box.bottom }, (href) => {
+    const isEmpty = range.from === range.to;
+    openLinkEditor({ id: props.node.id, href: range.href, x: box.left, y: box.bottom, empty: isEmpty }, (href, label) => {
       if (!view) return;
       const link = schema.marks.link!;
+      if (isEmpty) {
+        if (href) {
+          const text = label?.trim() || href;
+          const node = schema.text(text, [link.create({ href })]);
+          view.dispatch(view.state.tr.insert(range.from, node));
+        }
+        view.focus();
+        return;
+      }
       let tr = view.state.tr.removeMark(range.from, range.to, link);
       if (href) tr = tr.addMark(range.from, range.to, link.create({ href }));
       view.dispatch(tr);
@@ -325,6 +349,12 @@
           return true;
         }
         const { from, to } = editor.state.selection;
+        const plainPaste = data.getData('text/plain').trim();
+        if (from < to && /^(?:https?:\/\/\S+|\/\S+)$/.test(plainPaste) && !plainPaste.includes('\n')) {
+          const link = schema.marks.link!;
+          editor.dispatch(editor.state.tr.removeMark(from, to, link).addMark(from, to, link.create({ href: plainPaste })));
+          return true;
+        }
         const before = docToSpans(editor.state.doc.cut(0, from));
         const after = docToSpans(editor.state.doc.cut(to));
         const fragment = parseFragment(data.getData(FRAGMENT_TYPE)) ?? parseRichPaste(data.getData('text/html'), data.getData('text/plain'));

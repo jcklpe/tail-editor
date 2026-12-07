@@ -8,8 +8,8 @@
   const position = computed(() => {
     const bar = state.toolbar;
     if (!bar) return {};
-    const top = Math.max(8, bar.y - 42);
-    const left = Math.max(12, Math.min(bar.x, window.innerWidth - 430));
+    const top = bar.y >= 74 ? bar.y - 64 : bar.y + 30;
+    const left = Math.max(12, Math.min(bar.x, window.innerWidth - 520));
     return { left: `${left}px`, top: `${top}px` };
   });
 
@@ -34,7 +34,7 @@
 </script>
 
 <template>
-  <div v-if="state.toolbar" class="format-toolbar" :style="position" @mousedown.prevent>
+  <div v-if="state.toolbar && !state.link" class="format-toolbar" :style="position" @mousedown.prevent>
     <button
       v-for="btn in markButtons"
       :key="btn.mark"

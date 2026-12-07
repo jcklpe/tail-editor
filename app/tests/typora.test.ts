@@ -61,6 +61,14 @@ describe('Typora Markdown matching helpers', () => {
       mark: 'link',
       href: 'https://example.org/a(1)',
     });
+    expect(findCompletedInlineMatch('Read [about](/about/) ')).toEqual({
+      from: 5,
+      to: 22,
+      text: 'about',
+      suffix: ' ',
+      mark: 'link',
+      href: '/about/',
+    });
     expect(findCompletedInlineMatch('snake_case_identifier_')).toBeNull();
     expect(findCompletedInlineMatch('2 * 3 *')).toBeNull();
     expect(findCompletedInlineMatch('**half*')).toBeNull();
@@ -78,9 +86,11 @@ describe('Typora Markdown matching helpers', () => {
     expect(parseDelimiterPair('[', '](https://example.org')).toBeNull();
   });
 
-  it('keeps the + / / picker limited to structured media, container, pullquote, and footnotes inserts', () => {
+  it('keeps the + / / picker limited to structured media, container, pullquote, link, and footnotes inserts', () => {
     const kinds = BLOCK_KINDS.map((k) => k.kind);
     expect(kinds).toEqual([
+      'link',
+      'footnote',
       'image',
       'gallery',
       'video',

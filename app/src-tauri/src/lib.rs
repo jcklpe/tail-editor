@@ -172,7 +172,7 @@ fn resolve_site_theme_dir(explicit: Option<&str>, content_dir: Option<&str>, cfg
     for seed in [content_dir, cfg.content_dir.as_deref(), cfg.frontend_dir.as_deref()].into_iter().flatten() {
         let seed_path = Path::new(seed);
         let Some(parent) = seed_path.parent() else { continue };
-        let preferred = parent.join("my-website-site-theme");
+        let preferred = parent.join("my-website-tailless-site-theme");
         if is_site_theme_dir(&preferred) {
             return Some(std::fs::canonicalize(&preferred).unwrap_or(preferred).to_string_lossy().into_owned());
         }

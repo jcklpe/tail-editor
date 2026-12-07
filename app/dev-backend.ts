@@ -38,7 +38,7 @@ function resolveSiteThemeDir(explicit?: string, contentDir?: string, cfg?: Edito
   for (const seed of [contentDir, cfg?.contentDir, cfg?.frontendDir]) {
     if (!seed) continue;
     const parent = path.dirname(seed);
-    const preferred = path.join(parent, 'my-website-site-theme');
+    const preferred = path.join(parent, 'my-website-tailless-site-theme');
     if (isSiteThemeDir(preferred)) return preferred;
     try {
       const sibling = readdirSync(parent)

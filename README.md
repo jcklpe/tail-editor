@@ -7,7 +7,7 @@ A local-first block editor and content store for a headless, *tailless* CMS: the
 
 Content lives as one JSON file per document (the [content graph format](docs/content-graph.md)). Every change, from the editor or from an agent, goes through the same operations in `tailless-store`: validated as a batch, checked against the revision it was based on, and written atomically.
 
-The project's direction is in the [brief](docs/brief.md); current work is indexed in [TODO.md](TODO.md).
+The project's website is built with [`tailless-website`](https://github.com/jcklpe/tailless-website) ([live site](https://jcklpe.github.io/tailless-website/)); direction is in the [brief](docs/brief.md), and current work is indexed in [TODO.md](TODO.md).
 
 ## Download & Install
 Pre-built desktop downloads for macOS, Windows, and Linux are published on the [GitHub Releases](https://github.com/jcklpe/tail-editor/releases) page:

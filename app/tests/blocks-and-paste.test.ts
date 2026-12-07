@@ -29,6 +29,8 @@ describe('turnInto all block kinds', { timeout: 120_000 }, () => {
     'code',
     'gallery',
     'group',
+    'repeater',
+    'collection',
     'video',
     'audio',
     'file',

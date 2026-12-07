@@ -193,6 +193,11 @@
       <circle cx="10" cy="10" r="2.8" />
       <path d="M10 3.2v1.6M10 15.2v1.6M3.2 10h1.6M15.2 10h1.6M5.2 5.2l1.1 1.1M13.7 13.7l1.1 1.1M14.8 5.2l-1.1 1.1M6.3 13.7l-1.1 1.1" />
     </template>
+    <template v-else-if="name === 'globe'">
+      <circle cx="10" cy="10" r="7" />
+      <ellipse cx="10" cy="10" rx="3" ry="7" />
+      <line x1="3" y1="10" x2="17" y2="10" />
+    </template>
     <template v-else-if="name === 'play'">
       <polygon points="6.5 4.5 16 10 6.5 15.5" fill="currentColor" stroke="none" />
     </template>

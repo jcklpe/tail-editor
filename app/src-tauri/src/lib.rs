@@ -136,9 +136,76 @@ fn percent_decode(input: &str) -> String {
 struct EditorConfig {
     content_dir: Option<String>,
     frontend_dir: Option<String>,
+    site_theme_dir: Option<String>,
     frontend_cmd: Option<String>,
     live_url: Option<String>,
     server_url: Option<String>,
+    editor_theme: Option<String>,
+    appearance: Option<String>,
+}
+
+#[derive(Default, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct SiteThemePayload {
+    dir: Option<String>,
+    content_types: Vec<serde_json::Value>,
+    blocks: Vec<serde_json::Value>,
+    templates: Vec<serde_json::Value>,
+}
+
+fn is_site_theme_dir(path: &Path) -> bool {
+    path.is_dir() && (path.join("content-types").is_dir() || path.join("blocks").is_dir() || path.join("templates").is_dir())
+}
+
+fn resolve_site_theme_dir(explicit: Option<&str>, content_dir: Option<&str>, cfg: &EditorConfig) -> Option<String> {
+    let base = active_config_path().parent().map(Path::to_path_buf).unwrap_or_else(|| PathBuf::from("."));
+    if let Some(dir) = explicit.and_then(|s| resolve_dir_entry(&base, s))
+        && is_site_theme_dir(Path::new(&dir))
+    {
+        return Some(dir);
+    }
+    if let Some(dir) = cfg.site_theme_dir.as_deref()
+        && is_site_theme_dir(Path::new(dir))
+    {
+        return Some(dir.to_string());
+    }
+    for seed in [content_dir, cfg.content_dir.as_deref(), cfg.frontend_dir.as_deref()].into_iter().flatten() {
+        let seed_path = Path::new(seed);
+        let Some(parent) = seed_path.parent() else { continue };
+        let preferred = parent.join("my-website-site-theme");
+        if is_site_theme_dir(&preferred) {
+            return Some(std::fs::canonicalize(&preferred).unwrap_or(preferred).to_string_lossy().into_owned());
+        }
+        let Ok(entries) = std::fs::read_dir(parent) else { continue };
+        let mut matches: Vec<PathBuf> = entries
+            .filter_map(|e| e.ok().map(|entry| entry.path()))
+            .filter(|p| {
+                p.file_name()
+                    .and_then(|n| n.to_str())
+                    .map(|n| n.ends_with("-site-theme") || n == "site-theme")
+                    .unwrap_or(false)
+                    && is_site_theme_dir(p)
+            })
+            .collect();
+        matches.sort();
+        if let Some(first) = matches.into_iter().next() {
+            return Some(std::fs::canonicalize(&first).unwrap_or(first).to_string_lossy().into_owned());
+        }
+    }
+    None
+}
+
+fn read_json_dir(dir: &Path) -> Vec<serde_json::Value> {
+    let Ok(entries) = std::fs::read_dir(dir) else { return Vec::new() };
+    let mut files: Vec<PathBuf> = entries
+        .filter_map(|e| e.ok().map(|entry| entry.path()))
+        .filter(|p| p.extension().and_then(|s| s.to_str()) == Some("json"))
+        .collect();
+    files.sort();
+    files
+        .into_iter()
+        .filter_map(|file| std::fs::read_to_string(file).ok().and_then(|raw| serde_json::from_str(&raw).ok()))
+        .collect()
 }
 
 #[derive(Serialize)]
@@ -268,15 +335,23 @@ fn read_editor_config() -> EditorConfig {
         let Ok(raw) = std::fs::read_to_string(&cfg) else { continue };
         let parsed = parse_flat_toml(&raw);
         let base = cfg.parent().unwrap_or_else(|| Path::new("."));
+        let content_dir = parsed.get("content_dir").and_then(|s| resolve_dir_entry(base, s));
         let frontend_dir = parsed.get("frontend_dir").and_then(|s| resolve_dir_entry(base, s));
         let (preview_url, listen_url) = read_frontend_toml(frontend_dir.as_deref());
-        return EditorConfig {
-            content_dir: parsed.get("content_dir").and_then(|s| resolve_dir_entry(base, s)),
+        let mut config = EditorConfig {
+            content_dir,
             frontend_dir,
+            site_theme_dir: parsed.get("site_theme_dir").and_then(|s| resolve_dir_entry(base, s)),
             frontend_cmd: parsed.get("frontend_cmd").filter(|s| !s.is_empty()).cloned(),
             live_url: preview_url.or_else(|| parsed.get("live_url").filter(|s| !s.is_empty()).cloned()),
             server_url: listen_url.or_else(|| parsed.get("server_url").filter(|s| !s.is_empty()).cloned()),
+            editor_theme: parsed.get("editor_theme").filter(|s| !s.is_empty()).cloned(),
+            appearance: parsed.get("appearance").filter(|s| !s.is_empty()).cloned(),
         };
+        if config.site_theme_dir.is_none() {
+            config.site_theme_dir = resolve_site_theme_dir(None, config.content_dir.as_deref(), &config);
+        }
+        return config;
     }
     EditorConfig::default()
 }
@@ -288,18 +363,24 @@ fn save_editor_config(config: EditorConfig) -> Result<EditorConfig, String> {
     let existing = read_editor_config();
     let content_dir = config.content_dir.map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).or(existing.content_dir);
     let frontend_dir = config.frontend_dir.map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).or(existing.frontend_dir);
+    let site_theme_dir = config.site_theme_dir.map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).or(existing.site_theme_dir);
     let frontend_cmd = config.frontend_cmd.map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).or(existing.frontend_cmd);
     let live_url = config.live_url.map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).or(existing.live_url);
     let server_url = config.server_url.map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).or(existing.server_url);
+    let editor_theme = config.editor_theme.map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).or(existing.editor_theme);
+    let appearance = config.appearance.map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).or(existing.appearance);
     let resolved_frontend = frontend_dir.as_deref().and_then(|s| resolve_dir_entry(base, s));
     write_frontend_toml(resolved_frontend.as_deref(), live_url.as_deref(), server_url.as_deref());
     let mut lines = vec!["# Local editor overrides (gitignored).".to_string()];
     for (key, value) in [
         ("content_dir", content_dir.as_deref()),
         ("frontend_dir", frontend_dir.as_deref()),
+        ("site_theme_dir", site_theme_dir.as_deref()),
         ("frontend_cmd", frontend_cmd.as_deref()),
         ("live_url", live_url.as_deref()),
         ("server_url", server_url.as_deref()),
+        ("editor_theme", editor_theme.as_deref()),
+        ("appearance", appearance.as_deref()),
     ] {
         if let Some(val) = value {
             let escaped = val.replace('\\', "\\\\").replace('"', "\\\"");
@@ -311,6 +392,56 @@ fn save_editor_config(config: EditorConfig) -> Result<EditorConfig, String> {
     }
     std::fs::write(&cfg_path, format!("{}\n", lines.join("\n"))).map_err(message)?;
     Ok(read_editor_config())
+}
+
+#[tauri::command]
+fn load_site_theme(dir: Option<String>, content_dir: Option<String>) -> SiteThemePayload {
+    let cfg = read_editor_config();
+    let Some(resolved) = resolve_site_theme_dir(dir.as_deref(), content_dir.as_deref(), &cfg) else {
+        return SiteThemePayload::default();
+    };
+    let root = Path::new(&resolved);
+    SiteThemePayload {
+        dir: Some(resolved.clone()),
+        content_types: read_json_dir(&root.join("content-types")),
+        blocks: read_json_dir(&root.join("blocks")),
+        templates: read_json_dir(&root.join("templates")),
+    }
+}
+
+#[tauri::command]
+fn save_block_contract(dir: Option<String>, content_dir: Option<String>, contract: serde_json::Value) -> Result<SiteThemePayload, String> {
+    let cfg = read_editor_config();
+    let resolved = resolve_site_theme_dir(dir.as_deref(), content_dir.as_deref(), &cfg)
+        .or_else(|| dir.filter(|s| !s.trim().is_empty()))
+        .ok_or("Site theme folder is not configured")?;
+    let raw_name = contract
+        .get("name")
+        .and_then(|v| v.as_str())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .ok_or("Block contract name is required")?;
+    let safe_name: String = raw_name
+        .chars()
+        .map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' { c.to_ascii_lowercase() } else { '-' })
+        .collect::<String>()
+        .trim_matches('-')
+        .to_string();
+    if safe_name.is_empty() {
+        return Err("Block contract name is invalid".into());
+    }
+    let blocks_dir = Path::new(&resolved).join("blocks");
+    std::fs::create_dir_all(&blocks_dir).map_err(message)?;
+    let mut normalized = contract;
+    if let Some(obj) = normalized.as_object_mut() {
+        obj.insert("schema".into(), serde_json::json!("site-theme/0.1"));
+        obj.insert("type".into(), serde_json::json!("block"));
+        obj.insert("name".into(), serde_json::json!(safe_name));
+    }
+    let out_path = blocks_dir.join(format!("{safe_name}.json"));
+    let body = serde_json::to_string_pretty(&normalized).map_err(message)?;
+    std::fs::write(&out_path, format!("{body}\n")).map_err(message)?;
+    Ok(load_site_theme(Some(resolved), content_dir))
 }
 
 fn probe_url(raw_url: &str) -> bool {
@@ -554,6 +685,8 @@ pub fn run() {
             watch_document,
             read_editor_config,
             save_editor_config,
+            load_site_theme,
+            save_block_contract,
             frontend_status,
             frontend_start,
             frontend_stop,

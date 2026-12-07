@@ -2,10 +2,22 @@
 import type { EditorView } from 'prosemirror-view';
 import { TextSelection } from 'prosemirror-state';
 import { nextTick, reactive, toRaw } from 'vue';
-import { backend, ConflictError, resolveMediaSrc, type DocumentSummary, type EditorConfig, type FrontendStatus } from './backend';
+import {
+  backend,
+  ConflictError,
+  resolveMediaSrc,
+  type DocumentSummary,
+  type EditorConfig,
+  type FrontendStatus,
+  type SiteBlockContract,
+  type SiteFieldDef,
+  type SiteTemplate,
+  type SiteThemePayload,
+} from './backend';
 import { applyLocal, newNodeId, plainText, siblingsOf, TEXT_TYPES, type Graph, type GraphNode, type Op, type Span, type TableCell, type TableRow } from './graph';
 import { typoraKey } from './typora';
-import { turnInto, type BlockKind } from './blocks';
+import { filterKinds, turnInto, turnIntoContract, type BlockKind, type SlashChoice } from './blocks';
+import { initTheme } from './theme';
 import {
   blockRange,
   orderedTextRange,
@@ -36,12 +48,39 @@ export type ToolbarState = {
 // Block handle menu (`⠿`).
 export type BlockMenuState = { id: string; x: number; y: number };
 
+export type EditorActiveView = 'document' | 'site-settings' | 'editor-settings';
+
+function makeScratchPost(): Graph {
+  return {
+    doc: {
+      schema: 'content-graph/0.1',
+      id: 'post-untitled',
+      kind: 'post',
+      slug: 'untitled',
+      title: '',
+      children: ['p-initial'],
+    },
+    nodes: {
+      'p-initial': {
+        id: 'p-initial',
+        type: 'paragraph',
+        inline: [],
+      },
+    },
+    assets: {},
+  };
+}
+
 export const state = reactive({
   dir: '',
   docs: [] as DocumentSummary[],
   path: '',
   graph: null as Graph | null,
   revision: '',
+  activeView: 'document' as EditorActiveView,
+  siteSettingsPath: '',
+  siteSettingsDoc: null as Record<string, unknown> | null,
+  siteSettingsRevision: '',
   selected: null as string | null,
   // Several sibling blocks selected together (see selection.ts). Empty unless at least two are selected; `selected` is null meanwhile.
   range: [] as string[],
@@ -60,8 +99,9 @@ export const state = reactive({
   findOpen: false,
   hoveredBlock: null as string | null,
   hoveredGutter: null as string | null,
-  editorSettingsOpen: false,
   frontendDir: '',
+  siteThemeDir: '',
+  siteTheme: { contentTypes: [], blocks: [], templates: [] } as SiteThemePayload,
   frontendCmd: 'corepack pnpm start:frontend',
   frontendStarting: false,
   frontendStatus: { reachable: false, managedRunning: false, logs: [] } as FrontendStatus,
@@ -99,6 +139,9 @@ state.groupVisuals = loadGroupVisuals();
 
 export const GROUP_ROLE_PRESETS = [
   { value: '', label: 'Default group' },
+  { value: 'hero', label: 'Hero section' },
+  { value: 'testimonials', label: 'Testimonials section' },
+  { value: 'side-projects', label: 'Side projects section' },
   { value: 'callout', label: 'Callout' },
   { value: 'solution', label: 'Solution' },
   { value: 'pair', label: 'Paired content' },
@@ -180,6 +223,16 @@ const recall = (key: string) => {
   }
 };
 
+export async function refreshSiteTheme(explicitDir?: string) {
+  try {
+    const payload = await (await backend).loadSiteTheme(explicitDir || state.siteThemeDir || undefined, state.dir || undefined);
+    state.siteTheme = payload;
+    if (payload.dir) state.siteThemeDir = payload.dir;
+  } catch {
+    state.siteTheme = { contentTypes: [], blocks: [], templates: [] };
+  }
+}
+
 export async function openFolder(dir: string) {
   const api = await backend;
   state.error = '';
@@ -189,6 +242,7 @@ export async function openFolder(dir: string) {
     state.docs = await api.list(dir);
     state.dir = dir;
     remember('tailless.dir', dir);
+    void refreshSiteTheme();
     if (state.path && !state.docs.some((doc) => doc.path === state.path)) {
       const matching =
         (prevSlug &&
@@ -227,7 +281,17 @@ export async function refreshWorkspace() {
 
 export async function pickFolder() {
   const dir = await (await backend).pickFolder();
-  if (dir) await openFolder(dir);
+  if (!dir) return;
+  await openFolder(dir);
+  if (state.activeView === 'site-settings') await loadSiteSettings();
+  const contentDocs = state.docs.filter((doc) => doc.kind !== 'settings');
+  if (!state.path || !contentDocs.some((doc) => doc.path === state.path)) {
+    if (contentDocs[0]) {
+      await openDocument(contentDocs[0].path);
+    } else if (state.dir) {
+      await newDocument('post');
+    }
+  }
 }
 
 // The open file changed on disk. Our own saves are ignored; a change from elsewhere reloads once nothing of ours is waiting.
@@ -258,6 +322,7 @@ export async function openDocument(path: string) {
     state.graph = loaded.graph;
     confirmed = loaded.graph;
     state.revision = loaded.revision;
+    state.activeView = 'document';
     state.selected = null;
     state.range = [];
     state.textRange = null;
@@ -276,13 +341,59 @@ export async function openDocument(path: string) {
   }
 }
 
+export function initScratchPost() {
+  stopWatching?.();
+  stopWatching = null;
+  pendingText.clear();
+  clearHistory();
+  const scratch = makeScratchPost();
+  state.path = '';
+  state.graph = scratch;
+  confirmed = scratch;
+  state.revision = '';
+  state.activeView = 'document';
+  state.selected = null;
+  state.range = [];
+  state.textRange = null;
+  state.focus = { id: 'p-initial', pos: 'start' };
+}
+
 // Makes an untitled document in the open folder, opens it, and puts the cursor in the title with the placeholder name selected.
-export async function newDocument(kind = 'post') {
+export async function newDocument(kind = 'post', template?: SiteTemplate) {
   if (!state.dir) return;
   const api = await backend;
   state.error = '';
   try {
-    const { path } = await api.create(state.dir, 'Untitled', kind);
+    const resolvedKind = template?.kind || kind;
+    const { path } = await api.create(state.dir, 'Untitled', resolvedKind);
+    if (template) {
+      const loaded = await api.read(path);
+      const ops: Op[] = [];
+      for (const oldChild of [...loaded.graph.doc.children]) {
+        ops.push({ op: 'delete', node: oldChild });
+      }
+      const docFields: Record<string, unknown> = { ...(template.doc ?? {}), template: template.id };
+      if (Object.keys(docFields).length) {
+        ops.push({ op: 'setDoc', fields: docFields });
+      }
+      const idMap = new Map<string, string>();
+      const taken = new Set<string>(Object.keys(loaded.graph.nodes).filter((id) => !loaded.graph.doc.children.includes(id)));
+      const cloneSubtree = (oldId: string, parent: string | null, index: number) => {
+        const srcNode = template.nodes[oldId];
+        if (!srcNode) return;
+        const freshId = newNodeId(loaded.graph, srcNode.type, '', taken);
+        idMap.set(oldId, freshId);
+        const clone: GraphNode = structuredClone(srcNode);
+        clone.id = freshId;
+        if (clone.children) clone.children = [];
+        if (parent === null) delete clone.parent;
+        else clone.parent = parent;
+        ops.push({ op: 'insert', node: clone, parent, index });
+        (srcNode.children ?? []).forEach((childId, childIdx) => cloneSubtree(childId, freshId, childIdx));
+      };
+      (template.children ?? []).forEach((rootId, idx) => cloneSubtree(rootId, null, idx));
+      if (ops.length) await api.apply(path, loaded.revision, ops);
+    }
     state.docs = await api.list(state.dir);
     await openDocument(path);
     await nextTick();
@@ -330,8 +441,102 @@ export async function refreshFrontendStatus(): Promise<FrontendStatus> {
 }
 
 export async function openEditorSettings() {
-  state.editorSettingsOpen = true;
+  state.activeView = 'editor-settings';
   await refreshFrontendStatus();
+}
+
+export function toggleEditorSettings() {
+  if (state.activeView === 'editor-settings') {
+    state.activeView = 'document';
+    return;
+  }
+  void openEditorSettings();
+}
+
+export async function loadSiteSettings() {
+  state.error = '';
+  if (!state.dir) {
+    state.siteSettingsPath = '';
+    state.siteSettingsDoc = null;
+    state.siteSettingsRevision = '';
+    return;
+  }
+  const api = await backend;
+  if (!state.docs.length) {
+    state.docs = await api.list(state.dir).catch(() => state.docs);
+  }
+  const entry = state.docs.find((doc) => doc.kind === 'settings');
+  if (!entry) {
+    state.siteSettingsPath = '';
+    state.siteSettingsDoc = {
+      schema: 'content-graph/0.1',
+      id: 'settings-site',
+      kind: 'settings',
+      slug: 'site-settings',
+      title: 'Site Settings',
+      footerLinks: [],
+      children: [],
+    };
+    state.siteSettingsRevision = '';
+    return;
+  }
+  try {
+    const loaded = await api.read(entry.path);
+    state.siteSettingsPath = entry.path;
+    state.siteSettingsDoc = { ...loaded.graph.doc };
+    state.siteSettingsRevision = loaded.revision;
+  } catch (error) {
+    state.error = `Could not read site settings: ${(error as Error).message}`;
+  }
+}
+
+export async function openSiteSettings() {
+  state.activeView = 'site-settings';
+  await loadSiteSettings();
+}
+
+export function toggleSiteSettings() {
+  if (state.activeView === 'site-settings') {
+    state.activeView = 'document';
+    return;
+  }
+  void openSiteSettings();
+}
+
+export function closeSettingsView() {
+  state.activeView = 'document';
+}
+
+export async function saveSiteSettings(fields: Record<string, unknown>) {
+  if (!state.dir) {
+    state.error = 'Choose a content folder in Editor Settings before saving site settings.';
+    return;
+  }
+  const api = await backend;
+  state.error = '';
+  try {
+    let targetPath = state.siteSettingsPath;
+    let baseRevision = state.siteSettingsRevision;
+    if (!targetPath) {
+      const created = await api.create(state.dir, 'Site Settings', 'settings');
+      targetPath = created.path;
+      const loaded = await api.read(targetPath);
+      baseRevision = loaded.revision;
+      state.docs = await api.list(state.dir);
+    }
+    const saved = await api.apply(targetPath, baseRevision, [{ op: 'setDoc', fields }]);
+    state.siteSettingsPath = targetPath;
+    state.siteSettingsDoc = { ...saved.graph.doc };
+    state.siteSettingsRevision = saved.revision;
+    if (state.path === targetPath) {
+      state.graph = saved.graph;
+      confirmed = saved.graph;
+      state.revision = saved.revision;
+    }
+    note('Site settings saved');
+  } catch (error) {
+    state.error = `Could not save site settings: ${(error as Error).message}`;
+  }
 }
 
 export async function saveEditorSettings(next: EditorConfig): Promise<EditorConfig | null> {
@@ -341,13 +546,17 @@ export async function saveEditorSettings(next: EditorConfig): Promise<EditorConf
   const payload: EditorConfig = {
     contentDir: next.contentDir?.trim() || undefined,
     frontendDir: next.frontendDir?.trim() || undefined,
+    siteThemeDir: next.siteThemeDir?.trim() || undefined,
     frontendCmd: next.frontendCmd?.trim() || undefined,
     liveUrl: cleanedUrl || undefined,
     serverUrl: cleanedServer || undefined,
+    editorTheme: next.editorTheme?.trim() || undefined,
+    appearance: next.appearance,
   };
   try {
     const saved = await (await backend).saveConfig(payload);
     state.frontendDir = (saved.frontendDir || '').trim();
+    state.siteThemeDir = (saved.siteThemeDir || '').trim();
     state.frontendCmd = (saved.frontendCmd || 'corepack pnpm start:frontend').trim();
     state.liveUrl = (saved.liveUrl || '').trim().replace(/\/+$/, '');
     state.serverUrl = (saved.serverUrl || 'http://127.0.0.1:3001').trim().replace(/\/+$/, '');
@@ -356,6 +565,7 @@ export async function saveEditorSettings(next: EditorConfig): Promise<EditorConf
     if (saved.contentDir && saved.contentDir !== state.dir) {
       await openFolder(saved.contentDir);
     }
+    await refreshSiteTheme(state.siteThemeDir || undefined);
     state.status = 'Editor settings saved';
     await refreshFrontendStatus();
     return saved;
@@ -376,7 +586,7 @@ export async function pickFrontendFolder(): Promise<string | null> {
 
 export async function startFrontendServer() {
   if (!state.frontendDir.trim()) {
-    state.editorSettingsOpen = true;
+    state.activeView = 'editor-settings';
     state.status = 'Set a frontend folder in Editor Settings';
     return;
   }
@@ -425,19 +635,19 @@ export async function stopFrontendServer() {
 export async function openLiveDoc() {
   const url = liveDocUrl() || state.liveUrl.trim().replace(/\/+$/, '');
   if (!url) {
-    state.editorSettingsOpen = true;
+    state.activeView = 'editor-settings';
     return;
   }
   const current = await refreshFrontendStatus();
   if (!current.reachable) {
     if (!state.frontendDir.trim()) {
-      state.editorSettingsOpen = true;
+      state.activeView = 'editor-settings';
       state.status = 'Set a frontend folder in Editor Settings to start preview';
       return;
     }
     await startFrontendServer();
     if (!state.frontendStatus.reachable) {
-      state.editorSettingsOpen = true;
+      state.activeView = 'editor-settings';
       return;
     }
   }
@@ -448,20 +658,43 @@ export async function openLiveDoc() {
   }
 }
 
+export async function openExternalUrl(url: string) {
+  try {
+    await (await backend).openExternal(url);
+  } catch (error) {
+    state.error = `Could not open ${url}: ${(error as Error).message}`;
+  }
+}
+
 export async function restoreSession() {
   const cfg = await (await backend).config().catch(() => ({} as EditorConfig));
+  if (cfg.appearance === 'light' || cfg.appearance === 'dark' || cfg.appearance === 'system') {
+    initTheme(cfg.appearance);
+  }
   state.liveUrl = (cfg.liveUrl || recall('tailless.liveUrl') || 'http://my-website.localhost').trim().replace(/\/+$/, '');
   state.serverUrl = (cfg.serverUrl || recall('tailless.serverUrl') || 'http://127.0.0.1:3001').trim().replace(/\/+$/, '');
   state.frontendDir = (cfg.frontendDir || '').trim();
+  state.siteThemeDir = (cfg.siteThemeDir || '').trim();
   state.frontendCmd = (cfg.frontendCmd || 'corepack pnpm start:frontend').trim();
   void refreshFrontendStatus();
   // A folder given at launch wins over the remembered one, so `scripts/try` always opens its sandbox.
   const dir = (import.meta.env.VITE_TAILLESS_CONTENT_DIR as string | undefined) || recall('tailless.dir') || cfg.contentDir || '';
   if (dir) await openFolder(dir);
-  // VITE_TAILLESS_DOCUMENT opens a document at start when none is remembered, for scripted checks of the desktop app.
-  const listed = (path: string | undefined) => (path && state.docs.some((doc) => doc.path === path) ? path : '');
-  const path = listed(recall('tailless.path')) || listed(import.meta.env.VITE_TAILLESS_DOCUMENT as string | undefined);
-  if (path) await openDocument(path);
+  else void refreshSiteTheme();
+  const contentDocs = state.docs.filter((doc) => doc.kind !== 'settings');
+  const listed = (path: string | undefined) => (path && contentDocs.some((doc) => doc.path === path) ? path : '');
+  const path =
+    listed(recall('tailless.path')) ||
+    listed(import.meta.env.VITE_TAILLESS_DOCUMENT as string | undefined) ||
+    contentDocs[0]?.path ||
+    '';
+  if (path) {
+    await openDocument(path);
+  } else if (state.dir) {
+    await newDocument('post');
+  } else {
+    initScratchPost();
+  }
 }
 
 // A graph from the store or disk, with typing that has not been sent yet laid on top, so adopting it never takes text away from a block being typed in.
@@ -490,9 +723,11 @@ async function reloadFromDisk(message: string) {
 type SendMode = { kind: 'edit'; textNode?: string } | { kind: 'history' };
 
 function send(rawOps: Op[], mode: SendMode = { kind: 'edit' }): Promise<boolean> {
-  if (!rawOps.length || !state.path || !state.graph) return queue.then(() => false);
+  if (!rawOps.length || !state.graph) return queue.then(() => false);
   let ops = rawOps;
+  let beforeScratch: Graph | null = null;
   try {
+    beforeScratch = confirmed ?? toRaw(state.graph);
     let nextGraph = applyLocal(toRaw(state.graph), ops);
     if (mode.kind === 'edit') {
       const renumberOps = renumberFootnoteOps(nextGraph);
@@ -506,6 +741,11 @@ function send(rawOps: Op[], mode: SendMode = { kind: 'edit' }): Promise<boolean>
     // An operation that does not apply here would not apply in the store either.
     state.error = (error as Error).message;
     return queue.then(() => false);
+  }
+  if (!state.path) {
+    if (mode.kind === 'edit' && beforeScratch && state.graph) record(beforeScratch, state.graph, mode.textNode);
+    confirmed = state.graph;
+    return queue.then(() => true);
   }
   const queuedFor = state.path;
   inFlight++;
@@ -781,10 +1021,14 @@ export function selectAllBlocks() {
   if (children.length) selectRange(children[0]!, children.at(-1)!);
 }
 
+export function slashChoices(query: string): SlashChoice[] {
+  return filterKinds(query, state.siteTheme.blocks);
+}
+
 // The open slash menu's text block registers how to apply a choice, so the menu can be clicked as well as driven by keys.
-let slashPicker: ((kind: BlockKind) => void) | null = null;
-export const setSlashPicker = (picker: (kind: BlockKind) => void) => (slashPicker = picker);
-export const pickFromSlash = (kind: BlockKind) => slashPicker?.(kind);
+let slashPicker: ((kind: string) => void) | null = null;
+export const setSlashPicker = (picker: (kind: string) => void) => (slashPicker = picker);
+export const pickFromSlash = (kind: string) => slashPicker?.(kind);
 
 // The text block that opened the link editor registers how to apply the address to its selection; an empty address removes the link.
 let linkApplier: ((href: string) => void) | null = null;
@@ -831,16 +1075,29 @@ export function setHeadingLevel(id: string, level: number, spans: Span[], cursor
 }
 
 // Slash menu choice. An empty block becomes the chosen kind; a block with text keeps it and the new block goes after it.
-export function chooseBlockKind(id: string, kind: BlockKind, spans: Span[]) {
+export function chooseBlockKind(id: string, kind: string, spans: Span[]) {
   state.slash = null;
+  if (kind.startsWith('contract:')) {
+    const name = kind.slice('contract:'.length);
+    const contract = state.siteTheme.blocks.find((b) => b.name === name);
+    if (!contract || !state.graph) return;
+    const conv = turnIntoContract(state.graph, id, contract, spans);
+    if (!conv) return;
+    pendingText.delete(id);
+    void commit(conv.ops);
+    if (conv.focus && state.graph?.nodes[conv.focus]) focusBlock({ id: conv.focus, pos: 'start' });
+    else if (conv.select && state.graph?.nodes[conv.select]) select(conv.select);
+    return;
+  }
+  const typedKind = kind as BlockKind;
   const empty = !plainText(spans).trim();
-  const insertsAfter = new Set<BlockKind>(['separator', 'image', 'video', 'embed', 'gallery', 'group', 'footnotes']);
-  if (empty || insertsAfter.has(kind)) {
-    if (!convertBlock(id, kind, spans)) insertKindAfter(id, kind);
+  const insertsAfter = new Set<BlockKind>(['separator', 'image', 'video', 'embed', 'gallery', 'group', 'repeater', 'collection', 'footnotes']);
+  if (empty || insertsAfter.has(typedKind)) {
+    if (!convertBlock(id, typedKind, spans)) insertKindAfter(id, typedKind);
     return;
   }
   pendingText.set(id, spans);
-  insertKindAfter(id, kind);
+  insertKindAfter(id, typedKind);
 }
 
 export function convertNodeToKind(id: string, kind: BlockKind) {
@@ -1577,6 +1834,120 @@ export function groupBlocks(ids: string[]) {
   select(id);
 }
 
+export async function saveGroupAsBlockContract(nodeId: string, contract: SiteBlockContract) {
+  const api = await backend;
+  state.error = '';
+  try {
+    const saved = await api.saveBlockContract(state.siteThemeDir || undefined, state.dir || undefined, contract);
+    state.siteTheme = saved;
+    if (saved.dir) state.siteThemeDir = saved.dir;
+    const node = state.graph?.nodes[nodeId];
+    if (node) {
+      const existingFields = ((node.fields as Record<string, unknown>) ?? {});
+      const nextFields: Record<string, unknown> = { ...existingFields };
+      for (const f of contract.fields) {
+        if (!(f.key in nextFields)) {
+          nextFields[f.key] = f.type === 'boolean' ? false : '';
+        }
+      }
+      await setFields(nodeId, { contract: contract.name, fields: nextFields });
+    }
+    note(`Saved block contract "${contract.label || contract.name}"`);
+  } catch (error) {
+    state.error = `Could not save block contract: ${(error as Error).message}`;
+  }
+}
+
+export function blockContractFor(node?: GraphNode): SiteBlockContract | undefined {
+  if (!node || node.type !== 'group' || typeof node.contract !== 'string' || !node.contract.trim()) return undefined;
+  return state.siteTheme.blocks.find((b) => b.name === node.contract);
+}
+
+export function setContractField(nodeId: string, key: string, value: unknown) {
+  const node = state.graph?.nodes[nodeId];
+  if (!node) return;
+  const fields = { ...((node.fields as Record<string, unknown>) ?? {}) };
+  if (value === null || value === undefined || value === '') delete fields[key];
+  else fields[key] = value;
+  void setFields(nodeId, { fields });
+}
+
+export function setRepeaterView(nodeId: string, view: 'list' | 'grid' | 'specs' | 'tabs') {
+  void setFields(nodeId, { view });
+}
+
+export function addRepeaterItem(nodeId: string) {
+  const node = state.graph?.nodes[nodeId];
+  if (!node || node.type !== 'repeater') return;
+  const fields = (Array.isArray(node.fields) ? node.fields : []) as SiteFieldDef[];
+  const row: Record<string, unknown> = {};
+  for (const f of fields) {
+    if (f.type === 'boolean') row[f.key] = false;
+    else if (f.type === 'text' || f.type === 'date' || f.type === 'select') row[f.key] = '';
+  }
+  const items = Array.isArray(node.items) ? [...(node.items as Record<string, unknown>[]), row] : [row];
+  void setFields(nodeId, { items });
+}
+
+export function removeRepeaterItem(nodeId: string, index: number) {
+  const node = state.graph?.nodes[nodeId];
+  if (!node || node.type !== 'repeater') return;
+  const items = Array.isArray(node.items) ? [...(node.items as Record<string, unknown>[])] : [];
+  items.splice(index, 1);
+  void setFields(nodeId, { items });
+}
+
+export function moveRepeaterItem(nodeId: string, index: number, delta: number) {
+  const node = state.graph?.nodes[nodeId];
+  if (!node || node.type !== 'repeater') return;
+  const items = Array.isArray(node.items) ? [...(node.items as Record<string, unknown>[])] : [];
+  const next = index + delta;
+  if (next < 0 || next >= items.length) return;
+  const [picked] = items.splice(index, 1);
+  items.splice(next, 0, picked!);
+  void setFields(nodeId, { items });
+}
+
+export function setRepeaterItemField(nodeId: string, index: number, key: string, value: unknown) {
+  const node = state.graph?.nodes[nodeId];
+  if (!node || node.type !== 'repeater') return;
+  const items = Array.isArray(node.items) ? (node.items as Record<string, unknown>[]).map((item) => ({ ...item })) : [];
+  const row = items[index];
+  if (!row) return;
+  if (value === null || value === undefined || value === '') delete row[key];
+  else row[key] = value;
+  void setFields(nodeId, { items });
+}
+
+export function addRepeaterFieldDef(nodeId: string, def: SiteFieldDef) {
+  const node = state.graph?.nodes[nodeId];
+  if (!node || node.type !== 'repeater') return;
+  const key = def.key.trim().replace(/[^a-zA-Z0-9_-]+/g, '');
+  if (!key) return;
+  const fields = Array.isArray(node.fields) ? [...(node.fields as SiteFieldDef[])] : [];
+  if (fields.some((f) => f.key === key)) return;
+  fields.push({ ...def, key, label: def.label.trim() || key });
+  void setFields(nodeId, { fields });
+}
+
+export function removeRepeaterFieldDef(nodeId: string, key: string) {
+  const node = state.graph?.nodes[nodeId];
+  if (!node || node.type !== 'repeater') return;
+  const fields = (Array.isArray(node.fields) ? (node.fields as SiteFieldDef[]) : []).filter((f) => f.key !== key);
+  const items = (Array.isArray(node.items) ? (node.items as Record<string, unknown>[]) : []).map((row) => {
+    const next = { ...row };
+    delete next[key];
+    return next;
+  });
+  void setFields(nodeId, { fields, items });
+}
+
+export function docInternalUrl(doc: DocumentSummary): string {
+  if (doc.kind === 'page') return doc.slug === 'home' ? '/' : `/${doc.slug}/`;
+  if (doc.kind === 'caseStudy' || doc.kind === 'case-study') return `/case-studies/${doc.slug}`;
+  return `/writing/${doc.slug}`;
+}
+
 export function duplicateBlocks(ids = selectedBlocks()) {
   const graph = state.graph;
   if (!graph || !ids.length) return;
@@ -1599,7 +1970,7 @@ function makeAssetId(graph: Graph, hint: string, fallback = 'media'): string {
 
 export async function uploadMediaFile(
   file: File,
-  target: { kind: 'node'; id: string } | { kind: 'gallery'; id: string } | { kind: 'featured' } | { kind: 'heroPortrait' } | { kind: 'inlineImage'; blockId: string },
+  target: { kind: 'node'; id: string } | { kind: 'gallery'; id: string } | { kind: 'featured' } | { kind: 'inlineImage'; blockId: string },
 ) {
   if (!state.dir || !state.graph) return;
   const api = await backend;
@@ -1632,9 +2003,6 @@ export async function uploadMediaFile(
       await commit(ops);
     } else if (target.kind === 'featured') {
       ops.push({ op: 'setDoc', fields: { featured: assetId } });
-      await commit(ops);
-    } else if (target.kind === 'heroPortrait') {
-      ops.push({ op: 'setDoc', fields: { heroPortrait: assetId } });
       await commit(ops);
     } else if (target.kind === 'inlineImage') {
       await commit(ops);
@@ -2033,7 +2401,7 @@ export function addRichFootnote(footnotesId: string, openModal = true) {
   focusBlock({ id: pId, pos: 'start' });
 }
 
-export function addBlockToContainer(containerId: string, kind: 'paragraph' | 'image' | 'code' | 'list') {
+export function addBlockToContainer(containerId: string, kind: 'paragraph' | 'heading' | 'image' | 'code' | 'list' | 'quote') {
   const graph = state.graph;
   const container = graph?.nodes[containerId];
   if (!graph || !container) return;
@@ -2049,13 +2417,25 @@ export function addBlockToContainer(containerId: string, kind: 'paragraph' | 'im
     focusBlock({ id: itemId, pos: 'start' });
     return;
   }
+  if (kind === 'quote') {
+    const quoteId = newNodeId(graph, 'quote', '', taken);
+    const paraId = newNodeId(graph, 'paragraph', '', taken);
+    void commit([
+      { op: 'insert', node: { id: quoteId, type: 'quote', citation: [], children: [] }, parent: containerId, index },
+      { op: 'insert', node: { id: paraId, type: 'paragraph', inline: [] }, parent: quoteId, index: 0 },
+    ]);
+    focusBlock({ id: paraId, pos: 'start' });
+    return;
+  }
   const id = newNodeId(graph, kind, '', taken);
   const fresh: GraphNode =
     kind === 'image'
       ? { id, type: 'image' }
       : kind === 'code'
         ? { id, type: 'code', text: '' }
-        : { id, type: 'paragraph', inline: [] };
+        : kind === 'heading'
+          ? { id, type: 'heading', level: 2, inline: [] }
+          : { id, type: 'paragraph', inline: [] };
   void commit([{ op: 'insert', node: fresh, parent: containerId, index }]);
   focusBlock({ id, pos: 'start' });
 }
@@ -2194,8 +2574,9 @@ export async function deleteDoc(path: string) {
       state.selected = null;
       state.range = [];
       state.textRange = null;
-      const next = state.docs[0]?.path;
+      const next = state.docs.find((doc) => doc.kind !== 'settings')?.path;
       if (next) await openDocument(next);
+      else await newDocument('post');
     }
     note('Deleted document');
   } catch (error) {

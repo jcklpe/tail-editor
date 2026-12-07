@@ -10,7 +10,18 @@
     "frontendDist": "../dist"
   },
   "app": {
-    "windows": [{ "label": "main", "title": "tail-editor", "width": 1400, "height": 900, "minWidth": 900, "minHeight": 600 }],
+    "windows": [
+      {
+        "label": "main",
+        "title": "tail-editor",
+        "width": 1400,
+        "height": 900,
+        "minWidth": 900,
+        "minHeight": 600,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true
+      }
+    ],
     "security": {
       "csp": "default-src 'self'; img-src 'self' data: http: https: tailless-media:; media-src 'self' http: https: tailless-media:; frame-src https:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src ipc: http://ipc.localhost"
     }

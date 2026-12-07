@@ -44,6 +44,8 @@
     splitTextSelection,
     startFrontendServer,
     state,
+    toggleEditorSettings,
+    toggleSiteSettings,
     undo,
   } from './editor';
   import { canonicalCursorPos } from './typora';
@@ -52,7 +54,7 @@
   import BlockItem from './components/BlockItem.vue';
   import BlockMenu from './components/BlockMenu.vue';
   import DocumentTitle from './components/DocumentTitle.vue';
-  import EditorSettingsModal from './components/EditorSettingsModal.vue';
+  import EditorSettingsView from './components/EditorSettingsView.vue';
   import FindBar from './components/FindBar.vue';
   import FootnoteModal from './components/FootnoteModal.vue';
   import FormatToolbar from './components/FormatToolbar.vue';
@@ -61,12 +63,27 @@
   import LinkEditor from './components/LinkEditor.vue';
   import OutlinePanel from './components/OutlinePanel.vue';
   import SelectField from './components/SelectField.vue';
+  import SiteSettingsView from './components/SiteSettingsView.vue';
   import SlashMenu from './components/SlashMenu.vue';
 
   const navTab = ref<'docs' | 'outline'>('docs');
   const search = ref('');
   const kindFilter = ref('all');
   const newKind = ref('post');
+  const templateMenuOpen = ref(false);
+  const availableTemplates = computed(() =>
+    state.siteTheme.templates.filter((t) => (t.kind || 'page') === newKind.value),
+  );
+  watch(newKind, () => {
+    templateMenuOpen.value = false;
+  });
+  function onCreateClick() {
+    if (availableTemplates.value.length > 0) {
+      templateMenuOpen.value = !templateMenuOpen.value;
+      return;
+    }
+    void newDocument(newKind.value);
+  }
   const bottomComposerEl = ref<HTMLElement | null>(null);
   let lastModABlockId: string | null = null;
 
@@ -92,10 +109,14 @@
     } catch {}
   }
 
-  const leftOpen = ref(loadBool('tailless.leftOpen', true));
-  const rightOpen = ref(loadBool('tailless.rightOpen', true));
+  const leftOpen = ref(loadBool('tailless.leftOpen', false));
+  const rightOpen = ref(loadBool('tailless.rightOpen', false));
   const leftWidth = ref(loadNum('tailless.leftWidth', 280, 220, 440));
   const rightWidth = ref(loadNum('tailless.rightWidth', 320, 280, 500));
+  const isMacTauri =
+    typeof window !== 'undefined' &&
+    '__TAURI_INTERNALS__' in window &&
+    /Mac/i.test(navigator.platform || navigator.userAgent);
   const liveHref = computed(() => liveDocUrl());
 
   interface ScopeCommand {
@@ -240,11 +261,14 @@
   const filteredDocs = computed(() => {
     const q = search.value.trim().toLowerCase();
     return state.docs.filter((doc) => {
+      if (doc.kind === 'settings') return false;
       if (kindFilter.value !== 'all' && normalizeKind(doc.kind) !== kindFilter.value) return false;
       if (!q) return true;
       return doc.title.toLowerCase().includes(q) || doc.slug.toLowerCase().includes(q);
     });
   });
+
+  const contentDocCount = computed(() => state.docs.filter((doc) => doc.kind !== 'settings').length);
 
   const isPreviewStarting = computed(() => state.frontendStarting || (state.frontendStatus.managedRunning && !state.frontendStatus.reachable));
 
@@ -521,6 +545,7 @@
 <template>
   <div
     class="shell"
+    :class="{ 'is-mac-tauri': isMacTauri }"
     :style="{
       '--left-w': leftOpen ? `${leftWidth}px` : '0px',
       '--right-w': rightOpen ? `${rightWidth}px` : '0px',
@@ -528,7 +553,19 @@
   >
     <div v-if="leftOpen" class="documents-shell">
       <nav class="documents">
-        <span class="sidebar-field-label">Content path</span>
+        <div v-if="isMacTauri" class="sidebar-traffic-spacer" data-tauri-drag-region />
+        <div class="sidebar-header-bar">
+          <span class="sidebar-field-label" data-tauri-drag-region>Content path</span>
+          <button
+            type="button"
+            class="sidebar-hide-btn icon-btn btn-ghost btn-compact"
+            title="Hide left sidebar"
+            aria-label="Hide left sidebar"
+            @click="setLeftOpen(false)"
+          >
+            <Icon name="panel-left-close" :size="16" />
+          </button>
+        </div>
         <div class="sidebar-top">
           <button
             class="folder btn-with-icon"
@@ -538,18 +575,19 @@
             <Icon name="folder" />
             <span>{{ state.dir ? state.dir.split('/').slice(-2).join('/') : 'Open folder…' }}</span>
           </button>
-          <div class="sidebar-top-actions">
-            <button type="button" class="icon-btn" title="Refresh folder and open document" @click="refreshWorkspace()">
-              <Icon name="refresh" :size="16" />
-            </button>
-            <button type="button" class="sidebar-hide-btn icon-btn" title="Hide left sidebar" @click="setLeftOpen(false)">
-              <Icon name="panel-left-close" :size="17" />
-            </button>
-          </div>
+          <button
+            type="button"
+            class="icon-btn btn-compact sidebar-refresh-btn"
+            title="Refresh folder and open document"
+            aria-label="Refresh folder and open document"
+            @click="refreshWorkspace()"
+          >
+            <Icon name="refresh" :size="16" />
+          </button>
         </div>
 
         <div class="sidebar-tabs">
-          <button :class="{ 'is-active': navTab === 'docs' }" @click="navTab = 'docs'">Content ({{ state.docs.length }})</button>
+          <button :class="{ 'is-active': navTab === 'docs' }" @click="navTab = 'docs'">Content ({{ contentDocCount }})</button>
           <button :class="{ 'is-active': navTab === 'outline' }" @click="navTab = 'outline'">Page outline</button>
         </div>
 
@@ -565,7 +603,6 @@
                 { value: 'post', label: 'post' },
                 { value: 'caseStudy', label: 'caseStudy' },
                 { value: 'page', label: 'page' },
-                { value: 'settings', label: 'settings' },
               ]"
             />
           </div>
@@ -583,8 +620,21 @@
             </li>
           </ul>
 
+          <div v-if="state.dir && templateMenuOpen && availableTemplates.length" class="template-picker-menu" role="menu">
+            <p class="template-picker-title">Choose a template</p>
+            <button
+              v-for="tpl in availableTemplates"
+              :key="tpl.id"
+              type="button"
+              class="template-picker-item"
+              @click="templateMenuOpen = false; void newDocument(newKind, tpl)"
+            >
+              <span>{{ tpl.label || tpl.id }}</span>
+              <small>{{ tpl.id }}</small>
+            </button>
+          </div>
           <div v-if="state.dir" class="new-doc-row">
-            <button class="new-document btn-with-icon" @click="newDocument(newKind)"><Icon name="plus" />New {{ newKind }}</button>
+            <button class="new-document btn-with-icon" @click="onCreateClick"><Icon name="plus" />New {{ newKind }}</button>
             <SelectField
               v-model="newKind"
               aria-label="Content type for new document"
@@ -605,29 +655,47 @@
     </div>
 
     <main class="canvas" @click="select(null)">
-      <button v-if="!leftOpen" type="button" class="sidebar-reveal sidebar-reveal--left icon-btn" title="Show left sidebar" @click.stop="setLeftOpen(true)">
-        <Icon name="panel-left-open" :size="17" />
+      <div v-if="isMacTauri" class="canvas-drag-strip" data-tauri-drag-region />
+      <button
+        v-if="!leftOpen"
+        type="button"
+        class="sidebar-reveal sidebar-reveal--left icon-btn btn-ghost btn-compact"
+        title="Show left sidebar"
+        aria-label="Show left sidebar"
+        @click.stop="setLeftOpen(true)"
+      >
+        <Icon name="panel-left-open" :size="16" />
       </button>
-      <button v-if="!rightOpen" type="button" class="sidebar-reveal sidebar-reveal--right icon-btn" title="Show right sidebar" @click.stop="setRightOpen(true)">
-        <Icon name="panel-right-open" :size="17" />
+      <button
+        v-if="!rightOpen"
+        type="button"
+        class="sidebar-reveal sidebar-reveal--right icon-btn btn-ghost btn-compact"
+        title="Show right sidebar"
+        aria-label="Show right sidebar"
+        @click.stop="setRightOpen(true)"
+      >
+        <Icon name="panel-right-open" :size="16" />
       </button>
-      <FindBar />
-      <article v-if="state.graph" class="document">
-        <DocumentTitle :key="state.path" />
-        <BlockItem v-for="id in state.graph.doc.children" :id="id" :key="id" />
-        <div
-          v-if="state.graph.doc.kind !== 'settings'"
-          ref="bottomComposerEl"
-          class="bottom-composer"
-          contenteditable="true"
-          data-placeholder="+ Write a paragraph or type / for blocks…"
-          @input="onBottomComposerInput"
-          @keydown.enter.prevent="onBottomComposerEnter"
-          @blur="onBottomComposerBlur"
-          @click.stop
-        />
-      </article>
-      <p v-else class="empty">Open a folder of content graphs, then pick a document.</p>
+      <SiteSettingsView v-if="state.activeView === 'site-settings'" />
+      <EditorSettingsView v-else-if="state.activeView === 'editor-settings'" />
+      <template v-else>
+        <FindBar />
+        <article v-if="state.graph" class="document">
+          <DocumentTitle :key="state.path || 'scratch'" />
+          <BlockItem v-for="id in state.graph.doc.children" :id="id" :key="id" />
+          <div
+            ref="bottomComposerEl"
+            class="bottom-composer"
+            contenteditable="true"
+            data-placeholder="+ Write a paragraph or type / for blocks…"
+            @input="onBottomComposerInput"
+            @keydown.enter.prevent="onBottomComposerEnter"
+            @blur="onBottomComposerBlur"
+            @click.stop
+          />
+        </article>
+        <p v-else class="empty">Open a folder of content graphs, then pick a document.</p>
+      </template>
     </main>
 
     <div v-if="rightOpen" class="inspector-shell">
@@ -639,13 +707,11 @@
     <SlashMenu />
     <LinkEditor />
     <FootnoteModal />
-    <EditorSettingsModal />
 
     <textarea ref="catcher" class="clipboard-catcher" aria-hidden="true" tabindex="-1" />
 
     <footer class="status">
-      <span :title="state.revision ? `Revision ${state.revision}` : ''">{{ state.saving ? 'Saving…' : state.revision ? 'Saved' : '' }}</span>
-      <button v-if="state.graph" class="status-btn btn-mini btn-with-icon" type="button" @click="state.findOpen = !state.findOpen"><Icon name="search" :size="13" />Find (⌘F)</button>
+      <span :title="state.revision ? `Revision ${state.revision}` : ''">{{ state.saving ? 'Saving…' : state.revision ? 'Saved' : !state.path && state.graph ? 'Scratch draft' : '' }}</span>
       <button
         v-if="liveHref || state.frontendDir"
         type="button"
@@ -670,7 +736,8 @@
               : 'Start local preview'
         }}
       </button>
-      <div v-if="state.graph && selectionScope" class="status-scope-group">
+      <button v-if="state.activeView === 'document' && state.graph" class="status-btn btn-mini btn-with-icon" type="button" @click="state.findOpen = !state.findOpen"><Icon name="search" :size="13" />Find (⌘F)</button>
+      <div v-if="state.activeView === 'document' && state.graph && selectionScope" class="status-scope-group">
         <span class="status-scope-label">{{ selectionScope.label }}</span>
         <button
           v-for="cmd in selectionScope.commands"
@@ -690,8 +757,18 @@
         <button
           type="button"
           class="status-btn btn-mini btn-with-icon"
+          :class="{ 'is-active': state.activeView === 'site-settings' }"
+          title="Open Site Settings (site title, footer copy, and footer links)"
+          @click="toggleSiteSettings()"
+        >
+          <Icon name="globe" :size="13" />Site Settings
+        </button>
+        <button
+          type="button"
+          class="status-btn btn-mini btn-with-icon"
+          :class="{ 'is-active': state.activeView === 'editor-settings' }"
           title="Open Editor Settings & local frontend server controls"
-          @click="openEditorSettings()"
+          @click="toggleEditorSettings()"
         >
           <Icon name="settings" :size="13" />Editor Settings
         </button>

@@ -11,7 +11,19 @@ The project's direction is in the [brief](docs/brief.md); current work is indexe
 
 ## Download & Install
 Pre-built desktop downloads for macOS, Windows, and Linux are published on the [GitHub Releases](https://github.com/jcklpe/tail-editor/releases) page:
-- **macOS (Apple Silicon / Intel)**: download the `.dmg` (`aarch64` or `x64`), open it, and drag `tail-editor.app` into **Applications** (or extract the `.app.tar.gz` archive).
+
+- **macOS (Apple Silicon) via Homebrew**:
+  ```sh
+  brew tap jcklpe/tail-editor
+  brew trust jcklpe/tail-editor
+  brew install --cask jcklpe/tail-editor/tail-editor
+  ```
+- **macOS (manual)**: download `tail-editor_<version>_aarch64.dmg` (or `.app.tar.gz`), open it, and drag `tail-editor.app` into **Applications**.
+  - **First launch on macOS (unsigned / unnotarized build)**: macOS Gatekeeper marks downloaded unnotarized apps as quarantined and may warn *"tail-editor is damaged and can't be opened"*. Run once in Terminal after installing:
+    ```sh
+    xattr -cr /Applications/tail-editor.app
+    ```
+    (On some macOS versions, right-clicking `/Applications/tail-editor.app` → **Open** also works.)
 - **Windows**: download the `.exe` or `.msi` installer.
 - **Linux**: download the `.AppImage`, `.deb`, or `.rpm` package.
 

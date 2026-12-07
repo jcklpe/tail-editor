@@ -7,7 +7,7 @@
   import { Decoration, DecorationSet, EditorView } from 'prosemirror-view';
   import type { GraphNode } from '../graph';
   import { docToSpans, sameSpans, schema, spansToDoc } from '../spans';
-  import { filterKinds, SHORTCUTS, type BlockKind } from '../blocks';
+  import { SHORTCUTS, type BlockKind } from '../blocks';
   import { FRAGMENT_TYPE, parseFragment } from '../clipboard';
   import { parseRichPaste } from '../paste';
   import {
@@ -35,6 +35,7 @@
     setHeadingLevel,
     setLastCursor,
     setSlashPicker,
+    slashChoices,
     splitBlock,
     state,
     undo,
@@ -70,7 +71,7 @@
     else if (query !== slash.query) Object.assign(slash, { query, index: 0 });
   }
 
-  function pickSlash(kind: BlockKind) {
+  function pickSlash(kind: string) {
     const slash = slashHere();
     if (!view || !slash) return;
     view.dispatch(view.state.tr.delete(slash.from, Math.max(slash.from + 1, view.state.selection.from)));
@@ -131,7 +132,7 @@
   function moveSlash(delta: number) {
     const slash = slashHere();
     if (!slash) return false;
-    const count = filterKinds(slash.query).length;
+    const count = slashChoices(slash.query).length;
     if (count) slash.index = (slash.index + delta + count) % count;
     return true;
   }
@@ -139,7 +140,7 @@
   function chooseSlash() {
     const slash = slashHere();
     if (!slash) return false;
-    const item = filterKinds(slash.query)[slash.index];
+    const item = slashChoices(slash.query)[slash.index];
     if (!item) {
       state.slash = null;
       return false;

@@ -1,3 +1,6 @@
 [submodule "project-workflows"]
 	path = project-workflows
 	url = https://github.com/jcklpe/project-workflows.git
+[submodule "app/themes/my-website"]
+	path = app/themes/my-website
+	url = https://github.com/jcklpe/my-website-tail-editor-theme.git

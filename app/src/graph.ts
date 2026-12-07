@@ -106,6 +106,7 @@ export const LEAF_TYPES = new Set([
   'file',
   'table',
   'separator',
+  'collection',
   'raw',
 ]);
 

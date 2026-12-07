@@ -8,20 +8,26 @@
     GROUP_TREATMENT_PRESETS,
     addAccordionItem,
     addBlockToContainer,
-    addTableColumn,
-    addTableRow,
-    canGroupBlocks,
-    getGroupVisualLayout,
-    groupBlocks,
     addGalleryImage,
     addGalleryVideo,
+    addRepeaterFieldDef,
+    addRepeaterItem,
+    addTableColumn,
+    addTableRow,
+    blockContractFor,
+    canGroupBlocks,
     convertNodeToKind,
     deleteBlock,
     deleteSelection,
+    getGroupVisualLayout,
+    groupBlocks,
     insertNoteAtCursor,
     openFootnoteModal,
+    removeRepeaterFieldDef,
+    saveGroupAsBlockContract,
     select,
     setAudioSource,
+    setContractField,
     setEmbedUrl,
     setFields,
     setFileSource,
@@ -29,6 +35,7 @@
     setGroupTreatment,
     setGroupVisualLayout,
     setImageSource,
+    setRepeaterView,
     setStyle,
     setVideoSource,
     state,
@@ -36,12 +43,19 @@
     updateAsset,
     uploadMediaFile,
   } from '../editor';
+  import type { SiteFieldDef, SiteFieldType } from '../backend';
   import { orderedTextRange } from '../selection';
   import DocSettings from './DocSettings.vue';
+  import FieldControl from './FieldControl.vue';
   import Icon from './Icon.vue';
   import SelectField from './SelectField.vue';
 
   const emit = defineEmits<{ close: [] }>();
+
+  const isMacTauri =
+    typeof window !== 'undefined' &&
+    '__TAURI_INTERNALS__' in window &&
+    /Mac/i.test(navigator.platform || navigator.userAgent);
 
   const WIDE_TYPES = new Set([
     'image',
@@ -56,6 +70,8 @@
     'quote',
     'pullquote',
     'group',
+    'repeater',
+    'collection',
     'separator',
   ]);
   const IMAGE_WIDTH_PRESETS = [
@@ -115,6 +131,59 @@
       .filter((child): child is GraphNode => Boolean(child));
   });
   const firstChildGroup = computed<GraphNode | null>(() => childNodes.value.find((child) => child.type === 'group') ?? null);
+  const blockContract = computed(() => blockContractFor(node.value));
+  const repeaterFields = computed<SiteFieldDef[]>(() =>
+    Array.isArray(node.value?.fields) ? (node.value.fields as SiteFieldDef[]) : [],
+  );
+  const newRepeaterFieldKey = ref('');
+  const newRepeaterFieldLabel = ref('');
+  const newRepeaterFieldType = ref<SiteFieldType>('text');
+
+  const savingContract = ref(false);
+  const contractNameDraft = ref('');
+  const contractLabelDraft = ref('');
+  const contractFieldsDraft = ref<SiteFieldDef[]>([{ key: 'name', label: 'Name', type: 'text' }]);
+
+  function startContractPrompt() {
+    savingContract.value = true;
+    contractNameDraft.value = '';
+    contractLabelDraft.value = '';
+    contractFieldsDraft.value = [{ key: 'name', label: 'Name', type: 'text' }];
+  }
+
+  async function submitContractFromGroup() {
+    if (!node.value) return;
+    const rawName = (contractNameDraft.value || contractLabelDraft.value)
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    if (!rawName) return;
+    await saveGroupAsBlockContract(node.value.id, {
+      name: rawName,
+      label: contractLabelDraft.value.trim() || rawName,
+      fields: contractFieldsDraft.value.filter((f) => f.key.trim()),
+      children: ['paragraph'],
+    });
+    savingContract.value = false;
+  }
+
+  function addNewRepeaterField() {
+    if (!node.value) return;
+    const label = newRepeaterFieldLabel.value.trim();
+    const key = (newRepeaterFieldKey.value.trim() || label)
+      .toLowerCase()
+      .replace(/[^a-z0-9_]+/g, '_')
+      .replace(/^_+|_+$/g, '');
+    if (!key) return;
+    addRepeaterFieldDef(node.value.id, {
+      key,
+      label: label || key,
+      type: newRepeaterFieldType.value,
+    });
+    newRepeaterFieldKey.value = '';
+    newRepeaterFieldLabel.value = '';
+  }
 
   function nodeSummaryLabel(candidate: GraphNode): string {
     if (candidate.type === 'group') {
@@ -175,16 +244,29 @@
 
 <template>
   <aside class="inspector">
+    <div v-if="isMacTauri" class="sidebar-traffic-spacer" data-tauri-drag-region />
     <div class="inspector-top">
-      <div v-if="state.graph" class="inspector-tabs">
+      <div v-if="state.graph && state.activeView === 'document'" class="inspector-tabs">
         <button :class="{ 'is-active': tab === 'block' }" @click="tab = 'block'">Block</button>
         <button :class="{ 'is-active': tab === 'doc' }" @click="tab = 'doc'">Content</button>
       </div>
-      <span v-else class="inspector-label">Inspector</span>
-      <button type="button" class="sidebar-hide-btn icon-btn" title="Hide right sidebar" @click="emit('close')"><Icon name="panel-right-close" :size="17" /></button>
+      <span v-else class="inspector-label" data-tauri-drag-region>Inspector</span>
+      <button
+        type="button"
+        class="sidebar-hide-btn icon-btn btn-ghost btn-compact"
+        title="Hide right sidebar"
+        aria-label="Hide right sidebar"
+        @click="emit('close')"
+      >
+        <Icon name="panel-right-close" :size="16" />
+      </button>
     </div>
 
-    <DocSettings v-if="tab === 'doc' && state.graph" />
+    <p v-if="state.activeView !== 'document'" class="inspector-empty">
+      Editing settings in the main view. Return to a document to inspect blocks or content metadata.
+    </p>
+
+    <DocSettings v-else-if="tab === 'doc' && state.graph" />
 
     <template v-else-if="textRangeCount">
       <p class="inspector-label">Text across {{ textRangeCount }} blocks</p>
@@ -655,6 +737,23 @@
             @update:model-value="setStyle(node.id, 'role', $event)"
           />
         </div>
+        <div v-if="style.role === 'testimonials'" class="inspector-field">
+          <span class="inspector-field-title">Surface texture</span>
+          <SelectField
+            aria-label="Surface texture"
+            :model-value="String(style.texture ?? 'dots')"
+            :options="[
+              { value: 'none', label: 'none' },
+              { value: 'dots', label: 'dots' },
+              { value: 'paper_grid', label: 'paper_grid' },
+              { value: 'paper_grid_ink', label: 'paper_grid_ink' },
+              { value: 'paper_grid_signal_dots', label: 'paper_grid_signal_dots' },
+              { value: 'blueprint', label: 'blueprint' },
+              { value: 'scanline', label: 'scanline' },
+            ]"
+            @update:model-value="setStyle(node.id, 'texture', $event)"
+          />
+        </div>
         <label v-if="isHorizontalGroupChild">
           Column width
           <input
@@ -673,7 +772,161 @@
         </label>
         <div class="inspector-actions">
           <button type="button" class="btn-with-icon" @click="addBlockToContainer(node.id, 'paragraph')"><Icon name="paragraph" />Paragraph</button>
+          <button type="button" class="btn-with-icon" @click="addBlockToContainer(node.id, 'heading')"><Icon name="plus" />Heading</button>
+          <button type="button" class="btn-with-icon" @click="addBlockToContainer(node.id, 'list')"><Icon name="plus" />List</button>
+          <button type="button" class="btn-with-icon" @click="addBlockToContainer(node.id, 'quote')"><Icon name="plus" />Quote</button>
           <button type="button" class="btn-with-icon" @click="addBlockToContainer(node.id, 'image')"><Icon name="image" />Image</button>
+        </div>
+
+        <div v-if="node.contract" class="inspector-group">
+          <span class="inspector-field-title">Block contract: {{ blockContract?.label || node.contract }}</span>
+          <template v-for="field in (blockContract?.fields ?? [])" :key="field.key">
+            <label>
+              {{ field.label }}
+              <FieldControl
+                :field="field"
+                :model-value="((node.fields as Record<string, unknown>) ?? {})[field.key]"
+                @update:model-value="setContractField(node.id, field.key, $event)"
+              />
+            </label>
+          </template>
+          <button type="button" class="btn-mini" @click="setFields(node.id, { contract: null })">Detach contract</button>
+        </div>
+        <div v-else class="inspector-group">
+          <button v-if="!savingContract" type="button" class="btn-with-icon" @click="startContractPrompt">
+            <Icon name="plus" />Save as block contract…
+          </button>
+          <div v-else class="contract-builder">
+            <span class="inspector-field-title">Save to <code>site-theme/blocks/</code></span>
+            <label>
+              Label
+              <input v-model="contractLabelDraft" placeholder="Testimonial" />
+            </label>
+            <label>
+              Contract ID
+              <input v-model="contractNameDraft" placeholder="testimonial" />
+            </label>
+            <div v-for="(cf, idx) in contractFieldsDraft" :key="idx" class="inline-row">
+              <input v-model="cf.label" placeholder="Field label" />
+              <SelectField
+                :model-value="cf.type"
+                :options="[
+                  { value: 'text', label: 'text' },
+                  { value: 'link', label: 'link' },
+                  { value: 'image', label: 'image' },
+                  { value: 'file', label: 'file' },
+                  { value: 'date', label: 'date' },
+                  { value: 'number', label: 'number' },
+                  { value: 'boolean', label: 'boolean' },
+                ]"
+                @update:model-value="cf.type = $event as SiteFieldType; if (!cf.key) cf.key = cf.label.toLowerCase().replace(/[^a-z0-9]+/g, '_');"
+              />
+              <button type="button" class="btn-mini danger" @click="contractFieldsDraft.splice(idx, 1)">×</button>
+            </div>
+            <div class="inline-row">
+              <button type="button" class="btn-mini" @click="contractFieldsDraft.push({ key: `field_${contractFieldsDraft.length + 1}`, label: '', type: 'text' })">+ Field</button>
+              <button type="button" class="btn-mini primary-action" @click="submitContractFromGroup">Save</button>
+              <button type="button" class="btn-mini" @click="savingContract = false">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <template v-if="node.type === 'repeater'">
+        <div class="inspector-group">
+          <span class="inspector-field-title">Repeater view</span>
+          <div class="segmented" role="group" aria-label="Repeater view">
+            <button
+              v-for="mode in (['list', 'grid', 'specs', 'tabs'] as const)"
+              :key="mode"
+              type="button"
+              :class="{ 'is-active': (node.view || 'list') === mode }"
+              @click="setRepeaterView(node.id, mode)"
+            >
+              {{ mode }}
+            </button>
+          </div>
+        </div>
+        <div class="inspector-group">
+          <span class="inspector-field-title">Fields ({{ repeaterFields.length }})</span>
+          <div v-for="field in repeaterFields" :key="field.key" class="inline-row">
+            <span class="repeater-field-chip">{{ field.label || field.key }} <small>({{ field.type }})</small></span>
+            <button type="button" class="btn-mini danger" title="Remove field" @click="removeRepeaterFieldDef(node.id, field.key)">×</button>
+          </div>
+          <div class="repeater-add-field">
+            <input v-model="newRepeaterFieldLabel" placeholder="New field label" />
+            <div class="inline-row">
+              <SelectField
+                aria-label="New repeater field type"
+                :model-value="newRepeaterFieldType"
+                :options="[
+                  { value: 'text', label: 'text' },
+                  { value: 'link', label: 'link' },
+                  { value: 'image', label: 'image' },
+                  { value: 'file', label: 'file' },
+                  { value: 'date', label: 'date' },
+                  { value: 'number', label: 'number' },
+                  { value: 'boolean', label: 'boolean' },
+                ]"
+                @update:model-value="newRepeaterFieldType = $event as SiteFieldType"
+              />
+              <button type="button" class="btn-mini" @click="addNewRepeaterField">+ Field</button>
+            </div>
+          </div>
+        </div>
+        <div class="inspector-actions">
+          <button type="button" class="btn-with-icon" @click="addRepeaterItem(node.id)"><Icon name="plus" />Add item</button>
+        </div>
+      </template>
+
+      <template v-if="node.type === 'collection'">
+        <div class="inspector-field">
+          <span class="inspector-field-title">Document kind</span>
+          <SelectField
+            aria-label="Collection document kind"
+            :model-value="String(node.kind || 'post')"
+            :options="[
+              { value: 'post', label: 'post (Writing)' },
+              { value: 'caseStudy', label: 'caseStudy (Selected Work)' },
+              { value: 'page', label: 'page' },
+            ]"
+            @update:model-value="setFields(node.id, { kind: $event })"
+          />
+        </div>
+        <label>
+          Limit
+          <input
+            type="number"
+            min="1"
+            max="50"
+            :value="Number(node.limit ?? 6)"
+            @change="setFields(node.id, { limit: Math.max(1, Number(($event.target as HTMLInputElement).value) || 6) })"
+          />
+        </label>
+        <div class="inspector-field">
+          <span class="inspector-field-title">Sort</span>
+          <SelectField
+            aria-label="Collection sort"
+            :model-value="String(node.sort || 'date_desc')"
+            :options="[
+              { value: 'date_desc', label: 'Newest first' },
+              { value: 'date_asc', label: 'Oldest first' },
+              { value: 'title_asc', label: 'Title (A-Z)' },
+            ]"
+            @update:model-value="setFields(node.id, { sort: $event })"
+          />
+        </div>
+        <div class="inspector-field">
+          <span class="inspector-field-title">Presentation view</span>
+          <SelectField
+            aria-label="Collection view"
+            :model-value="String(node.view || 'list')"
+            :options="[
+              { value: 'list', label: 'list' },
+              { value: 'grid', label: 'grid' },
+            ]"
+            @update:model-value="setFields(node.id, { view: $event })"
+          />
         </div>
       </template>
 

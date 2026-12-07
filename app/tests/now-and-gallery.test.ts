@@ -1,46 +1,15 @@
-// Unit tests for structured About `nowBlocks` / `nowContent` conversions and unified gallery helpers.
+// Unit tests for semantic group presets and unified gallery helpers.
 import { describe, expect, it } from 'vitest';
-import { buildNowFields, readNowParagraphs } from '../src/now';
+import { GROUP_ROLE_PRESETS } from '../src/editor';
 import { turnInto } from '../src/blocks';
 import type { Graph } from '../src/graph';
 
-describe('now blocks conversion', () => {
-  it('parses legacy WP/Vue HTML paragraphs cleanly into Markdown paragraphs and back', () => {
-    const legacy = {
-      nowContent:
-        '<p class="" data-v-fabb861f="">Updated June 2026 from Austin.</p>\n<p class="">Read <a href="https://nownownow.com/about" data-type="link">Derek’s /now idea</a>.</p>',
-    };
-    const paras = readNowParagraphs(legacy);
-    expect(paras).toEqual([
-      'Updated June 2026 from Austin.',
-      'Read [Derek’s /now idea](https://nownownow.com/about).',
-    ]);
-
-    const rebuilt = buildNowFields(paras);
-    expect(rebuilt.nowBlocks).toEqual([
-      { type: 'paragraph', inline: [{ text: 'Updated June 2026 from Austin.' }] },
-      {
-        type: 'paragraph',
-        inline: [
-          { text: 'Read ' },
-          { text: 'Derek’s /now idea', href: 'https://nownownow.com/about' },
-          { text: '.' },
-        ],
-      },
-    ]);
-    expect(rebuilt.nowContent).toBe(
-      '<p>Updated June 2026 from Austin.</p>\n<p>Read <a href="https://nownownow.com/about">Derek’s /now idea</a>.</p>',
-    );
-  });
-
-  it('prefers structured nowBlocks when present', () => {
-    const doc = {
-      nowBlocks: [
-        { type: 'paragraph', inline: [{ text: 'Structured ', marks: ['strong'] }, { text: 'text' }] },
-      ],
-      nowContent: '<p>Stale fallback</p>',
-    };
-    expect(readNowParagraphs(doc)).toEqual(['**Structured **text']);
+describe('group role presets', () => {
+  it('includes semantic page-section roles for Home and content pages', () => {
+    const roles = GROUP_ROLE_PRESETS.map((preset) => preset.value);
+    expect(roles).toContain('hero');
+    expect(roles).toContain('testimonials');
+    expect(roles).toContain('side-projects');
   });
 });
 

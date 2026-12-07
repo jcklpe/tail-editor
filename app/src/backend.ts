@@ -1,5 +1,57 @@
 // The editor's only route to stored content. In the desktop app this is Tauri commands backed by tailless-store; in a plain browser it is the dev server's HTTP bridge to the tailless CLI. Both end in the same Rust write path.
-import type { Graph, Op } from './graph';
+import type { Graph, GraphNode, Op } from './graph';
+
+export type SiteFieldType = 'text' | 'link' | 'image' | 'file' | 'select' | 'boolean' | 'number' | 'date';
+
+export interface SiteFieldOption {
+  label: string;
+  value: string;
+}
+
+export interface SiteFieldDef {
+  key: string;
+  label: string;
+  type: SiteFieldType;
+  hint?: string;
+  required?: boolean;
+  options?: Array<string | SiteFieldOption>;
+}
+
+export interface SiteContentType {
+  schema?: string;
+  type?: string;
+  kind: string;
+  label: string;
+  fields: SiteFieldDef[];
+}
+
+export interface SiteBlockContract {
+  schema?: string;
+  type?: string;
+  name: string;
+  label: string;
+  hint?: string;
+  fields: SiteFieldDef[];
+  children?: string[];
+}
+
+export interface SiteTemplate {
+  schema?: string;
+  type?: string;
+  id: string;
+  label: string;
+  kind: string;
+  doc?: Record<string, unknown>;
+  children: string[];
+  nodes: Record<string, GraphNode>;
+}
+
+export interface SiteThemePayload {
+  dir?: string;
+  contentTypes: SiteContentType[];
+  blocks: SiteBlockContract[];
+  templates: SiteTemplate[];
+}
 
 export interface DocumentSummary {
   path: string;
@@ -29,9 +81,12 @@ export class ConflictError extends Error {}
 export interface EditorConfig {
   contentDir?: string;
   frontendDir?: string;
+  siteThemeDir?: string;
   frontendCmd?: string;
   liveUrl?: string;
   serverUrl?: string;
+  editorTheme?: string;
+  appearance?: 'system' | 'light' | 'dark';
 }
 
 export interface FrontendStatus {
@@ -49,6 +104,8 @@ export interface Backend {
   kind: 'desktop' | 'browser';
   config(): Promise<EditorConfig>;
   saveConfig(next: EditorConfig): Promise<EditorConfig>;
+  loadSiteTheme(dir?: string, contentDir?: string): Promise<SiteThemePayload>;
+  saveBlockContract(dir: string | undefined, contentDir: string | undefined, contract: SiteBlockContract): Promise<SiteThemePayload>;
   frontendStatus(url?: string, serverUrl?: string): Promise<FrontendStatus>;
   frontendStart(opts: { dir?: string; command?: string; url?: string; serverUrl?: string }): Promise<FrontendStatus>;
   frontendStop(url?: string, serverUrl?: string): Promise<FrontendStatus>;
@@ -96,6 +153,8 @@ async function desktopBackend(): Promise<Backend> {
     kind: 'desktop',
     config: () => call('read_editor_config', {}),
     saveConfig: (next) => call('save_editor_config', { config: next }),
+    loadSiteTheme: (dir, contentDir) => call('load_site_theme', { dir, contentDir }),
+    saveBlockContract: (dir, contentDir, contract) => call('save_block_contract', { dir, contentDir, contract }),
     frontendStatus: (url, serverUrl) => call('frontend_status', { url, serverUrl }),
     frontendStart: (opts) => call('frontend_start', opts),
     frontendStop: (url, serverUrl) => call('frontend_stop', { url, serverUrl }),
@@ -139,6 +198,23 @@ function browserBackend(): Backend {
     config: () => request<EditorConfig>('/api/config').catch(() => ({})),
     saveConfig: (next) =>
       request<EditorConfig>('/api/config', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(next) }),
+    loadSiteTheme: (dir, contentDir) => {
+      const qs = new URLSearchParams();
+      if (dir) qs.set('dir', dir);
+      if (contentDir) qs.set('contentDir', contentDir);
+      const q = qs.toString();
+      return request<SiteThemePayload>(q ? `/api/site-theme?${q}` : '/api/site-theme').catch(() => ({
+        contentTypes: [],
+        blocks: [],
+        templates: [],
+      }));
+    },
+    saveBlockContract: (dir, contentDir, contract) =>
+      request<SiteThemePayload>('/api/site-theme/block', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ dir, contentDir, contract }),
+      }),
     frontendStatus: (url, serverUrl) => {
       const qs = new URLSearchParams();
       if (url) qs.set('url', url);

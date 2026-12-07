@@ -1,7 +1,7 @@
 // Browser-mode backend for development: the same commands the Tauri app exposes, served over HTTP.
 // Reads and writes go through the `tailless-cli` binary, so the browser build uses the exact write path the desktop app and agents use.
 import { execFile, spawn, type ChildProcess } from 'node:child_process';
-import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import net from 'node:net';
 import path from 'node:path';
@@ -14,9 +14,72 @@ const cli = path.join(coreRoot, 'target/debug/tailless-cli');
 interface EditorConfig {
   contentDir?: string;
   frontendDir?: string;
+  siteThemeDir?: string;
   frontendCmd?: string;
   liveUrl?: string;
   serverUrl?: string;
+  editorTheme?: string;
+  appearance?: 'system' | 'light' | 'dark';
+}
+
+function isSiteThemeDir(dir?: string): dir is string {
+  if (!dir || !existsSync(dir) || !statSync(dir).isDirectory()) return false;
+  return ['content-types', 'blocks', 'templates'].some((sub) => {
+    const p = path.join(dir, sub);
+    return existsSync(p) && statSync(p).isDirectory();
+  });
+}
+
+function resolveSiteThemeDir(explicit?: string, contentDir?: string, cfg?: EditorConfig): string | undefined {
+  const baseDir = path.dirname(configPath());
+  const direct = resolveFromBase(baseDir, explicit);
+  if (isSiteThemeDir(direct)) return direct;
+  if (isSiteThemeDir(cfg?.siteThemeDir)) return cfg?.siteThemeDir;
+  for (const seed of [contentDir, cfg?.contentDir, cfg?.frontendDir]) {
+    if (!seed) continue;
+    const parent = path.dirname(seed);
+    const preferred = path.join(parent, 'my-website-site-theme');
+    if (isSiteThemeDir(preferred)) return preferred;
+    try {
+      const sibling = readdirSync(parent)
+        .filter((name) => name.endsWith('-site-theme') || name === 'site-theme')
+        .sort()
+        .map((name) => path.join(parent, name))
+        .find((p) => isSiteThemeDir(p));
+      if (sibling) return sibling;
+    } catch {
+      // Ignore unreadable parent folders.
+    }
+  }
+  return undefined;
+}
+
+function readJsonDir(dir: string): unknown[] {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((name) => name.endsWith('.json'))
+    .sort()
+    .flatMap((name) => {
+      try {
+        return [JSON.parse(readFileSync(path.join(dir, name), 'utf8'))];
+      } catch {
+        return [];
+      }
+    });
+}
+
+function loadSiteThemePayload(dir?: string, contentDir?: string) {
+  const cfg = readLocalConfig();
+  const resolved = resolveSiteThemeDir(dir, contentDir, cfg);
+  if (!resolved) {
+    return { contentTypes: [], blocks: [], templates: [] };
+  }
+  return {
+    dir: resolved,
+    contentTypes: readJsonDir(path.join(resolved, 'content-types')),
+    blocks: readJsonDir(path.join(resolved, 'blocks')),
+    templates: readJsonDir(path.join(resolved, 'templates')),
+  };
 }
 
 interface ManagedFrontend {
@@ -105,15 +168,23 @@ function readLocalConfig(): EditorConfig {
   try {
     const parsed = parseFlatToml(readFileSync(cfgPath, 'utf8'));
     const baseDir = path.dirname(cfgPath);
+    const contentDir = resolveFromBase(baseDir, parsed.content_dir);
     const frontendDir = resolveFromBase(baseDir, parsed.frontend_dir);
     const frontendToml = readFrontendToml(frontendDir);
-    return {
-      contentDir: resolveFromBase(baseDir, parsed.content_dir),
+    const rawConfig: EditorConfig = {
+      contentDir,
       frontendDir,
+      siteThemeDir: resolveFromBase(baseDir, parsed.site_theme_dir),
       frontendCmd: parsed.frontend_cmd?.trim() || undefined,
       liveUrl: frontendToml.previewUrl || parsed.live_url?.trim() || undefined,
       serverUrl: frontendToml.previewListenUrl || parsed.server_url?.trim() || undefined,
+      editorTheme: parsed.editor_theme?.trim() || undefined,
+      appearance: (parsed.appearance?.trim() as EditorConfig['appearance']) || undefined,
     };
+    if (!rawConfig.siteThemeDir) {
+      rawConfig.siteThemeDir = resolveSiteThemeDir(undefined, contentDir, rawConfig);
+    }
+    return rawConfig;
   } catch {
     return {};
   }
@@ -126,9 +197,12 @@ function writeLocalConfig(next: EditorConfig): EditorConfig {
   const merged: EditorConfig = {
     contentDir: next.contentDir !== undefined ? next.contentDir.trim() || undefined : existing.contentDir,
     frontendDir: next.frontendDir !== undefined ? next.frontendDir.trim() || undefined : existing.frontendDir,
+    siteThemeDir: next.siteThemeDir !== undefined ? next.siteThemeDir.trim() || undefined : existing.siteThemeDir,
     frontendCmd: next.frontendCmd !== undefined ? next.frontendCmd.trim() || undefined : existing.frontendCmd,
     liveUrl: next.liveUrl !== undefined ? next.liveUrl.trim() || undefined : existing.liveUrl,
     serverUrl: next.serverUrl !== undefined ? next.serverUrl.trim() || undefined : existing.serverUrl,
+    editorTheme: next.editorTheme !== undefined ? next.editorTheme.trim() || undefined : existing.editorTheme,
+    appearance: next.appearance ?? existing.appearance,
   };
   const resolvedFrontend = resolveFromBase(baseDir, merged.frontendDir);
   writeFrontendToml(resolvedFrontend, merged.liveUrl, merged.serverUrl);
@@ -141,9 +215,12 @@ function writeLocalConfig(next: EditorConfig): EditorConfig {
   const entries: [string, string | undefined][] = [
     ['content_dir', merged.contentDir ? toTomlPath(merged.contentDir) : undefined],
     ['frontend_dir', merged.frontendDir ? toTomlPath(merged.frontendDir) : undefined],
+    ['site_theme_dir', merged.siteThemeDir ? toTomlPath(merged.siteThemeDir) : undefined],
     ['frontend_cmd', merged.frontendCmd],
     ['live_url', merged.liveUrl],
     ['server_url', merged.serverUrl],
+    ['editor_theme', merged.editorTheme],
+    ['appearance', merged.appearance],
   ];
   for (const [k, v] of entries) {
     if (v) lines.push(`${k} = ${JSON.stringify(v)}`);
@@ -383,6 +460,36 @@ export function devBackend(): Plugin {
             res.statusCode = 200;
             res.setHeader('content-type', MIME[path.extname(target).toLowerCase()] ?? 'application/octet-stream');
             res.end(await readFile(target));
+          } else if (url.pathname === '/site-theme' && req.method === 'GET') {
+            send(
+              200,
+              loadSiteThemePayload(
+                url.searchParams.get('dir') ?? undefined,
+                url.searchParams.get('contentDir') ?? undefined,
+              ),
+            );
+          } else if (url.pathname === '/site-theme/block' && req.method === 'POST') {
+            const { dir, contentDir, contract } = JSON.parse(await body(req)) as {
+              dir?: string;
+              contentDir?: string;
+              contract: Record<string, unknown>;
+            };
+            const cfg = readLocalConfig();
+            const resolved = resolveSiteThemeDir(dir, contentDir, cfg) ?? resolveFromBase(path.dirname(configPath()), dir);
+            if (!resolved) {
+              send(422, { error: 'Site theme folder is not configured' });
+              return;
+            }
+            const rawName = String(contract?.name ?? '').trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '');
+            if (!rawName) {
+              send(422, { error: 'Block contract name is required' });
+              return;
+            }
+            const blocksDir = path.join(resolved, 'blocks');
+            mkdirSync(blocksDir, { recursive: true });
+            const normalized = { schema: 'site-theme/0.1', type: 'block', ...contract, name: rawName };
+            writeFileSync(path.join(blocksDir, `${rawName}.json`), `${JSON.stringify(normalized, null, 2)}\n`, 'utf8');
+            send(200, loadSiteThemePayload(resolved, contentDir));
           } else {
             send(404, { error: 'not found' });
           }

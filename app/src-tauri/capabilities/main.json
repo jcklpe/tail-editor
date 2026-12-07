@@ -2,5 +2,5 @@
   "identifier": "main-window",
   "description": "The editor window can call the content commands and open a folder picker.",
   "windows": ["main"],
-  "permissions": ["core:default", "dialog:allow-open"]
+  "permissions": ["core:default", "core:window:allow-start-dragging", "dialog:allow-open"]
 }

@@ -1,10 +1,9 @@
 <script setup lang="ts">
   // The block menu opened by typing `/`. Keys are handled by the text block that opened it; this only draws the choices and takes clicks.
   import { computed } from 'vue';
-  import { filterKinds } from '../blocks';
-  import { pickFromSlash, state } from '../editor';
+  import { pickFromSlash, slashChoices, state } from '../editor';
 
-  const items = computed(() => (state.slash ? filterKinds(state.slash.query) : []));
+  const items = computed(() => (state.slash ? slashChoices(state.slash.query) : []));
   const position = computed(() => {
     const slash = state.slash;
     if (!slash) return {};

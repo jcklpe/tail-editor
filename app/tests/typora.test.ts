@@ -91,6 +91,8 @@ describe('Typora Markdown matching helpers', () => {
       'details',
       'accordion',
       'group',
+      'repeater',
+      'collection',
       'pullquote',
       'footnotes',
     ]);

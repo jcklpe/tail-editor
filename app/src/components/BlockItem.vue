@@ -7,9 +7,11 @@
     addChildParagraph,
     addGalleryImage,
     addGalleryVideo,
+    addRepeaterItem,
     addRichFootnote,
     addTableColumn,
     addTableRow,
+    blockContractFor,
     convertBlock,
     embedPreviewUrl,
     focusNeighbour,
@@ -18,20 +20,25 @@
     mediaSrc,
     moveBy,
     moveNextTo,
+    moveRepeaterItem,
     openFootnoteModal,
     openInsertPickerAfter,
     removeAccordionItem,
     removeFootnote,
     removeGalleryItem,
+    removeRepeaterItem,
     removeTableColumn,
     removeTableRow,
     select,
     setAudioSource,
+    setContractField,
     setEmbedUrl,
     setFields,
     setFileSource,
     setGroupVisualLayout,
     setImageSource,
+    setRepeaterItemField,
+    setRepeaterView,
     setStyle,
     setVideoSource,
     state,
@@ -40,6 +47,8 @@
     uploadMediaFile,
     type FootnoteItem,
   } from '../editor';
+  import type { DocumentSummary, SiteFieldDef } from '../backend';
+  import FieldControl from './FieldControl.vue';
   import Icon from './Icon.vue';
   import SpanField from './SpanField.vue';
   import TextBlock from './TextBlock.vue';
@@ -60,6 +69,8 @@
     'quote',
     'pullquote',
     'group',
+    'repeater',
+    'collection',
     'separator',
   ]);
 
@@ -147,6 +158,50 @@
   const embedIframe = computed(() => (typeof node.value?.url === 'string' ? embedPreviewUrl(node.value.url) : null));
   const notes = computed(() => (node.value?.notes as FootnoteItem[] | undefined) ?? []);
   const richFootnoteIds = computed(() => (node.value?.type === 'footnotes' ? children.value : []));
+  const blockContract = computed(() => blockContractFor(node.value));
+  const contractFields = computed(() => ((node.value?.fields as Record<string, unknown>) ?? {}));
+  const contractFieldDefs = computed<SiteFieldDef[]>(() => {
+    if (blockContract.value) return blockContract.value.fields;
+    return Object.keys(contractFields.value).map((key) => ({ key, label: key, type: 'text' }));
+  });
+  const activeTabIndex = ref(0);
+  const repeaterView = computed<'list' | 'grid' | 'specs' | 'tabs'>(() => {
+    const v = String(node.value?.view ?? 'list');
+    return v === 'grid' || v === 'specs' || v === 'tabs' ? v : 'list';
+  });
+  const repeaterFields = computed<SiteFieldDef[]>(() => (Array.isArray(node.value?.fields) ? (node.value.fields as SiteFieldDef[]) : []));
+  const repeaterItems = computed<Record<string, unknown>[]>(() =>
+    Array.isArray(node.value?.items) ? (node.value.items as Record<string, unknown>[]) : [],
+  );
+  watch(
+    () => repeaterItems.value.length,
+    (len) => {
+      if (activeTabIndex.value >= len) activeTabIndex.value = Math.max(0, len - 1);
+    },
+  );
+  const collectionDocs = computed<DocumentSummary[]>(() => {
+    if (node.value?.type !== 'collection') return [];
+    const kind = String(node.value.kind || 'post');
+    const sort = String(node.value.sort || 'date_desc');
+    const limit = Math.max(1, Number(node.value.limit ?? 6) || 6);
+    const matching = state.docs.filter((doc) => doc.kind === kind || (kind === 'caseStudy' && doc.kind === 'case-study'));
+    const sorted = [...matching].sort((a, b) => {
+      if (sort === 'title_asc') return (a.title || a.slug).localeCompare(b.title || b.slug);
+      const da = a.date ?? '';
+      const db = b.date ?? '';
+      return sort === 'date_asc' ? da.localeCompare(db) : db.localeCompare(da);
+    });
+    return sorted.slice(0, limit);
+  });
+
+  function repeaterRowTitle(row: Record<string, unknown>, idx: number): string {
+    for (const f of repeaterFields.value) {
+      if (f.type === 'text' && typeof row[f.key] === 'string' && String(row[f.key]).trim()) {
+        return String(row[f.key]);
+      }
+    }
+    return `Item ${idx + 1}`;
+  }
 
   function richFootnoteSummary(fnId: string): string {
     const fn = state.graph?.nodes[fnId];
@@ -723,11 +778,12 @@
     </blockquote>
 
     <template v-else-if="node.type === 'group'">
-      <div v-if="groupRole || groupVisualLayout === 'horizontal' || state.selected === id || state.hoveredBlock === id" class="container-header">
+      <div v-if="node.contract || groupRole || groupVisualLayout === 'horizontal' || state.selected === id || state.hoveredBlock === id" class="container-header">
         <button type="button" class="entry-label btn-mini btn-ghost" @click.stop="select(id)">
-          <Icon name="group" :size="12" />Group{{ groupRole ? ` · ${groupRole}` : '' }}
+          <Icon name="group" :size="12" />{{ node.contract ? (blockContract?.label || node.contract) : `Group${groupRole ? ` · ${groupRole}` : ''}` }}
         </button>
         <button
+          v-if="!node.contract"
           type="button"
           class="btn-mini btn-ghost"
           title="Toggle editor-only horizontal/vertical preview (not saved to JSON)"
@@ -737,11 +793,95 @@
           {{ groupVisualLayout === 'horizontal' ? 'Layout: Side-by-side' : 'Layout: Stacked' }}
         </button>
       </div>
+      <div v-if="node.contract && contractFieldDefs.length" class="contract-fields-grid" @click.stop="select(id)">
+        <div v-for="field in contractFieldDefs" :key="field.key" class="contract-field-row">
+          <span v-if="field.type !== 'boolean'" class="contract-field-label">{{ field.label }}</span>
+          <FieldControl
+            :field="field"
+            :model-value="contractFields[field.key]"
+            @update:model-value="setContractField(id, field.key, $event)"
+          />
+        </div>
+      </div>
       <div class="group-body" :class="{ 'is-horizontal': groupVisualLayout === 'horizontal', 'is-media-right': groupVisualLayout === 'horizontal' && style.mediaPosition === 'right' }" :style="groupGridStyle">
         <BlockItem v-for="child in children" :id="child" :key="child" />
       </div>
       <button v-if="!children.length || state.selected === id" class="inline-add btn-with-icon" type="button" @click.stop="addChildParagraph(id)"><Icon name="paragraph" />Paragraph</button>
     </template>
+
+    <div v-else-if="node.type === 'repeater'" class="repeater-block" :class="`is-view-${repeaterView}`">
+      <div class="container-header">
+        <button type="button" class="entry-label btn-mini btn-ghost" @click.stop="select(id)">
+          Repeater · {{ repeaterItems.length }} {{ repeaterItems.length === 1 ? 'item' : 'items' }}
+        </button>
+        <div class="repeater-view-pills" @click.stop>
+          <button
+            v-for="mode in (['list', 'grid', 'specs', 'tabs'] as const)"
+            :key="mode"
+            type="button"
+            class="btn-mini"
+            :class="{ 'is-active': repeaterView === mode }"
+            @click="setRepeaterView(id, mode)"
+          >
+            {{ mode }}
+          </button>
+        </div>
+      </div>
+
+      <div v-if="repeaterView === 'tabs' && repeaterItems.length" class="repeater-tabs-bar" @click.stop>
+        <button
+          v-for="(row, idx) in repeaterItems"
+          :key="idx"
+          type="button"
+          class="btn-mini"
+          :class="{ 'is-active': activeTabIndex === idx }"
+          @click="activeTabIndex = idx"
+        >
+          {{ repeaterRowTitle(row, idx) }}
+        </button>
+      </div>
+
+      <div class="repeater-items" :class="`is-view-${repeaterView}`">
+        <template v-for="(row, idx) in repeaterItems" :key="idx">
+          <div v-if="repeaterView !== 'tabs' || activeTabIndex === idx" class="repeater-item-card" @click.stop="select(id)">
+            <div class="repeater-item-head">
+              <span class="repeater-item-index">#{{ idx + 1 }}</span>
+              <div class="repeater-item-actions">
+                <button v-if="idx > 0" type="button" class="btn-mini btn-ghost" title="Move up" @click="moveRepeaterItem(id, idx, -1)"><Icon name="arrow-up" :size="12" /></button>
+                <button v-if="idx < repeaterItems.length - 1" type="button" class="btn-mini btn-ghost" title="Move down" @click="moveRepeaterItem(id, idx, 1)"><Icon name="arrow-down" :size="12" /></button>
+                <button type="button" class="btn-mini btn-ghost danger" title="Remove row" @click="removeRepeaterItem(id, idx)"><Icon name="trash" :size="12" /></button>
+              </div>
+            </div>
+            <div class="repeater-fields-grid">
+              <div v-for="field in repeaterFields" :key="field.key" class="contract-field-row">
+                <span v-if="field.type !== 'boolean'" class="contract-field-label">{{ field.label || field.key }}</span>
+                <FieldControl
+                  :field="field"
+                  :model-value="row[field.key]"
+                  @update:model-value="setRepeaterItemField(id, idx, field.key, $event)"
+                />
+              </div>
+            </div>
+          </div>
+        </template>
+      </div>
+      <button type="button" class="inline-add btn-with-icon" @click.stop="addRepeaterItem(id)"><Icon name="plus" />Add item</button>
+    </div>
+
+    <div v-else-if="node.type === 'collection'" class="collection-block" @click.stop="select(id)">
+      <div class="container-header">
+        <span class="entry-label">
+          Collection · {{ node.kind || 'post' }} · {{ node.view || 'list' }} · limit {{ node.limit ?? 6 }}
+        </span>
+      </div>
+      <ul v-if="collectionDocs.length" class="collection-preview-list" :class="{ 'is-grid': node.view === 'grid' }">
+        <li v-for="doc in collectionDocs" :key="doc.path" class="collection-preview-item">
+          <strong>{{ doc.title || doc.slug }}</strong>
+          <small>{{ doc.date || doc.slug }}</small>
+        </li>
+      </ul>
+      <p v-else class="inspector-meta">No matching {{ node.kind || 'post' }} documents found in workspace yet.</p>
+    </div>
 
     <div v-else-if="node.type === 'footnote'" class="footnote-container">
       <BlockItem v-for="child in children" :id="child" :key="child" />
